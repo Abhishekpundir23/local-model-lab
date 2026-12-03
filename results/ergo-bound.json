@@ -1,0 +1,154 @@
+{
+  "selected_tensor_ranges": {
+    "blk.1.ffn_up_shexp.weight": {
+      "file": "Ergo-IQ2_XXS-Q2_K.gguf",
+      "url": "https://huggingface.co/antirez/ergo-gguf/resolve/6d4d3445d2d0a91250a5c898e1a4fbe05584ef16/Ergo-IQ2_XXS-Q2_K.gguf",
+      "byte_offset": 14590869504,
+      "byte_length": 134217728,
+      "inclusive_end": 14725087231,
+      "encoding": "BF16",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ]
+    },
+    "blk.32.ffn_down_shexp.weight": {
+      "file": "Ergo-IQ2_XXS-Q2_K.gguf",
+      "url": "https://huggingface.co/antirez/ergo-gguf/resolve/6d4d3445d2d0a91250a5c898e1a4fbe05584ef16/Ergo-IQ2_XXS-Q2_K.gguf",
+      "byte_offset": 32806977536,
+      "byte_length": 134217728,
+      "inclusive_end": 32941195263,
+      "encoding": "BF16",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ]
+    }
+  },
+  "repository": "antirez/ergo-gguf",
+  "revision": "6d4d3445d2d0a91250a5c898e1a4fbe05584ef16",
+  "gguf_file_bytes": 368112467968,
+  "gguf_header_bytes_read": 15116810,
+  "verified_http_206_responses": 61,
+  "shards": [
+    {
+      "file": "Ergo-IQ2_XXS-Q2_K.gguf",
+      "header_bytes": 15116810,
+      "file_bytes": 368112467968,
+      "header_sha256": "10761c091e95584315ab46e4bf06a84e3f0778441b47fd5b528563e0d30f19ca"
+    }
+  ],
+  "gguf_tensor_count": 1149,
+  "blocks": 64,
+  "leading_dense_blocks": 1,
+  "routed_blocks": 63,
+  "experts_per_routed_block": 256,
+  "selected_per_block": 8,
+  "shapes": [
+    {
+      "family": "exps",
+      "projection": "down",
+      "encoding": "Q2_K",
+      "ggml_dimensions": [
+        4096,
+        8192,
+        256
+      ],
+      "tensor_bytes": 2818572288,
+      "occurrences": 63
+    },
+    {
+      "family": "exps",
+      "projection": "up",
+      "encoding": "IQ2_XXS",
+      "ggml_dimensions": [
+        8192,
+        4096,
+        256
+      ],
+      "tensor_bytes": 2214592512,
+      "occurrences": 63
+    },
+    {
+      "family": "shexp",
+      "projection": "down",
+      "encoding": "BF16",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ],
+      "tensor_bytes": 134217728,
+      "occurrences": 63
+    },
+    {
+      "family": "shexp",
+      "projection": "up",
+      "encoding": "BF16",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ],
+      "tensor_bytes": 134217728,
+      "occurrences": 63
+    }
+  ],
+  "selected_routed_projection_bytes_per_step": 9909043200,
+  "shared_projection_bytes_per_step": 16911433728,
+  "selected_routed_plus_shared_projection_bytes_per_step": 26820476928,
+  "other_always_used_projection_bytes": {
+    "attention": 19327352832,
+    "first_block_ffn": 1073741824
+  },
+  "other_projection_encodings": {
+    "attention": {
+      "BF16": 128
+    },
+    "first_block_ffn": {
+      "BF16": 2
+    }
+  },
+  "lower_bounds": [
+    {
+      "projection_set": "routed_only",
+      "initial_fast_cache_GiB": 8,
+      "minimum_bytes_from_outside_cache_per_step": 1319108608,
+      "minimum_GiB_per_step": 1.228515625,
+      "minimum_decimal_GB_s_for_3_tokens_s": 3.957325824
+    },
+    {
+      "projection_set": "routed_only",
+      "initial_fast_cache_GiB": 16,
+      "minimum_bytes_from_outside_cache_per_step": 0,
+      "minimum_GiB_per_step": 0.0,
+      "minimum_decimal_GB_s_for_3_tokens_s": 0.0
+    },
+    {
+      "projection_set": "routed_plus_shared",
+      "initial_fast_cache_GiB": 8,
+      "minimum_bytes_from_outside_cache_per_step": 18230542336,
+      "minimum_GiB_per_step": 16.978515625,
+      "minimum_decimal_GB_s_for_3_tokens_s": 54.691627008
+    },
+    {
+      "projection_set": "routed_plus_shared",
+      "initial_fast_cache_GiB": 16,
+      "minimum_bytes_from_outside_cache_per_step": 9640607744,
+      "minimum_GiB_per_step": 8.978515625,
+      "minimum_decimal_GB_s_for_3_tokens_s": 28.921823232
+    },
+    {
+      "projection_set": "routed_shared_attention_dense_ffn",
+      "initial_fast_cache_GiB": 8,
+      "minimum_bytes_from_outside_cache_per_step": 38631636992,
+      "minimum_GiB_per_step": 35.978515625,
+      "minimum_decimal_GB_s_for_3_tokens_s": 115.894910976
+    },
+    {
+      "projection_set": "routed_shared_attention_dense_ffn",
+      "initial_fast_cache_GiB": 16,
+      "minimum_bytes_from_outside_cache_per_step": 30041702400,
+      "minimum_GiB_per_step": 27.978515625,
+      "minimum_decimal_GB_s_for_3_tokens_s": 90.1251072
+    }
+  ]
+}

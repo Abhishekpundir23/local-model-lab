@@ -1,0 +1,12 @@
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -1503,7 +1503,8 @@
+         }
+     }
+ 
+-    ml.init_mappings(true, use_mlock ? &pimpl->mlock_mmaps : nullptr);
++    // This streaming research build faults in model pages on demand.
++    ml.init_mappings(false, use_mlock ? &pimpl->mlock_mmaps : nullptr);
+     pimpl->mappings.reserve(ml.mappings.size());
+ 
+     // create the backend buffers

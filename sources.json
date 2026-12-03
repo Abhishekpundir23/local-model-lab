@@ -1,0 +1,42 @@
+[
+  {
+    "repo": "ggml-org/llama.cpp",
+    "revision": "b12939",
+    "filename": "llama-b12939-bin-ubuntu-x64.tar.gz",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12939/llama-b12939-bin-ubuntu-x64.tar.gz",
+    "sha256": "eebe8be35ecdb31d4c34ee1c80bcc3e8b197c5373874a37818e170d60679cdd6",
+    "bytes": 23748482
+  },
+  {
+    "repo": "unsloth/Qwen3.5-2B-GGUF",
+    "revision": "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+    "filename": "Qwen3.5-2B-Q4_K_M.gguf",
+    "url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf",
+    "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+    "bytes": 1280835840
+  },
+  {
+    "repo": "unsloth/Qwen3.5-4B-GGUF",
+    "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+    "filename": "Qwen3.5-4B-Q4_K_M.gguf",
+    "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "bytes": 2740937888
+  },
+  {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "url": "https://huggingface.co/mradermacher/Kimi-VL-A3B-Instruct-GGUF/resolve/52ec8280832d20673c0f6de9e040fce5eaa9c005/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e",
+    "bytes": 10540748320
+  },
+  {
+    "repo": "bartowski/MegaBeam-Mistral-7B-512k-GGUF",
+    "revision": "f6a596eaf9072a24f79a9b9a175d2ce103ca665b",
+    "filename": "MegaBeam-Mistral-7B-512k-Q4_K_M.gguf",
+    "url": "https://huggingface.co/bartowski/MegaBeam-Mistral-7B-512k-GGUF/resolve/f6a596eaf9072a24f79a9b9a175d2ce103ca665b/MegaBeam-Mistral-7B-512k-Q4_K_M.gguf",
+    "sha256": "7bba5d61ffda53ae6df7c4001d825fa82bcf9cbb769ae3b4ec7f9fd3c291d753",
+    "bytes": 4368440224
+  }
+]

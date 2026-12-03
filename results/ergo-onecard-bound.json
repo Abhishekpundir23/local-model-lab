@@ -1,0 +1,202 @@
+{
+  "selected_tensor_ranges": {
+    "blk.1.ffn_up_shexp.weight": {
+      "file": "Ergo-IQ2_XXS-onecard-00001-of-00007.gguf",
+      "url": "https://huggingface.co/HumanjavaEnterprises/Ergo-upstream-GGUF/resolve/084a733da485e6a8e6e26f46ee491f701da83754/Ergo-IQ2_XXS-onecard-00001-of-00007.gguf",
+      "byte_offset": 9978787040,
+      "byte_length": 71303168,
+      "inclusive_end": 10050090207,
+      "encoding": "Q8_0",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ]
+    },
+    "blk.32.ffn_down_shexp.weight": {
+      "file": "Ergo-IQ2_XXS-onecard-00004-of-00007.gguf",
+      "url": "https://huggingface.co/HumanjavaEnterprises/Ergo-upstream-GGUF/resolve/084a733da485e6a8e6e26f46ee491f701da83754/Ergo-IQ2_XXS-onecard-00004-of-00007.gguf",
+      "byte_offset": 13152896224,
+      "byte_length": 71303168,
+      "inclusive_end": 13224199391,
+      "encoding": "Q8_0",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ]
+    }
+  },
+  "repository": "HumanjavaEnterprises/Ergo-upstream-GGUF",
+  "revision": "084a733da485e6a8e6e26f46ee491f701da83754",
+  "gguf_file_bytes": 285041039488,
+  "gguf_header_bytes_read": 6495210,
+  "verified_http_206_responses": 243,
+  "shards": [
+    {
+      "file": "Ergo-IQ2_XXS-onecard-00001-of-00007.gguf",
+      "header_bytes": 6432971,
+      "file_bytes": 44080329952,
+      "header_sha256": "b132b74d97c7f3b0a30197daa7a0c146dc5b0e661c499f8e3ce89eda75fa52c4"
+    },
+    {
+      "file": "Ergo-IQ2_XXS-onecard-00002-of-00007.gguf",
+      "header_bytes": 11462,
+      "file_bytes": 44136889568,
+      "header_sha256": "cdfd0a1436263d8153f6a1e519fa10f0ddd8c2d89f27c42993ed5a521be77684"
+    },
+    {
+      "file": "Ergo-IQ2_XXS-onecard-00003-of-00007.gguf",
+      "header_bytes": 11466,
+      "file_bytes": 44136889568,
+      "header_sha256": "dd63081fa1203039962b0d7785c756743504c70a3d6f951b9c4760463670ce1d"
+    },
+    {
+      "file": "Ergo-IQ2_XXS-onecard-00004-of-00007.gguf",
+      "header_bytes": 11466,
+      "file_bytes": 44136889568,
+      "header_sha256": "f00de04911547aa53ff09f1f6bdb16127481b2cb81f8e234e97ce96c8e8dc499"
+    },
+    {
+      "file": "Ergo-IQ2_XXS-onecard-00005-of-00007.gguf",
+      "header_bytes": 11466,
+      "file_bytes": 44136889568,
+      "header_sha256": "c26d55d8b707857335afd35854be3110aba4eebe65f480fed3f57b6224f67675"
+    },
+    {
+      "file": "Ergo-IQ2_XXS-onecard-00006-of-00007.gguf",
+      "header_bytes": 11466,
+      "file_bytes": 44136889568,
+      "header_sha256": "6fb5721ca8b8d362339e5c8aae03b10a15d942f90a4a02c09e5e52f0464f60f6"
+    },
+    {
+      "file": "Ergo-IQ2_XXS-onecard-00007-of-00007.gguf",
+      "header_bytes": 4913,
+      "file_bytes": 20276261696,
+      "header_sha256": "607bed15878faf40b377c43553473fce56836b841edef23132a8ada9601cca2a"
+    }
+  ],
+  "gguf_tensor_count": 1149,
+  "blocks": 64,
+  "leading_dense_blocks": 1,
+  "routed_blocks": 63,
+  "experts_per_routed_block": 256,
+  "selected_per_block": 8,
+  "shapes": [
+    {
+      "family": "exps",
+      "projection": "down",
+      "encoding": "IQ2_XXS",
+      "ggml_dimensions": [
+        4096,
+        8192,
+        256
+      ],
+      "tensor_bytes": 2214592512,
+      "occurrences": 63
+    },
+    {
+      "family": "exps",
+      "projection": "up",
+      "encoding": "IQ1_M",
+      "ggml_dimensions": [
+        8192,
+        4096,
+        256
+      ],
+      "tensor_bytes": 1879048192,
+      "occurrences": 58
+    },
+    {
+      "family": "exps",
+      "projection": "up",
+      "encoding": "IQ2_XXS",
+      "ggml_dimensions": [
+        8192,
+        4096,
+        256
+      ],
+      "tensor_bytes": 2214592512,
+      "occurrences": 5
+    },
+    {
+      "family": "shexp",
+      "projection": "down",
+      "encoding": "Q8_0",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ],
+      "tensor_bytes": 71303168,
+      "occurrences": 63
+    },
+    {
+      "family": "shexp",
+      "projection": "up",
+      "encoding": "Q8_0",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ],
+      "tensor_bytes": 71303168,
+      "occurrences": 63
+    }
+  ],
+  "selected_routed_projection_bytes_per_step": 8111783936,
+  "shared_projection_bytes_per_step": 8984199168,
+  "selected_routed_plus_shared_projection_bytes_per_step": 17095983104,
+  "other_always_used_projection_bytes": {
+    "attention": 10267656192,
+    "first_block_ffn": 570425344
+  },
+  "other_projection_encodings": {
+    "attention": {
+      "Q8_0": 128
+    },
+    "first_block_ffn": {
+      "Q8_0": 2
+    }
+  },
+  "lower_bounds": [
+    {
+      "projection_set": "routed_only",
+      "initial_fast_cache_GiB": 8,
+      "minimum_bytes_from_outside_cache_per_step": 0,
+      "minimum_GiB_per_step": 0.0,
+      "minimum_decimal_GB_s_for_3_tokens_s": 0.0
+    },
+    {
+      "projection_set": "routed_only",
+      "initial_fast_cache_GiB": 16,
+      "minimum_bytes_from_outside_cache_per_step": 0,
+      "minimum_GiB_per_step": 0.0,
+      "minimum_decimal_GB_s_for_3_tokens_s": 0.0
+    },
+    {
+      "projection_set": "routed_plus_shared",
+      "initial_fast_cache_GiB": 8,
+      "minimum_bytes_from_outside_cache_per_step": 8506048512,
+      "minimum_GiB_per_step": 7.921875,
+      "minimum_decimal_GB_s_for_3_tokens_s": 25.518145536
+    },
+    {
+      "projection_set": "routed_plus_shared",
+      "initial_fast_cache_GiB": 16,
+      "minimum_bytes_from_outside_cache_per_step": 0,
+      "minimum_GiB_per_step": 0.0,
+      "minimum_decimal_GB_s_for_3_tokens_s": 0.0
+    },
+    {
+      "projection_set": "routed_shared_attention_dense_ffn",
+      "initial_fast_cache_GiB": 8,
+      "minimum_bytes_from_outside_cache_per_step": 19344130048,
+      "minimum_GiB_per_step": 18.015625,
+      "minimum_decimal_GB_s_for_3_tokens_s": 58.032390144
+    },
+    {
+      "projection_set": "routed_shared_attention_dense_ffn",
+      "initial_fast_cache_GiB": 16,
+      "minimum_bytes_from_outside_cache_per_step": 10754195456,
+      "minimum_GiB_per_step": 10.015625,
+      "minimum_decimal_GB_s_for_3_tokens_s": 32.262586368
+    }
+  ]
+}

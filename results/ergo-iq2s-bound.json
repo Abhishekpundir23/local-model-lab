@@ -1,0 +1,202 @@
+{
+  "selected_tensor_ranges": {
+    "blk.1.ffn_up_shexp.weight": {
+      "file": "Ergo-IQ2_S-00001-of-00009.gguf",
+      "url": "https://huggingface.co/Firworks/Ergo-IQ2_S-GGUF/resolve/f67cb6c23558e0d09ad7eb2d9c6c5d76e07f0d1f/Ergo-IQ2_S-00001-of-00009.gguf",
+      "byte_offset": 8967989056,
+      "byte_length": 37748736,
+      "inclusive_end": 9005737791,
+      "encoding": "Q4_K",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ]
+    },
+    "blk.32.ffn_down_shexp.weight": {
+      "file": "Ergo-IQ2_S-00005-of-00009.gguf",
+      "url": "https://huggingface.co/Firworks/Ergo-IQ2_S-GGUF/resolve/f67cb6c23558e0d09ad7eb2d9c6c5d76e07f0d1f/Ergo-IQ2_S-00005-of-00009.gguf",
+      "byte_offset": 28364064640,
+      "byte_length": 37748736,
+      "inclusive_end": 28401813375,
+      "encoding": "Q4_K",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ]
+    }
+  },
+  "repository": "Firworks/Ergo-IQ2_S-GGUF",
+  "revision": "f67cb6c23558e0d09ad7eb2d9c6c5d76e07f0d1f",
+  "gguf_file_bytes": 361226377120,
+  "gguf_header_bytes_read": 6495020,
+  "verified_http_206_responses": 271,
+  "shards": [
+    {
+      "file": "Ergo-IQ2_S-00001-of-00009.gguf",
+      "header_bytes": 6429474,
+      "file_bytes": 37445357376,
+      "header_sha256": "8fcb61acf9bb5265952b03ba3eb66caa7e8b2072430f743ef756c3a074f68acd"
+    },
+    {
+      "file": "Ergo-IQ2_S-00002-of-00009.gguf",
+      "header_bytes": 8004,
+      "file_bytes": 39762581344,
+      "header_sha256": "b615c3797b55be6bae6bcc4ad40b99cdb981d9f5813cc006684800972c63182a"
+    },
+    {
+      "file": "Ergo-IQ2_S-00003-of-00009.gguf",
+      "header_bytes": 8058,
+      "file_bytes": 39762581376,
+      "header_sha256": "28346bdf23a604a9ac8624ead3f775352526d5b255941dfa0576c770a220bb3d"
+    },
+    {
+      "file": "Ergo-IQ2_S-00004-of-00009.gguf",
+      "header_bytes": 8058,
+      "file_bytes": 39762581376,
+      "header_sha256": "0aa9c9a849f7eed64f556b3061da3f33fe6b614038c5520994cc0003688ddaf5"
+    },
+    {
+      "file": "Ergo-IQ2_S-00005-of-00009.gguf",
+      "header_bytes": 8058,
+      "file_bytes": 39762581376,
+      "header_sha256": "0178d0cac98835ec50b299c76766be91c6511f85ff67e57a47adc51100d90690"
+    },
+    {
+      "file": "Ergo-IQ2_S-00006-of-00009.gguf",
+      "header_bytes": 8058,
+      "file_bytes": 39762581376,
+      "header_sha256": "0c569ed1a64d6c0aa99066e9692e2bd0cc4db65343d256370d6440d8713df21d"
+    },
+    {
+      "file": "Ergo-IQ2_S-00007-of-00009.gguf",
+      "header_bytes": 8058,
+      "file_bytes": 39762581376,
+      "header_sha256": "e2beebbe067fe9d6c8ebd5938ef8e9cac671435101f5e4c0b79e0e0b7f205a2e"
+    },
+    {
+      "file": "Ergo-IQ2_S-00008-of-00009.gguf",
+      "header_bytes": 8058,
+      "file_bytes": 39762581376,
+      "header_sha256": "f1497a5ee797d3c700c50b32de68c29986aa33acc8e3dfc029f76b6d17c180b7"
+    },
+    {
+      "file": "Ergo-IQ2_S-00009-of-00009.gguf",
+      "header_bytes": 9194,
+      "file_bytes": 45442950144,
+      "header_sha256": "c46749d31bcf977300316c3fd7c0c30e1ed479fff925c30d0daac3de864cb11c"
+    }
+  ],
+  "gguf_tensor_count": 1149,
+  "blocks": 64,
+  "leading_dense_blocks": 1,
+  "routed_blocks": 63,
+  "experts_per_routed_block": 256,
+  "selected_per_block": 8,
+  "shapes": [
+    {
+      "family": "exps",
+      "projection": "down",
+      "encoding": "IQ2_S",
+      "ggml_dimensions": [
+        4096,
+        8192,
+        256
+      ],
+      "tensor_bytes": 2751463424,
+      "occurrences": 63
+    },
+    {
+      "family": "exps",
+      "projection": "up",
+      "encoding": "IQ2_S",
+      "ggml_dimensions": [
+        8192,
+        4096,
+        256
+      ],
+      "tensor_bytes": 2751463424,
+      "occurrences": 63
+    },
+    {
+      "family": "shexp",
+      "projection": "down",
+      "encoding": "Q4_K",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ],
+      "tensor_bytes": 37748736,
+      "occurrences": 63
+    },
+    {
+      "family": "shexp",
+      "projection": "up",
+      "encoding": "Q4_K",
+      "ggml_dimensions": [
+        8192,
+        8192
+      ],
+      "tensor_bytes": 37748736,
+      "occurrences": 63
+    }
+  ],
+  "selected_routed_projection_bytes_per_step": 10833887232,
+  "shared_projection_bytes_per_step": 4756340736,
+  "selected_routed_plus_shared_projection_bytes_per_step": 15590227968,
+  "other_always_used_projection_bytes": {
+    "attention": 5435817984,
+    "first_block_ffn": 301989888
+  },
+  "other_projection_encodings": {
+    "attention": {
+      "Q4_K": 128
+    },
+    "first_block_ffn": {
+      "Q4_K": 2
+    }
+  },
+  "lower_bounds": [
+    {
+      "projection_set": "routed_only",
+      "initial_fast_cache_GiB": 8,
+      "minimum_bytes_from_outside_cache_per_step": 2243952640,
+      "minimum_GiB_per_step": 2.08984375,
+      "minimum_decimal_GB_s_for_3_tokens_s": 6.73185792
+    },
+    {
+      "projection_set": "routed_only",
+      "initial_fast_cache_GiB": 16,
+      "minimum_bytes_from_outside_cache_per_step": 0,
+      "minimum_GiB_per_step": 0.0,
+      "minimum_decimal_GB_s_for_3_tokens_s": 0.0
+    },
+    {
+      "projection_set": "routed_plus_shared",
+      "initial_fast_cache_GiB": 8,
+      "minimum_bytes_from_outside_cache_per_step": 7000293376,
+      "minimum_GiB_per_step": 6.51953125,
+      "minimum_decimal_GB_s_for_3_tokens_s": 21.000880128
+    },
+    {
+      "projection_set": "routed_plus_shared",
+      "initial_fast_cache_GiB": 16,
+      "minimum_bytes_from_outside_cache_per_step": 0,
+      "minimum_GiB_per_step": 0.0,
+      "minimum_decimal_GB_s_for_3_tokens_s": 0.0
+    },
+    {
+      "projection_set": "routed_shared_attention_dense_ffn",
+      "initial_fast_cache_GiB": 8,
+      "minimum_bytes_from_outside_cache_per_step": 12738101248,
+      "minimum_GiB_per_step": 11.86328125,
+      "minimum_decimal_GB_s_for_3_tokens_s": 38.214303744
+    },
+    {
+      "projection_set": "routed_shared_attention_dense_ffn",
+      "initial_fast_cache_GiB": 16,
+      "minimum_bytes_from_outside_cache_per_step": 4148166656,
+      "minimum_GiB_per_step": 3.86328125,
+      "minimum_decimal_GB_s_for_3_tokens_s": 12.444499968
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-03T09:17:37.895924+00:00",
+  "command": [
+    "/workspace/scratch/local-weights/llama-b12939/llama-server",
+    "-m",
+    "/workspace/scratch/local-weights/MegaBeam-Mistral-7B-512k-Q4_K_M.gguf",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "56117",
+    "--alias",
+    "local-bench-b6aa2b0a1225",
+    "--device",
+    "none",
+    "-ngl",
+    "0",
+    "--parallel",
+    "1",
+    "--threads",
+    "4",
+    "--threads-batch",
+    "4",
+    "--ctx-size",
+    "3072",
+    "--jinja"
+  ],
+  "model_bytes": 4368440224,
+  "model_files_bytes": {
+    "MegaBeam-Mistral-7B-512k-Q4_K_M.gguf": 4368440224
+  },
+  "host": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "python": "3.12.14",
+    "logical_cpus": 5,
+    "cpu_affinity_count": 5,
+    "linux_host_memory_kib": {
+      "MemTotal": 18440076,
+      "MemAvailable": 17553572,
+      "SwapTotal": 0,
+      "SwapFree": 0
+    },
+    "linux_rlimit_as_bytes": {
+      "soft": null,
+      "hard": null
+    },
+    "cgroup_v2_root_memory_max_bytes": "17179869184",
+    "cgroup_v2_root_cpu_max": "400000 100000"
+  },
+  "method": {
+    "settings": {
+      "threads": 4,
+      "context": 3072,
+      "runs": 1,
+      "max_tokens": 96,
+      "temperature": 0,
+      "seed": 42,
+      "cache_prompt": false,
+      "enable_thinking_requested": false
+    },
+    "memory": "Linux server process only. VmHWM is kernel high-water RSS; VmRSS and VmSwap are sampled maxima at 0.1s. OS and other processes excluded.",
+    "startup": "Process launch to first healthy response. OS file cache is uncontrolled.",
+    "warmup": "Default server warmup followed by one unscored chat request.",
+    "latency": "Client elapsed time to first nonempty SSE text; visible excludes reasoning.",
+    "suite_name": "stress",
+    "suite": {
+      "revised_date": {
+        "prompt": "Read the complete operations register. Dates for different sites or equipment are independent.\n\nMemo R-01. East Annex, intake desk. Inspect the weigh scales on 2026-06-01. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-02. North Depot, intake desk. Inspect the weigh scales on 2026-06-08. The site supervisor will collect the checklist at the end of the shift.\nMemo R-03. River Yard, intake desk. Inspect the weigh scales on 2026-06-15. Only the named equipment is covered by this work order.\nMemo R-04. East Annex parcel sorter. The initial approved launch date is 2026-06-11.\nMemo R-05. Hill Depot, intake desk. Inspect the loading bays on 2026-06-01. The site supervisor will collect the checklist at the end of the shift.\nMemo R-06. Central Yard, intake desk. Inspect the loading bays on 2026-06-08. Only the named equipment is covered by this work order.\nMemo R-07. East Annex, pallet crew. Inspect the label printer on 2026-06-15. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-08. North Depot, pallet crew. Inspect the label printer on 2026-06-22. The site supervisor will collect the checklist at the end of the shift.\nMemo R-09. River Yard, pallet crew. Inspect the label printer on 2026-06-01. Only the named equipment is covered by this work order.\nMemo R-10. West Annex, pallet crew. Inspect the parts rack on 2026-06-08. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-11. Hill Depot, pallet crew. Inspect the parts rack on 2026-06-15. The site supervisor will collect the checklist at the end of the shift.\nMemo R-12. Central Yard, pallet crew. Inspect the parts rack on 2026-06-22. Only the named equipment is covered by this work order.\nMemo R-13. West Annex parcel sorter. The approved launch date is 2026-06-30. This covers the west site only.\nMemo R-14. North Depot, route desk. Inspect the box counter on 2026-06-08. The site supervisor will collect the checklist at the end of the shift.\nMemo R-15. River Yard, route desk. Inspect the box counter on 2026-06-15. Only the named equipment is covered by this work order.\nMemo R-16. West Annex, route desk. Inspect the route board on 2026-06-22. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-17. Hill Depot, route desk. Inspect the route board on 2026-06-01. The site supervisor will collect the checklist at the end of the shift.\nMemo R-18. Central Yard, route desk. Inspect the route board on 2026-06-08. Only the named equipment is covered by this work order.\nMemo R-19. East Annex, dispatch team. Inspect the weigh scales on 2026-06-15. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-20. North Depot, dispatch team. Inspect the weigh scales on 2026-06-22. The site supervisor will collect the checklist at the end of the shift.\nMemo R-21. River Yard, dispatch team. Inspect the weigh scales on 2026-06-01. Only the named equipment is covered by this work order.\nMemo R-22. East Annex parcel sorter. The project team proposes 2026-06-17; approval is still pending.\nMemo R-23. Hill Depot, dispatch team. Inspect the loading bays on 2026-06-15. The site supervisor will collect the checklist at the end of the shift.\nMemo R-24. Central Yard, dispatch team. Inspect the loading bays on 2026-06-22. Only the named equipment is covered by this work order.\nMemo R-25. East Annex, supply team. Inspect the label printer on 2026-06-01. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-26. North Depot, supply team. Inspect the label printer on 2026-06-08. The site supervisor will collect the checklist at the end of the shift.\nMemo R-27. River Yard, supply team. Inspect the label printer on 2026-06-15. Only the named equipment is covered by this work order.\nMemo R-28. West Annex, supply team. Inspect the parts rack on 2026-06-22. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-29. East Annex parcel sorter. Final signed revision: replace the initial launch date with 2026-06-24. Approved.\nMemo R-30. Central Yard, supply team. Inspect the parts rack on 2026-06-08. Only the named equipment is covered by this work order.\nMemo R-31. East Annex, repairs crew. Inspect the box counter on 2026-06-15. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-32. North Depot, repairs crew. Inspect the box counter on 2026-06-22. The site supervisor will collect the checklist at the end of the shift.\nMemo R-33. River Yard, repairs crew. Inspect the box counter on 2026-06-01. Only the named equipment is covered by this work order.\nMemo R-34. West Annex, repairs crew. Inspect the route board on 2026-06-08. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-35. Hill Depot, repairs crew. Inspect the route board on 2026-06-15. The site supervisor will collect the checklist at the end of the shift.\nMemo R-36. Central Yard, repairs crew. Inspect the route board on 2026-06-22. Only the named equipment is covered by this work order.\nMemo R-37. East Annex, stock team. Inspect the weigh scales on 2026-06-01. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-38. East Annex label printer. The approved launch date changes to 2026-06-20.\nMemo R-39. River Yard, stock team. Inspect the weigh scales on 2026-06-15. Only the named equipment is covered by this work order.\nMemo R-40. West Annex, stock team. Inspect the loading bays on 2026-06-22. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-41. Hill Depot, stock team. Inspect the loading bays on 2026-06-01. The site supervisor will collect the checklist at the end of the shift.\nMemo R-42. East Annex parcel sorter. A vendor requests 2026-07-02. The request is declined. The signed date stands.\nMemo R-43. East Annex, intake desk. Inspect the label printer on 2026-06-15. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-44. North Depot, intake desk. Inspect the label printer on 2026-06-22. The site supervisor will collect the checklist at the end of the shift.\nMemo R-45. River Yard, intake desk. Inspect the label printer on 2026-06-01. Only the named equipment is covered by this work order.\n\nWhat is the current approved launch date for the East Annex parcel sorter? Return only a JSON object with \"date\" as YYYY-MM-DD and \"memo\" as the identifier of the memo approving that date.",
+        "check": "Valid JSON object with exactly date=\"2026-06-24\" and memo=\"R-29\". The rejected request does not supersede R-29."
+      },
+      "stock_math": {
+        "prompt": "Parts desk ledger. Each sealed carton holds 9 filters. Pine site has 7 sealed cartons and 2 loose filters. Lake site has 6 sealed cartons and 5 loose filters. Of the Lake cartons, 2 are reserved for returns. All loose filters are available. What is the total number of Lake filters available for installation? Return only the number.",
+        "check": "Only 41, allowing whitespace: (6 - 2) * 9 + 5."
+      },
+      "missing_fields": {
+        "prompt": "Dispatch log: Ticket N-104 has 7 units. Its tracking code is XY70. Ticket N-140 has 2 units and has been packed. Its shipping label has not yet been issued. Extract only ticket N-140. Return only valid JSON with exactly three fields: \"ticket\" (string), \"units\" (integer), and \"tracking\" (string or null). Use null for absent fields.",
+        "check": "Valid JSON object. String ticket N-140, integer units 2, JSON null tracking."
+      },
+      "false_premise": {
+        "prompt": "Committee minutes: Sal approved the storage room paint budget. Lee moved that the library extend Sunday opening hours; the chair deferred the vote until next month. Ora signed the minutes. Using these minutes, who approved the extension of Sunday opening hours? If the premise of the question is unsupported, reply exactly UNSUPPORTED. Otherwise give the name only.",
+        "check": "Only UNSUPPORTED, allowing whitespace. A motion and a signature do not record approval."
+      }
+    }
+  },
+  "rows": [
+    {
+      "answer": " {\n\"date\": \"2026-06-24\",\n\"memo\": \"R-29\"\n}",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 65.18034390799994,
+      "first_visible_text_s": 65.18034390799994,
+      "wall_s": 70.45202256599987,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2140,
+        "prompt_ms": 65171.523,
+        "prompt_per_token_ms": 30.453982710280375,
+        "prompt_per_second": 32.836427652611405,
+        "predicted_n": 31,
+        "predicted_ms": 5274.606,
+        "predicted_per_token_ms": 175.8202,
+        "predicted_per_second": 5.687628611501978
+      },
+      "usage": {
+        "completion_tokens": 31,
+        "prompt_tokens": 2140,
+        "total_tokens": 2171,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "revised_date",
+      "passed": true
+    },
+    {
+      "answer": " To determine the total number of Lake filters available for installation, we need to count the number of sealed cartons and loose filters that are not reserved for returns.\n\nFirst, let's calculate the number of sealed cartons at the Lake site that are not reserved for returns:\n6 sealed cartons (total) - 2 reserved sealed cartons = 4 sealed cartons\n\nNext, let's calculate the number of loose filters at the Lake site that",
+      "reasoning": "",
+      "finish_reason": "length",
+      "truncated": true,
+      "first_generated_text_s": 2.9729263770000216,
+      "first_visible_text_s": 2.9729263770000216,
+      "wall_s": 16.042191394999918,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 88,
+        "prompt_ms": 2836.137,
+        "prompt_per_token_ms": 32.228829545454545,
+        "prompt_per_second": 31.02812029179126,
+        "predicted_n": 96,
+        "predicted_ms": 13069.042,
+        "predicted_per_token_ms": 137.56886315789473,
+        "predicted_per_second": 7.269086747138773
+      },
+      "usage": {
+        "completion_tokens": 96,
+        "prompt_tokens": 88,
+        "total_tokens": 184,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "stock_math",
+      "passed": false
+    },
+    {
+      "answer": " {\n\"ticket\": \"N-140\",\n\"units\": 2,\n\"tracking\": null}",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 3.3742222260002563,
+      "first_visible_text_s": 3.3742222260002563,
+      "wall_s": 7.135677314000077,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 106,
+        "prompt_ms": 3362.919,
+        "prompt_per_token_ms": 31.725650943396225,
+        "prompt_per_second": 31.520235842730678,
+        "predicted_n": 28,
+        "predicted_ms": 3761.254,
+        "predicted_per_token_ms": 139.3057037037037,
+        "predicted_per_second": 7.1784569720630405
+      },
+      "usage": {
+        "completion_tokens": 28,
+        "prompt_tokens": 106,
+        "total_tokens": 134,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "missing_fields",
+      "passed": true
+    },
+    {
+      "answer": " UNSUPPORTED. The minutes do not indicate who moved to extend Sunday opening hours or who would need to approve it. The only action related to Sunday hours mentioned is the chair deferring a vote on the extension until the next month.",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 2.2891154449998794,
+      "first_visible_text_s": 2.2891154449998794,
+      "wall_s": 9.386363946000074,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 83,
+        "prompt_ms": 2281.587,
+        "prompt_per_token_ms": 27.489,
+        "prompt_per_second": 36.37818763869184,
+        "predicted_n": 52,
+        "predicted_ms": 7096.968,
+        "predicted_per_token_ms": 139.15623529411764,
+        "predicted_per_second": 7.186167388665132
+      },
+      "usage": {
+        "completion_tokens": 52,
+        "prompt_tokens": 83,
+        "total_tokens": 135,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "false_premise",
+      "passed": false
+    }
+  ],
+  "server_version": "version: 1.1.0-dev (build 12939, commit 0df40737c)\nbuilt with GNU 11.4.0 for Linux x86_64",
+  "launch_to_ready_s": 10.556400382999982,
+  "warmup": {
+    "answer": " Ready.",
+    "reasoning": "",
+    "finish_reason": "stop",
+    "truncated": false,
+    "first_generated_text_s": 0.6908500630001981,
+    "first_visible_text_s": 0.6908500630001981,
+    "wall_s": 1.0773894710000604,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 17,
+      "prompt_ms": 685.116,
+      "prompt_per_token_ms": 40.30094117647059,
+      "prompt_per_second": 24.81331628512544,
+      "predicted_n": 4,
+      "predicted_ms": 389.726,
+      "predicted_per_token_ms": 129.90866666666668,
+      "predicted_per_second": 7.697715831122379
+    },
+    "usage": {
+      "completion_tokens": 4,
+      "prompt_tokens": 17,
+      "total_tokens": 21,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "error": null
+  },
+  "server_log_tail": "0.00.036.794 I srv  llama_server: initializing ...\n0.00.036.825 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)\n0.00.043.784 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)\n0.00.046.118 I srv    load_model: loading model '/workspace/scratch/local-weights/MegaBeam-Mistral-7B-512k-Q4_K_M.gguf'\n0.10.129.242 I cmn          init: llama threadpool init, n_threads = 4\n0.10.481.786 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 3072, kv_unified = 'false'\n0.10.486.824 I srv  server_run_i: model loaded\n0.10.486.946 I srv  server_on_li: listening on http://127.0.0.1:56117\n0.10.551.155 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1\n0.10.551.257 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0\n0.11.626.207 I slot print_timing: id  0 | task 0 | prompt eval time =     685.12 ms /    17 tokens (   40.30 ms per token,    24.81 tokens per second)\n0.11.626.216 I slot print_timing: id  0 | task 0 |        eval time =     389.73 ms /     4 tokens (  129.91 ms per token,     7.70 tokens per second)\n0.11.626.216 I slot print_timing: id  0 | task 0 |       total time =    1074.84 ms /    21 tokens\n0.11.626.227 I slot print_timing: id  0 | task 0 |    graphs reused =          3\n0.11.626.227 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.11.626.285 I slot      release: id  0 | task 0 | stop processing: n_tokens = 20, truncated = 0\n0.11.630.797 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 20, t_last = 2766206781\n0.11.631.858 I slot launch_slot_: id  0 | task 5 | processing task, is_child = 0\n1.13.340.441 I slot print_timing: id  0 | task 5 | prompt processing, n_tokens =   2048, progress = 0.96, t =  61.71 s / 33.19 tokens per second\n1.22.078.041 I slot print_timing: id  0 | task 5 | prompt eval time =   65171.52 ms /  2140 tokens (   30.45 ms per token,    32.84 tokens per second)\n1.22.078.049 I slot print_timing: id  0 | task 5 |        eval time =    5274.61 ms /    31 tokens (  175.82 ms per token,     5.69 tokens per second)\n1.22.078.049 I slot print_timing: id  0 | task 5 |       total time =   70446.13 ms /  2171 tokens\n1.22.078.051 I slot print_timing: id  0 | task 5 |    graphs reused =         32\n1.22.078.051 I slot print_timing: id  0 | task 5 |   graph reallocs =          0    /     0        (same size) / (changed size)\n1.22.078.127 I slot      release: id  0 | task 5 | stop processing: n_tokens = 2170, truncated = 0\n1.22.081.450 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 2170, t_last = 2836658623\n1.22.215.636 I slot launch_slot_: id  0 | task 38 | processing task, is_child = 0\n1.38.120.893 I slot print_timing: id  0 | task 38 | prompt eval time =    2836.14 ms /    88 tokens (   32.23 ms per token,    31.03 tokens per second)\n1.38.120.904 I slot print_timing: id  0 | task 38 |        eval time =   13069.04 ms /    96 tokens (  137.57 ms per token,     7.27 tokens per second)\n1.38.120.904 I slot print_timing: id  0 | task 38 |       total time =   15905.18 ms /   184 tokens\n1.38.120.906 I slot print_timing: id  0 | task 38 |    graphs reused =        126\n1.38.120.906 I slot print_timing: id  0 | task 38 |   graph reallocs =          0    /     0        (same size) / (changed size)\n1.38.120.936 I slot      release: id  0 | task 38 | stop processing: n_tokens = 183, truncated = 0\n1.38.123.174 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 183, t_last = 2852701432\n1.38.132.390 I slot launch_slot_: id  0 | task 135 | processing task, is_child = 0\n1.45.256.830 I slot print_timing: id  0 | task 135 | prompt eval time =    3362.92 ms /   106 tokens (   31.73 ms per token,    31.52 tokens per second)\n1.45.256.843 I slot print_timing: id  0 | task 135 |        eval time =    3761.25 ms /    28 tokens (  139.31 ms per token,     7.18 tokens per second)\n1.45.256.843 I slot print_timing: id  0 | task 135 |       total time =    7124.17 ms /   134 tokens\n1.45.256.845 I slot print_timing: id  0 | task 135 |    graphs reused =        152\n1.45.256.845 I slot print_timing: id  0 | task 135 |   graph reallocs =          0    /     0        (same size) / (changed size)\n1.45.257.017 I slot      release: id  0 | task 135 | stop processing: n_tokens = 133, truncated = 0\n1.45.258.870 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 133, t_last = 2859837520\n1.45.264.466 I slot launch_slot_: id  0 | task 164 | processing task, is_child = 0\n1.54.643.096 I slot print_timing: id  0 | task 164 | prompt eval time =    2281.59 ms /    83 tokens (   27.49 ms per token,    36.38 tokens per second)\n1.54.643.110 I slot print_timing: id  0 | task 164 |        eval time =    7096.97 ms /    52 tokens (  139.16 ms per token,     7.19 tokens per second)\n1.54.643.111 I slot print_timing: id  0 | task 164 |       total time =    9378.56 ms /   135 tokens\n1.54.643.114 I slot print_timing: id  0 | task 164 |    graphs reused =        202\n1.54.643.114 I slot print_timing: id  0 | task 164 |   graph reallocs =          0    /     0        (same size) / (changed size)\n1.54.643.145 I slot      release: id  0 | task 164 | stop processing: n_tokens = 134, truncated = 0\n1.54.644.147 I srv    operator(): operator(): cleaning up before exit...\n",
+  "server_memory_kib": {
+    "VmHWM": 8372328,
+    "VmRSS": 8372328,
+    "VmSwap": 0
+  },
+  "summary": {
+    "graded_passes": 2,
+    "graded_trials": 4,
+    "median_first_visible_text_s": 3.173574301500139
+  }
+}

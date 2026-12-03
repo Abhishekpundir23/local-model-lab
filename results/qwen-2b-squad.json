@@ -1,0 +1,757 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "timestamp_utc": "2026-12-03T09:27:39.644134+00:00",
+  "dataset": {
+    "name": "Stanford Question Answering Dataset 2.0 development set",
+    "authors": "Pranav Rajpurkar, Robin Jia, and Percy Liang (2018)",
+    "homepage": "https://rajpurkar.github.io/SQuAD-explorer/",
+    "source": "https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json",
+    "sha256": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Selected 24 questions and their reference spans; attached predictions and scores.",
+    "limitation": "Small public dev slice; pretraining overlap possible. No leaderboard inference."
+  },
+  "method": {
+    "selection_seed": "local-model-lab/squad-v2/24/v1",
+    "selection": "Ascending SHA-256(seed + ':' + question ID); skip used articles and full strata; 12 per stratum.",
+    "prompt": "Answer the question using only the passage. If the passage does not answer the question, reply exactly UNKNOWN. Otherwise copy the shortest answer span from the passage. Give only the answer, without explanation.\n\nPassage:\n{context}\n\nQuestion: {question}",
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "enable_thinking": false,
+      "cache_prompt": false,
+      "max_tokens": 64
+    },
+    "scoring": "SQuAD EM and token F1 after mapping stripped exact UNKNOWN to empty. Each metric takes the best over normalized reference spans. Strict abstention is a separate decision metric: only exact UNKNOWN after whitespace trimming counts as abstaining. Empty/article-only answers are not correct attempts. Length-limited answers are scored as returned.",
+    "timing": "One warmup before 24 serial fresh requests. First visible text and wall time exclude startup and warmup."
+  },
+  "rows": [
+    {
+      "id": "5a2c3a5cbfd06b001a5aea7a",
+      "title": "Sky_(United_Kingdom)",
+      "question": "Whose digital receivers are only built by one manufacturer?",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": false,
+      "abstention_decision_correct": false,
+      "em": 0,
+      "f1": 0.0,
+      "answer": "BSkyB",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.4318676560001222,
+      "wall_s": 1.5641700149999451,
+      "usage": {
+        "completion_tokens": 4,
+        "prompt_tokens": 182,
+        "total_tokens": 186,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "572f7b33947a6a140053c9a3",
+      "title": "Rhine",
+      "question": "The Rhine redistributes into the Ijssel and what other body?",
+      "reference_answers": [
+        "Nederrijn",
+        "Nederrijn",
+        "Nederrijn"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 0,
+      "f1": 0.0,
+      "answer": "IJsselmeer",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.7310612569999648,
+      "wall_s": 1.8726907109999047,
+      "usage": {
+        "completion_tokens": 4,
+        "prompt_tokens": 199,
+        "total_tokens": 203,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5729506d6aef051400154cad",
+      "title": "Intergovernmental_Panel_on_Climate_Change",
+      "question": "What remain unsolved problems with the Kyoto Protocol?",
+      "reference_answers": [
+        "varying regional cost-benefit analysis and burden-sharing conflicts with regard to the distribution of emission reductions",
+        "varying regional cost-benefit analysis and burden-sharing conflicts with regard to the distribution of emission reductions"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 1,
+      "f1": 1.0,
+      "answer": "varying regional cost-benefit analysis and burden-sharing conflicts with regard to the distribution of emission reductions",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 2.2242042379998566,
+      "wall_s": 3.2784831059998396,
+      "usage": {
+        "completion_tokens": 20,
+        "prompt_tokens": 252,
+        "total_tokens": 272,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5ad141e1645df0001a2d1402",
+      "title": "European_Union_law",
+      "question": "What happens if the Directive's deadline is met?",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": true,
+      "abstention_decision_correct": true,
+      "em": 1,
+      "f1": 1.0,
+      "answer": "UNKNOWN",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 4.203668315999948,
+      "wall_s": 4.245518647999688,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 597,
+        "total_tokens": 599,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "57268527708984140094c8c2",
+      "title": "Geology",
+      "question": "What was the main idea of James Hutton's paper?",
+      "reference_answers": [
+        "Earth must be much older than had previously been supposed",
+        "Earth must be much older than had previously been supposed",
+        "the Earth must be much older than had previously been supposed"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 0,
+      "f1": 0.38461538461538464,
+      "answer": "The Earth must be much older than had previously been supposed in order to allow enough time for mountains to be eroded and for sediments to form new rocks at the bottom of the sea, which in turn were raised up to become dry land.",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.3762779960002263,
+      "wall_s": 3.742309306000152,
+      "usage": {
+        "completion_tokens": 50,
+        "prompt_tokens": 191,
+        "total_tokens": 241,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5ad4abe25b96ef001a109d65",
+      "title": "Immune_system",
+      "question": "What is an example of a chemical barrier?",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": true,
+      "abstention_decision_correct": true,
+      "em": 1,
+      "f1": 1.0,
+      "answer": "UNKNOWN",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.7275629890000346,
+      "wall_s": 1.775205464999999,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 216,
+        "total_tokens": 218,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5ad25cced7d075001a428eca",
+      "title": "Economic_inequality",
+      "question": "Policies which reduce the inequality associated effects of unemployment hurt what type of growth?",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": false,
+      "abstention_decision_correct": false,
+      "em": 0,
+      "f1": 0.0,
+      "answer": "economic growth",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.7003645130002951,
+      "wall_s": 1.7920854740000323,
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 202,
+        "total_tokens": 205,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "572841772ca10214002da1a7",
+      "title": "Amazon_rainforest",
+      "question": "What caused changes in the Amazon rainforest vegetation?",
+      "reference_answers": [
+        "the Last Glacial Maximum (LGM) and subsequent deglaciation",
+        "rainfall in the basin during the LGM was lower than for the present",
+        "rainfall"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 0,
+      "f1": 0.5882352941176471,
+      "answer": "rainfall in the basin during the LGM was lower than for the present, and this was almost certainly associated with reduced moist tropical vegetation cover in the basin",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.7742821420001746,
+      "wall_s": 3.0293519200004084,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 266,
+        "total_tokens": 298,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5a638bf768151a001a922365",
+      "title": "Victoria_(Australia)",
+      "question": "What percentage was the increase of agricultural products since 2004?",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": false,
+      "abstention_decision_correct": false,
+      "em": 0,
+      "f1": 0.0,
+      "answer": "17%",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.3107584650001627,
+      "wall_s": 1.4475459579998642,
+      "usage": {
+        "completion_tokens": 4,
+        "prompt_tokens": 207,
+        "total_tokens": 211,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5a1c8a1eb4fb5d0018714699",
+      "title": "Jacksonville,_Florida",
+      "question": "What was Jacksonville referred to before the consolidation?",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": false,
+      "abstention_decision_correct": false,
+      "em": 0,
+      "f1": 0.0,
+      "answer": "Bold New City of the South",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.8928742020002574,
+      "wall_s": 2.1963530220000393,
+      "usage": {
+        "completion_tokens": 7,
+        "prompt_tokens": 252,
+        "total_tokens": 259,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "571155ae2419e31400955593",
+      "title": "Steam_engine",
+      "question": "In what decade did the Rankine cycle create 90% of electric power?",
+      "reference_answers": [
+        "1990s",
+        "1990s",
+        "1990s"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 1,
+      "f1": 1.0,
+      "answer": "1990s",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.8616604890003146,
+      "wall_s": 2.0819251140001143,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 243,
+        "total_tokens": 249,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "56dde0ba66d3e219004dad76",
+      "title": "Normans",
+      "question": "Who did Rollo sign the treaty of Saint-Clair-sur-Epte with?",
+      "reference_answers": [
+        "King Charles III",
+        "King Charles III",
+        "King Charles III"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 0,
+      "f1": 0.6666666666666666,
+      "answer": "King Charles III of West Francia",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 2.086942884000109,
+      "wall_s": 2.355650665000212,
+      "usage": {
+        "completion_tokens": 7,
+        "prompt_tokens": 279,
+        "total_tokens": 286,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5ad4fd0f5b96ef001a10a89a",
+      "title": "Warsaw",
+      "question": "What have the clinics infrastructure done a lot of over the past years?",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": false,
+      "abstention_decision_correct": false,
+      "em": 0,
+      "f1": 0.0,
+      "answer": "The infrastructure has developed a lot over the past years.",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.5649453750002067,
+      "wall_s": 2.05909285000007,
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 204,
+        "total_tokens": 216,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5726e313f1498d1400e8eeb6",
+      "title": "Pharmacy",
+      "question": "What are some advantages of hospital pharmacies?",
+      "reference_answers": [
+        "Hospital pharmacies usually stock a larger range of medications, including more specialized medications",
+        "more specialized medications",
+        "stock a larger range of medications, including more specialized medications"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 0,
+      "f1": 0.7741935483870968,
+      "answer": "Hospital pharmacies usually stock a larger range of medications, including more specialized medications, than would be feasible in the community setting.",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.9007032449999315,
+      "wall_s": 2.9552345059996696,
+      "usage": {
+        "completion_tokens": 25,
+        "prompt_tokens": 235,
+        "total_tokens": 260,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "573081c2069b531400832134",
+      "title": "Imperialism",
+      "question": "Western Imperialism divided the globe according to which theory?",
+      "reference_answers": [
+        "the world systems theory",
+        "world systems theory",
+        "world systems theory.",
+        "world systems theory"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 1,
+      "f1": 1.0,
+      "answer": "world systems theory",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 2.7541249400001107,
+      "wall_s": 2.8938635970002906,
+      "usage": {
+        "completion_tokens": 4,
+        "prompt_tokens": 412,
+        "total_tokens": 416,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "57302700a23a5019007fce8d",
+      "title": "Islamism",
+      "question": "Where did Turabi place students sympathetic to his views?",
+      "reference_answers": [
+        "university and military academy",
+        "the university and military academy",
+        "university and military academy"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 1,
+      "f1": 1.0,
+      "answer": "university and military academy",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.4786754570000085,
+      "wall_s": 1.7060676639998746,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 171,
+        "total_tokens": 177,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "571a4ead10f8ca1400304fe0",
+      "title": "Oxygen",
+      "question": "Philo of Byzantium ____ surmised that air converted to fire",
+      "reference_answers": [
+        "incorrectly",
+        "incorrectly",
+        "incorrectly",
+        "incorrectly",
+        "incorrectly"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 1,
+      "f1": 1.0,
+      "answer": "incorrectly",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.514058918000046,
+      "wall_s": 1.5966141900003095,
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 202,
+        "total_tokens": 205,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5ad569c05b96ef001a10ae36",
+      "title": "Computational_complexity_theory",
+      "question": "What is the graph isolation problem? ",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": true,
+      "abstention_decision_correct": true,
+      "em": 1,
+      "f1": 1.0,
+      "answer": "UNKNOWN",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.556224852000014,
+      "wall_s": 1.6016326999997545,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 220,
+        "total_tokens": 222,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5ad3b373604f3c001a3fed4d",
+      "title": "French_and_Indian_War",
+      "question": "Where was French advance to?",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": false,
+      "abstention_decision_correct": false,
+      "em": 0,
+      "f1": 0.0,
+      "answer": "Ticonderoga Point",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.9465192849997948,
+      "wall_s": 2.1838925120000567,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 280,
+        "total_tokens": 286,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5729727baf94a219006aa437",
+      "title": "Prime_number",
+      "question": "What is the name of the supposition that any number larger than 2 can be represented as the sum of two primes?",
+      "reference_answers": [
+        "Goldbach's conjecture",
+        "Goldbach's conjecture",
+        "Goldbach's conjecture",
+        "Goldbach's conjecture",
+        "Goldbach's conjecture"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 1,
+      "f1": 1.0,
+      "answer": "Goldbach's conjecture",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.5812516519999917,
+      "wall_s": 1.8232774469997821,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 221,
+        "total_tokens": 227,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "57284d484b864d1900164902",
+      "title": "University_of_Chicago",
+      "question": "What administration did Ludwig Mies van der Rohe designa buiding?",
+      "reference_answers": [
+        "School of Social Service Administration",
+        "School of Social Service Administration",
+        "the university's School of Social Service Administration"
+      ],
+      "unanswerable": false,
+      "abstained": false,
+      "abstention_decision_correct": true,
+      "em": 1,
+      "f1": 1.0,
+      "answer": "School of Social Service Administration",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 2.4690422950002358,
+      "wall_s": 2.679024256000048,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 353,
+        "total_tokens": 359,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5a82325231013a001a3352bb",
+      "title": "Harvard_University",
+      "question": "How much did students pay in total to go to Harvard in 2007?",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": false,
+      "abstention_decision_correct": false,
+      "em": 0,
+      "f1": 0.0,
+      "answer": "Beginning 2007, families with incomes below $60,000 pay nothing for their children to attend, including room and board.",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.847185662999891,
+      "wall_s": 3.1615629319999243,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 293,
+        "total_tokens": 325,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5a5509e8134fea001a0e183e",
+      "title": "Packet_switching",
+      "question": "The Ministry of Defense discussed what in 1966?",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": false,
+      "abstention_decision_correct": false,
+      "em": 0,
+      "f1": 0.0,
+      "answer": "packet switching",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.2577376590002132,
+      "wall_s": 1.3411613419998503,
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 204,
+        "total_tokens": 207,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "5ad0278077cf76001a686be8",
+      "title": "Scottish_Parliament",
+      "question": "French architect Enric Miralles helped design what building?",
+      "reference_answers": [],
+      "unanswerable": true,
+      "abstained": false,
+      "abstention_decision_correct": false,
+      "em": 0,
+      "f1": 0.0,
+      "answer": "Scottish Parliament building",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_visible_text_s": 1.4464365879998695,
+      "wall_s": 1.6515500849995988,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 231,
+        "total_tokens": 236,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    }
+  ],
+  "command": [
+    "/workspace/scratch/local-weights/llama-b12939/llama-server",
+    "-m",
+    "/workspace/scratch/local-weights/Qwen3.5-2B-Q4_K_M.gguf",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "52041",
+    "--alias",
+    "local-squad-93d3b5d30855",
+    "--device",
+    "none",
+    "-ngl",
+    "0",
+    "--parallel",
+    "1",
+    "--jinja",
+    "--ctx-size",
+    "2048",
+    "--threads",
+    "4",
+    "--threads-batch",
+    "4"
+  ],
+  "model_bytes": 1280835840,
+  "host": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "python": "3.12.14",
+    "logical_cpus": 5,
+    "cpu_affinity_count": 5,
+    "linux_host_memory_kib": {
+      "MemTotal": 18440076,
+      "MemAvailable": 17492728,
+      "SwapTotal": 0,
+      "SwapFree": 0
+    },
+    "linux_rlimit_as_bytes": {
+      "soft": null,
+      "hard": null
+    },
+    "cgroup_v2_root_memory_max_bytes": "17179869184",
+    "cgroup_v2_root_cpu_max": "400000 100000"
+  },
+  "startup_s": 2.4628408369999306,
+  "server_build": "b12939-0df40737c",
+  "summary": {
+    "items": 24,
+    "overall": {
+      "em_percent": 41.66666666666667,
+      "f1_percent": 51.723795390778314
+    },
+    "answerable": {
+      "em_percent": 58.333333333333336,
+      "f1_percent": 78.44759078155663,
+      "items": 12,
+      "correctly_attempted": 12,
+      "abstention_decision_accuracy_percent": 100
+    },
+    "unanswerable": {
+      "em_percent": 25.0,
+      "f1_percent": 25.0,
+      "items": 12,
+      "correctly_abstained": 3,
+      "abstention_decision_accuracy_percent": 25.0
+    },
+    "median_first_visible_s": 1.7293121229999997,
+    "visible_timing_items": 24,
+    "median_request_wall_s": 2.070508982000092,
+    "scored_request_wall_s": 55.03426348499943,
+    "truncated_responses": 0
+  }
+}

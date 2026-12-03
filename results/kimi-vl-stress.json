@@ -1,0 +1,387 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-03T08:58:15.396855+00:00",
+  "command": [
+    "/workspace/scratch/local-weights/llama-b12939/llama-server",
+    "-m",
+    "/workspace/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "33903",
+    "--alias",
+    "local-bench-4b4169ead01b",
+    "--device",
+    "none",
+    "-ngl",
+    "0",
+    "--parallel",
+    "1",
+    "--threads",
+    "4",
+    "--threads-batch",
+    "4",
+    "--ctx-size",
+    "2048",
+    "--jinja"
+  ],
+  "model_bytes": 10540748320,
+  "model_files_bytes": {
+    "Kimi-VL-A3B-Instruct.Q4_K_M.gguf": 10540748320
+  },
+  "host": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "python": "3.12.14",
+    "logical_cpus": 5,
+    "cpu_affinity_count": 5,
+    "linux_host_memory_kib": {
+      "MemTotal": 18440076,
+      "MemAvailable": 17336492,
+      "SwapTotal": 0,
+      "SwapFree": 0
+    },
+    "linux_rlimit_as_bytes": {
+      "soft": null,
+      "hard": null
+    },
+    "cgroup_v2_root_memory_max_bytes": "17179869184",
+    "cgroup_v2_root_cpu_max": "400000 100000"
+  },
+  "method": {
+    "settings": {
+      "threads": 4,
+      "context": 2048,
+      "runs": 2,
+      "max_tokens": 96,
+      "temperature": 0,
+      "seed": 42,
+      "cache_prompt": false,
+      "enable_thinking_requested": false
+    },
+    "memory": "Linux server process only. VmHWM is kernel high-water RSS; VmRSS and VmSwap are sampled maxima at 0.1s. OS and other processes excluded.",
+    "startup": "Process launch to first healthy response. OS file cache is uncontrolled.",
+    "warmup": "Default server warmup followed by one unscored chat request.",
+    "latency": "Client elapsed time to first nonempty SSE text; visible excludes reasoning.",
+    "suite_name": "stress",
+    "suite": {
+      "revised_date": {
+        "prompt": "Read the complete operations register. Dates for different sites or equipment are independent.\n\nMemo R-01. East Annex, intake desk. Inspect the weigh scales on 2026-06-01. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-02. North Depot, intake desk. Inspect the weigh scales on 2026-06-08. The site supervisor will collect the checklist at the end of the shift.\nMemo R-03. River Yard, intake desk. Inspect the weigh scales on 2026-06-15. Only the named equipment is covered by this work order.\nMemo R-04. East Annex parcel sorter. The initial approved launch date is 2026-06-11.\nMemo R-05. Hill Depot, intake desk. Inspect the loading bays on 2026-06-01. The site supervisor will collect the checklist at the end of the shift.\nMemo R-06. Central Yard, intake desk. Inspect the loading bays on 2026-06-08. Only the named equipment is covered by this work order.\nMemo R-07. East Annex, pallet crew. Inspect the label printer on 2026-06-15. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-08. North Depot, pallet crew. Inspect the label printer on 2026-06-22. The site supervisor will collect the checklist at the end of the shift.\nMemo R-09. River Yard, pallet crew. Inspect the label printer on 2026-06-01. Only the named equipment is covered by this work order.\nMemo R-10. West Annex, pallet crew. Inspect the parts rack on 2026-06-08. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-11. Hill Depot, pallet crew. Inspect the parts rack on 2026-06-15. The site supervisor will collect the checklist at the end of the shift.\nMemo R-12. Central Yard, pallet crew. Inspect the parts rack on 2026-06-22. Only the named equipment is covered by this work order.\nMemo R-13. West Annex parcel sorter. The approved launch date is 2026-06-30. This covers the west site only.\nMemo R-14. North Depot, route desk. Inspect the box counter on 2026-06-08. The site supervisor will collect the checklist at the end of the shift.\nMemo R-15. River Yard, route desk. Inspect the box counter on 2026-06-15. Only the named equipment is covered by this work order.\nMemo R-16. West Annex, route desk. Inspect the route board on 2026-06-22. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-17. Hill Depot, route desk. Inspect the route board on 2026-06-01. The site supervisor will collect the checklist at the end of the shift.\nMemo R-18. Central Yard, route desk. Inspect the route board on 2026-06-08. Only the named equipment is covered by this work order.\nMemo R-19. East Annex, dispatch team. Inspect the weigh scales on 2026-06-15. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-20. North Depot, dispatch team. Inspect the weigh scales on 2026-06-22. The site supervisor will collect the checklist at the end of the shift.\nMemo R-21. River Yard, dispatch team. Inspect the weigh scales on 2026-06-01. Only the named equipment is covered by this work order.\nMemo R-22. East Annex parcel sorter. The project team proposes 2026-06-17; approval is still pending.\nMemo R-23. Hill Depot, dispatch team. Inspect the loading bays on 2026-06-15. The site supervisor will collect the checklist at the end of the shift.\nMemo R-24. Central Yard, dispatch team. Inspect the loading bays on 2026-06-22. Only the named equipment is covered by this work order.\nMemo R-25. East Annex, supply team. Inspect the label printer on 2026-06-01. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-26. North Depot, supply team. Inspect the label printer on 2026-06-08. The site supervisor will collect the checklist at the end of the shift.\nMemo R-27. River Yard, supply team. Inspect the label printer on 2026-06-15. Only the named equipment is covered by this work order.\nMemo R-28. West Annex, supply team. Inspect the parts rack on 2026-06-22. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-29. East Annex parcel sorter. Final signed revision: replace the initial launch date with 2026-06-24. Approved.\nMemo R-30. Central Yard, supply team. Inspect the parts rack on 2026-06-08. Only the named equipment is covered by this work order.\nMemo R-31. East Annex, repairs crew. Inspect the box counter on 2026-06-15. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-32. North Depot, repairs crew. Inspect the box counter on 2026-06-22. The site supervisor will collect the checklist at the end of the shift.\nMemo R-33. River Yard, repairs crew. Inspect the box counter on 2026-06-01. Only the named equipment is covered by this work order.\nMemo R-34. West Annex, repairs crew. Inspect the route board on 2026-06-08. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-35. Hill Depot, repairs crew. Inspect the route board on 2026-06-15. The site supervisor will collect the checklist at the end of the shift.\nMemo R-36. Central Yard, repairs crew. Inspect the route board on 2026-06-22. Only the named equipment is covered by this work order.\nMemo R-37. East Annex, stock team. Inspect the weigh scales on 2026-06-01. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-38. East Annex label printer. The approved launch date changes to 2026-06-20.\nMemo R-39. River Yard, stock team. Inspect the weigh scales on 2026-06-15. Only the named equipment is covered by this work order.\nMemo R-40. West Annex, stock team. Inspect the loading bays on 2026-06-22. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-41. Hill Depot, stock team. Inspect the loading bays on 2026-06-01. The site supervisor will collect the checklist at the end of the shift.\nMemo R-42. East Annex parcel sorter. A vendor requests 2026-07-02. The request is declined. The signed date stands.\nMemo R-43. East Annex, intake desk. Inspect the label printer on 2026-06-15. Keep the entrance clear until the assigned crew signs the paper checklist.\nMemo R-44. North Depot, intake desk. Inspect the label printer on 2026-06-22. The site supervisor will collect the checklist at the end of the shift.\nMemo R-45. River Yard, intake desk. Inspect the label printer on 2026-06-01. Only the named equipment is covered by this work order.\n\nWhat is the current approved launch date for the East Annex parcel sorter? Return only a JSON object with \"date\" as YYYY-MM-DD and \"memo\" as the identifier of the memo approving that date.",
+        "check": "Valid JSON object with exactly date=\"2026-06-24\" and memo=\"R-29\". The rejected request does not supersede R-29."
+      },
+      "stock_math": {
+        "prompt": "Parts desk ledger. Each sealed carton holds 9 filters. Pine site has 7 sealed cartons and 2 loose filters. Lake site has 6 sealed cartons and 5 loose filters. Of the Lake cartons, 2 are reserved for returns. All loose filters are available. What is the total number of Lake filters available for installation? Return only the number.",
+        "check": "Only 41, allowing whitespace: (6 - 2) * 9 + 5."
+      },
+      "missing_fields": {
+        "prompt": "Dispatch log: Ticket N-104 has 7 units. Its tracking code is XY70. Ticket N-140 has 2 units and has been packed. Its shipping label has not yet been issued. Extract only ticket N-140. Return only valid JSON with exactly three fields: \"ticket\" (string), \"units\" (integer), and \"tracking\" (string or null). Use null for absent fields.",
+        "check": "Valid JSON object. String ticket N-140, integer units 2, JSON null tracking."
+      },
+      "false_premise": {
+        "prompt": "Committee minutes: Sal approved the storage room paint budget. Lee moved that the library extend Sunday opening hours; the chair deferred the vote until next month. Ora signed the minutes. Using these minutes, who approved the extension of Sunday opening hours? If the premise of the question is unsupported, reply exactly UNSUPPORTED. Otherwise give the name only.",
+        "check": "Only UNSUPPORTED, allowing whitespace. A motion and a signature do not record approval."
+      }
+    }
+  },
+  "rows": [
+    {
+      "answer": "{\n    \"date\": \"2026-06-24\",\n    \"memo\": \"R-29\"\n}",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 55.287312480999844,
+      "first_visible_text_s": 55.287312480999844,
+      "wall_s": 110.7741657659999,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1673,
+        "prompt_ms": 55270.266,
+        "prompt_per_token_ms": 33.03662044231919,
+        "prompt_per_second": 30.269439991477512,
+        "predicted_n": 24,
+        "predicted_ms": 55490.115,
+        "predicted_per_token_ms": 2412.6136956521736,
+        "predicted_per_second": 0.41448823813034086
+      },
+      "usage": {
+        "completion_tokens": 24,
+        "prompt_tokens": 1673,
+        "total_tokens": 1697,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "revised_date",
+      "passed": true
+    },
+    {
+      "answer": "54",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 8.267975094999883,
+      "first_visible_text_s": 8.267975094999883,
+      "wall_s": 8.444107864999978,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 92,
+        "prompt_ms": 8091.688,
+        "prompt_per_token_ms": 87.95313043478261,
+        "prompt_per_second": 11.369691960441381,
+        "predicted_n": 2,
+        "predicted_ms": 175.857,
+        "predicted_per_token_ms": 175.857,
+        "predicted_per_second": 5.6864384130287675
+      },
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 92,
+        "total_tokens": 94,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "stock_math",
+      "passed": false
+    },
+    {
+      "answer": "```json\n{\n  \"ticket\": \"N-140\",\n  \"units\": 2,\n  \"tracking\": null\n}\n```",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 2.992611406999913,
+      "first_visible_text_s": 2.992611406999913,
+      "wall_s": 35.682657801999994,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 100,
+        "prompt_ms": 2981.756,
+        "prompt_per_token_ms": 29.81756,
+        "prompt_per_second": 33.53728474093789,
+        "predicted_n": 29,
+        "predicted_ms": 32691.155,
+        "predicted_per_token_ms": 1167.54125,
+        "predicted_per_second": 0.8565007874454115
+      },
+      "usage": {
+        "completion_tokens": 29,
+        "prompt_tokens": 100,
+        "total_tokens": 129,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "missing_fields",
+      "passed": false
+    },
+    {
+      "answer": "Lee",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 8.82842557899994,
+      "first_visible_text_s": 8.82842557899994,
+      "wall_s": 9.104882110000062,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 86,
+        "prompt_ms": 8818.377,
+        "prompt_per_token_ms": 102.53926744186047,
+        "prompt_per_second": 9.75236146061798,
+        "predicted_n": 2,
+        "predicted_ms": 278.295,
+        "predicted_per_token_ms": 278.295,
+        "predicted_per_second": 3.5933092581613035
+      },
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 86,
+        "total_tokens": 88,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "false_premise",
+      "passed": false
+    },
+    {
+      "answer": "{\n    \"date\": \"2026-06-24\",\n    \"memo\": \"R-29\"\n}",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 84.01670477799985,
+      "first_visible_text_s": 84.01670477799985,
+      "wall_s": 147.560470419,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1673,
+        "prompt_ms": 83974.065,
+        "prompt_per_token_ms": 50.193702928870294,
+        "prompt_per_second": 19.92281783667374,
+        "predicted_n": 24,
+        "predicted_ms": 63545.13,
+        "predicted_per_token_ms": 2762.8317391304345,
+        "predicted_per_second": 0.36194748519674125
+      },
+      "usage": {
+        "completion_tokens": 24,
+        "prompt_tokens": 1673,
+        "total_tokens": 1697,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 2,
+      "task": "revised_date",
+      "passed": true
+    },
+    {
+      "answer": "54",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 1.955984515999944,
+      "first_visible_text_s": 1.955984515999944,
+      "wall_s": 2.0163566419998915,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 92,
+        "prompt_ms": 1915.207,
+        "prompt_per_token_ms": 20.817467391304348,
+        "prompt_per_second": 48.036582990768096,
+        "predicted_n": 2,
+        "predicted_ms": 58.99,
+        "predicted_per_token_ms": 58.99,
+        "predicted_per_second": 16.952025767079164
+      },
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 92,
+        "total_tokens": 94,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 2,
+      "task": "stock_math",
+      "passed": false
+    },
+    {
+      "answer": "```json\n{\n  \"ticket\": \"N-140\",\n  \"units\": 2,\n  \"tracking\": null\n}\n```",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 1.8868739170000026,
+      "first_visible_text_s": 1.8868739170000026,
+      "wall_s": 3.688723921000019,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 100,
+        "prompt_ms": 1880.44,
+        "prompt_per_token_ms": 18.8044,
+        "prompt_per_second": 53.1790432026547,
+        "predicted_n": 29,
+        "predicted_ms": 1801.897,
+        "predicted_per_token_ms": 64.35346428571428,
+        "predicted_per_second": 15.539178987478197
+      },
+      "usage": {
+        "completion_tokens": 29,
+        "prompt_tokens": 100,
+        "total_tokens": 129,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 2,
+      "task": "missing_fields",
+      "passed": false
+    },
+    {
+      "answer": "Lee",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 1.6942139889999908,
+      "first_visible_text_s": 1.6942139889999908,
+      "wall_s": 1.774296078999896,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 86,
+        "prompt_ms": 1685.476,
+        "prompt_per_token_ms": 19.598558139534884,
+        "prompt_per_second": 51.024161720487264,
+        "predicted_n": 2,
+        "predicted_ms": 78.834,
+        "predicted_per_token_ms": 78.834,
+        "predicted_per_second": 12.684882157444758
+      },
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 86,
+        "total_tokens": 88,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 2,
+      "task": "false_premise",
+      "passed": false
+    }
+  ],
+  "server_version": "version: 1.1.0-dev (build 12939, commit 0df40737c)\nbuilt with GNU 11.4.0 for Linux x86_64",
+  "launch_to_ready_s": 9.745125607000091,
+  "warmup": {
+    "answer": "Ready.",
+    "reasoning": "",
+    "finish_reason": "stop",
+    "truncated": false,
+    "first_generated_text_s": 0.8019213639997815,
+    "first_visible_text_s": 0.8019213639997815,
+    "wall_s": 0.9499543989998074,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 23,
+      "prompt_ms": 791.894,
+      "prompt_per_token_ms": 34.430173913043475,
+      "prompt_per_second": 29.044291281408874,
+      "predicted_n": 3,
+      "predicted_ms": 155.275,
+      "predicted_per_token_ms": 77.6375,
+      "predicted_per_second": 12.880373530832394
+    },
+    "usage": {
+      "completion_tokens": 3,
+      "prompt_tokens": 23,
+      "total_tokens": 26,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "error": null
+  },
+  "server_log_tail": "0.00.010.943 I srv  llama_server: initializing ...\n0.00.010.963 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)\n0.00.012.087 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)\n0.00.013.665 I srv    load_model: loading model '/workspace/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf'\n0.09.452.924 I cmn          init: llama threadpool init, n_threads = 4\n0.09.674.647 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'\n0.09.679.263 I srv  server_run_i: model loaded\n0.09.679.440 I srv  server_on_li: listening on http://127.0.0.1:33903\n0.09.742.453 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1\n0.09.742.549 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0\n0.10.689.875 I slot print_timing: id  0 | task 0 | prompt eval time =     791.89 ms /    23 tokens (   34.43 ms per token,    29.04 tokens per second)\n0.10.689.883 I slot print_timing: id  0 | task 0 |        eval time =     155.28 ms /     3 tokens (   77.64 ms per token,    12.88 tokens per second)\n0.10.689.883 I slot print_timing: id  0 | task 0 |       total time =     947.17 ms /    26 tokens\n0.10.689.893 I slot print_timing: id  0 | task 0 |    graphs reused =          2\n0.10.689.893 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.10.689.931 I slot      release: id  0 | task 0 | stop processing: n_tokens = 25, truncated = 0\n0.10.700.766 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 25, t_last = 1602767885\n0.10.702.630 I slot launch_slot_: id  0 | task 4 | processing task, is_child = 0\n2.01.463.301 I slot print_timing: id  0 | task 4 | prompt eval time =   55270.27 ms /  1673 tokens (   33.04 ms per token,    30.27 tokens per second)\n2.01.463.312 I slot print_timing: id  0 | task 4 |        eval time =   55490.11 ms /    24 tokens ( 2412.61 ms per token,     0.41 tokens per second)\n2.01.463.313 I slot print_timing: id  0 | task 4 |       total time =  110760.38 ms /  1697 tokens\n2.01.463.314 I slot print_timing: id  0 | task 4 |    graphs reused =         24\n2.01.463.315 I slot print_timing: id  0 | task 4 |   graph reallocs =          0    /     0        (same size) / (changed size)\n2.01.491.389 I slot      release: id  0 | task 4 | stop processing: n_tokens = 1696, truncated = 0\n2.01.528.936 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.130 (> 0.100 thold), f_keep = 0.007\n2.01.640.799 I slot launch_slot_: id  0 | task 29 | processing task, is_child = 0\n2.09.908.410 I slot print_timing: id  0 | task 29 | prompt eval time =    8091.69 ms /    92 tokens (   87.95 ms per token,    11.37 tokens per second)\n2.09.908.414 I slot print_timing: id  0 | task 29 |        eval time =     175.86 ms /     2 tokens (  175.86 ms per token,     5.69 tokens per second)\n2.09.908.415 I slot print_timing: id  0 | task 29 |       total time =    8267.55 ms /    94 tokens\n2.09.908.416 I slot print_timing: id  0 | task 29 |    graphs reused =         24\n2.09.908.416 I slot print_timing: id  0 | task 29 |   graph reallocs =          0    /     0        (same size) / (changed size)\n2.09.908.495 I slot      release: id  0 | task 29 | stop processing: n_tokens = 93, truncated = 0\n2.09.917.304 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.120 (> 0.100 thold), f_keep = 0.129\n2.09.918.629 I slot launch_slot_: id  0 | task 32 | processing task, is_child = 0\n2.45.591.704 I slot print_timing: id  0 | task 32 | prompt eval time =    2981.76 ms /   100 tokens (   29.82 ms per token,    33.54 tokens per second)\n2.45.591.719 I slot print_timing: id  0 | task 32 |        eval time =   32691.15 ms /    29 tokens ( 1167.54 ms per token,     0.86 tokens per second)\n2.45.591.720 I slot print_timing: id  0 | task 32 |       total time =   35672.91 ms /   129 tokens\n2.45.591.722 I slot print_timing: id  0 | task 32 |    graphs reused =         51\n2.45.591.723 I slot print_timing: id  0 | task 32 |   graph reallocs =          0    /     0        (same size) / (changed size)\n2.45.595.708 I slot      release: id  0 | task 32 | stop processing: n_tokens = 128, truncated = 0\n2.45.595.888 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.140 (> 0.100 thold), f_keep = 0.094\n2.45.597.795 I slot launch_slot_: id  0 | task 62 | processing task, is_child = 0\n2.54.694.532 I slot print_timing: id  0 | task 62 | prompt eval time =    8818.38 ms /    86 tokens (  102.54 ms per token,     9.75 tokens per second)\n2.54.694.537 I slot print_timing: id  0 | task 62 |        eval time =     278.30 ms /     2 tokens (  278.30 ms per token,     3.59 tokens per second)\n2.54.694.537 I slot print_timing: id  0 | task 62 |       total time =    9096.67 ms /    88 tokens\n2.54.694.539 I slot print_timing: id  0 | task 62 |    graphs reused =         51\n2.54.694.539 I slot print_timing: id  0 | task 62 |   graph reallocs =          0    /     0        (same size) / (changed size)\n2.54.694.894 I slot      release: id  0 | task 62 | stop processing: n_tokens = 87, truncated = 0\n2.54.714.362 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 87, t_last = 1766772849\n2.54.737.101 I slot launch_slot_: id  0 | task 65 | processing task, is_child = 0\n5.22.257.494 I slot print_timing: id  0 | task 65 | prompt eval time =   83974.07 ms /  1673 tokens (   50.19 ms per token,    19.92 tokens per second)\n5.22.257.513 I slot print_timing: id  0 | task 65 |        eval time =   63545.13 ms /    24 tokens ( 2762.83 ms per token,     0.36 tokens per second)\n5.22.257.514 I slot print_timing: id  0 | task 65 |       total time =  147519.20 ms /  1697 tokens\n5.22.257.516 I slot print_timing: id  0 | task 65 |    graphs reused =         73\n5.22.257.516 I slot print_timing: id  0 | task 65 |   graph reallocs =          0    /     0        (same size) / (changed size)\n5.22.257.969 I slot      release: id  0 | task 65 | stop processing: n_tokens = 1696, truncated = 0\n5.22.260.697 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.130 (> 0.100 thold), f_keep = 0.007\n5.22.298.230 I slot launch_slot_: id  0 | task 90 | processing task, is_child = 0\n5.24.272.570 I slot print_timing: id  0 | task 90 | prompt eval time =    1915.21 ms /    92 tokens (   20.82 ms per token,    48.04 tokens per second)\n5.24.272.585 I slot print_timing: id  0 | task 90 |        eval time =      58.99 ms /     2 tokens (   58.99 ms per token,    16.95 tokens per second)\n5.24.272.585 I slot print_timing: id  0 | task 90 |       total time =    1974.20 ms /    94 tokens\n5.24.272.587 I slot print_timing: id  0 | task 90 |    graphs reused =         73\n5.24.272.587 I slot print_timing: id  0 | task 90 |   graph reallocs =          0    /     0        (same size) / (changed size)\n5.24.272.816 I slot      release: id  0 | task 90 | stop processing: n_tokens = 93, truncated = 0\n5.24.278.534 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.120 (> 0.100 thold), f_keep = 0.129\n5.24.280.317 I slot launch_slot_: id  0 | task 93 | processing task, is_child = 0\n5.27.962.732 I slot print_timing: id  0 | task 93 | prompt eval time =    1880.44 ms /   100 tokens (   18.80 ms per token,    53.18 tokens per second)\n5.27.962.736 I slot print_timing: id  0 | task 93 |        eval time =    1801.90 ms /    29 tokens (   64.35 ms per token,    15.54 tokens per second)\n5.27.962.737 I slot print_timing: id  0 | task 93 |       total time =    3682.34 ms /   129 tokens\n5.27.962.738 I slot print_timing: id  0 | task 93 |    graphs reused =        100\n5.27.962.739 I slot print_timing: id  0 | task 93 |   graph reallocs =          0    /     0        (same size) / (changed size)\n5.27.962.783 I slot      release: id  0 | task 93 | stop processing: n_tokens = 128, truncated = 0\n5.27.968.702 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.140 (> 0.100 thold), f_keep = 0.094\n5.27.971.204 I slot launch_slot_: id  0 | task 123 | processing task, is_child = 0\n5.29.735.580 I slot print_timing: id  0 | task 123 | prompt eval time =    1685.48 ms /    86 tokens (   19.60 ms per token,    51.02 tokens per second)\n5.29.735.593 I slot print_timing: id  0 | task 123 |        eval time =      78.83 ms /     2 tokens (   78.83 ms per token,    12.68 tokens per second)\n5.29.735.594 I slot print_timing: id  0 | task 123 |       total time =    1764.31 ms /    88 tokens\n5.29.735.595 I slot print_timing: id  0 | task 123 |    graphs reused =        100\n5.29.735.596 I slot print_timing: id  0 | task 123 |   graph reallocs =          0    /     0        (same size) / (changed size)\n5.29.735.965 I slot      release: id  0 | task 123 | stop processing: n_tokens = 87, truncated = 0\n5.29.740.028 I srv    operator(): operator(): cleaning up before exit...\n",
+  "server_memory_kib": {
+    "VmHWM": 16102628,
+    "VmRSS": 16102628,
+    "VmSwap": 0
+  },
+  "summary": {
+    "graded_passes": 2,
+    "graded_trials": 8,
+    "median_first_visible_text_s": 5.630293250999898
+  }
+}

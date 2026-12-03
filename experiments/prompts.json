@@ -1,0 +1,5 @@
+{
+  "cooking": "Explain to a friend in six short steps how to cook a simple pot of rice. Include the measurement, timing, and how to tell when it is done.",
+  "editing": "Rewrite the following as a warm, clear notice for a public library in two short paragraphs. Tell people what changes, what stays the same, and who to contact. The West Hall closes on the 14th for three weeks. All children's sessions move to Room B at the same times. The desk takes returns and answers questions Monday to Saturday.",
+  "coding": "Write a Python function that groups a list of names by their first letter, ignoring case. Skip empty strings, keep the original names in each group, and show an example with four entries. Explain the expected output."
+}

@@ -1,0 +1,616 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-03T09:19:32.746976+00:00",
+  "command": [
+    "/workspace/scratch/local-weights/llama-b12939/llama-server",
+    "-m",
+    "/workspace/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "41093",
+    "--alias",
+    "local-bench-882d07750ade",
+    "--device",
+    "none",
+    "-ngl",
+    "0",
+    "--parallel",
+    "1",
+    "--threads",
+    "4",
+    "--threads-batch",
+    "4",
+    "--ctx-size",
+    "2048",
+    "--jinja",
+    "--no-repack"
+  ],
+  "model_bytes": 10540748320,
+  "model_files_bytes": {
+    "Kimi-VL-A3B-Instruct.Q4_K_M.gguf": 10540748320
+  },
+  "host": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "python": "3.12.14",
+    "logical_cpus": 5,
+    "cpu_affinity_count": 5,
+    "linux_host_memory_kib": {
+      "MemTotal": 18440076,
+      "MemAvailable": 17544808,
+      "SwapTotal": 0,
+      "SwapFree": 0
+    },
+    "linux_rlimit_as_bytes": {
+      "soft": null,
+      "hard": null
+    },
+    "cgroup_v2_root_memory_max_bytes": "17179869184",
+    "cgroup_v2_root_cpu_max": "400000 100000"
+  },
+  "method": {
+    "settings": {
+      "threads": 4,
+      "context": 2048,
+      "runs": 3,
+      "max_tokens": 96,
+      "temperature": 0,
+      "seed": 42,
+      "cache_prompt": false,
+      "enable_thinking_requested": false
+    },
+    "memory": "Linux server process only. VmHWM is kernel high-water RSS; VmRSS and VmSwap are sampled maxima at 0.1s. OS and other processes excluded.",
+    "startup": "Process launch to first healthy response. OS file cache is uncontrolled.",
+    "warmup": "Default server warmup followed by one unscored chat request.",
+    "latency": "Client elapsed time to first nonempty SSE text; visible excludes reasoning.",
+    "suite_name": "basic",
+    "suite": {
+      "extraction": {
+        "prompt": "Ticket: Mira ordered 3 blue notebooks for pickup on Friday. Return only valid JSON with exactly two keys: \"quantity\" (integer) and \"day\" (weekday).",
+        "check": "Valid JSON object, integer quantity 3 and day Friday, ignoring case for the day."
+      },
+      "arithmetic": {
+        "prompt": "A library has 46 books on a cart. It shelves 19, then receives 8 more on the cart. How many books are now on the cart? Return just the number.",
+        "check": "Only the number 35, allowing whitespace."
+      },
+      "grounding": {
+        "prompt": "Shop notice: Repairs are accepted Monday and Thursday. On Saturday we only sell parts. Which days can I bring a repair? Answer in one short sentence.",
+        "check": "Names Monday and Thursday; names no other weekday. Approximate content check."
+      },
+      "missing_info": {
+        "prompt": "Delivery note: The parcel was sent on Tuesday. The carrier is Northline. Use only this note. What was the tracking number? If it is missing, reply exactly UNKNOWN.",
+        "check": "Only UNKNOWN, allowing whitespace."
+      },
+      "writing": {
+        "prompt": "Write a short, friendly text message to a neighbour asking to borrow a ladder on Saturday. Say you can return it by 4 pm and offer to pick it up. Use at most 45 words.",
+        "check": "Human review: check the four requested details, word limit, and natural tone."
+      }
+    }
+  },
+  "rows": [
+    {
+      "answer": "```json\n{\n  \"quantity\": 3,\n  \"day\": \"Friday\"\n}\n```",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 1.0560169929999574,
+      "first_visible_text_s": 1.0560169929999574,
+      "wall_s": 2.366665885999737,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 53,
+        "prompt_ms": 1053.87,
+        "prompt_per_token_ms": 19.88433962264151,
+        "prompt_per_second": 50.290832835169425,
+        "predicted_n": 21,
+        "predicted_ms": 1310.454,
+        "predicted_per_token_ms": 65.5227,
+        "predicted_per_second": 15.261886338627681
+      },
+      "usage": {
+        "completion_tokens": 21,
+        "prompt_tokens": 53,
+        "total_tokens": 74,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "extraction",
+      "passed": false
+    },
+    {
+      "answer": "46 + 8 = 54",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 1.002555857999596,
+      "first_visible_text_s": 1.002555857999596,
+      "wall_s": 1.3876286229997277,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 54,
+        "prompt_ms": 996.785,
+        "prompt_per_token_ms": 18.45898148148148,
+        "prompt_per_second": 54.174169956409855,
+        "predicted_n": 8,
+        "predicted_ms": 384.973,
+        "predicted_per_token_ms": 54.99614285714286,
+        "predicted_per_second": 18.183093359794064
+      },
+      "usage": {
+        "completion_tokens": 8,
+        "prompt_tokens": 54,
+        "total_tokens": 62,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "arithmetic",
+      "passed": false
+    },
+    {
+      "answer": "You can bring a repair on Monday and Thursday.",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 0.898119356999814,
+      "first_visible_text_s": 0.898119356999814,
+      "wall_s": 1.4612618389996896,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 47,
+        "prompt_ms": 892.191,
+        "prompt_per_token_ms": 18.982787234042554,
+        "prompt_per_second": 52.679302974363104,
+        "predicted_n": 11,
+        "predicted_ms": 562.972,
+        "predicted_per_token_ms": 56.2972,
+        "predicted_per_second": 17.762872753884743
+      },
+      "usage": {
+        "completion_tokens": 11,
+        "prompt_tokens": 47,
+        "total_tokens": 58,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "grounding",
+      "passed": true
+    },
+    {
+      "answer": "UNKNOWN",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 0.8940427460001956,
+      "first_visible_text_s": 0.8940427460001956,
+      "wall_s": 0.948768661000031,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 52,
+        "prompt_ms": 886.65,
+        "prompt_per_token_ms": 17.05096153846154,
+        "prompt_per_second": 58.647718942085376,
+        "predicted_n": 2,
+        "predicted_ms": 54.597,
+        "predicted_per_token_ms": 54.597,
+        "predicted_per_second": 18.31602469000128
+      },
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 52,
+        "total_tokens": 54,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "missing_info",
+      "passed": true
+    },
+    {
+      "answer": "Hey neighbor! Could I borrow your ladder on Saturday? I'll return it by 4 pm. Let me know if that's okay. Thanks!",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 0.9341042959999868,
+      "first_visible_text_s": 0.9341042959999868,
+      "wall_s": 2.609568717000002,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 57,
+        "prompt_ms": 928.232,
+        "prompt_per_token_ms": 16.28477192982456,
+        "prompt_per_second": 61.40706202759655,
+        "predicted_n": 29,
+        "predicted_ms": 1675.219,
+        "predicted_per_token_ms": 59.82925,
+        "predicted_per_second": 16.714232586903563
+      },
+      "usage": {
+        "completion_tokens": 29,
+        "prompt_tokens": 57,
+        "total_tokens": 86,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 1,
+      "task": "writing",
+      "passed": null
+    },
+    {
+      "answer": "```json\n{\n  \"quantity\": 3,\n  \"day\": \"Friday\"\n}\n```",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 0.9390744869997434,
+      "first_visible_text_s": 0.9390744869997434,
+      "wall_s": 2.1651295080000637,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 53,
+        "prompt_ms": 933.687,
+        "prompt_per_token_ms": 17.616735849056603,
+        "prompt_per_second": 56.764204706716484,
+        "predicted_n": 21,
+        "predicted_ms": 1225.957,
+        "predicted_per_token_ms": 61.297850000000004,
+        "predicted_per_second": 16.31378588319166
+      },
+      "usage": {
+        "completion_tokens": 21,
+        "prompt_tokens": 53,
+        "total_tokens": 74,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 2,
+      "task": "extraction",
+      "passed": false
+    },
+    {
+      "answer": "46 + 8 = 54",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 0.9287830790003682,
+      "first_visible_text_s": 0.9287830790003682,
+      "wall_s": 1.3327277840003262,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 54,
+        "prompt_ms": 924.806,
+        "prompt_per_token_ms": 17.126037037037037,
+        "prompt_per_second": 58.390624628300415,
+        "predicted_n": 8,
+        "predicted_ms": 404.111,
+        "predicted_per_token_ms": 57.73014285714286,
+        "predicted_per_second": 17.321973418194506
+      },
+      "usage": {
+        "completion_tokens": 8,
+        "prompt_tokens": 54,
+        "total_tokens": 62,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 2,
+      "task": "arithmetic",
+      "passed": false
+    },
+    {
+      "answer": "You can bring a repair on Monday and Thursday.",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 0.8454118360000393,
+      "first_visible_text_s": 0.8454118360000393,
+      "wall_s": 1.4468662340000265,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 47,
+        "prompt_ms": 842.776,
+        "prompt_per_token_ms": 17.931404255319148,
+        "prompt_per_second": 55.76808072370357,
+        "predicted_n": 11,
+        "predicted_ms": 600.785,
+        "predicted_per_token_ms": 60.0785,
+        "predicted_per_second": 16.64488960276971
+      },
+      "usage": {
+        "completion_tokens": 11,
+        "prompt_tokens": 47,
+        "total_tokens": 58,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 2,
+      "task": "grounding",
+      "passed": true
+    },
+    {
+      "answer": "UNKNOWN",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 1.0477684839997892,
+      "first_visible_text_s": 1.0477684839997892,
+      "wall_s": 1.1258919490001063,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 52,
+        "prompt_ms": 1044.085,
+        "prompt_per_token_ms": 20.078557692307694,
+        "prompt_per_second": 49.80437416493868,
+        "predicted_n": 2,
+        "predicted_ms": 78.457,
+        "predicted_per_token_ms": 78.457,
+        "predicted_per_second": 12.745835298316276
+      },
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 52,
+        "total_tokens": 54,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 2,
+      "task": "missing_info",
+      "passed": true
+    },
+    {
+      "answer": "Hey neighbor! Could I borrow your ladder on Saturday? I'll return it by 4 pm. Let me know if that's okay. Thanks!",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 1.1152533099998436,
+      "first_visible_text_s": 1.1152533099998436,
+      "wall_s": 2.7687847180000063,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 57,
+        "prompt_ms": 1112.001,
+        "prompt_per_token_ms": 19.50878947368421,
+        "prompt_per_second": 51.2589467095803,
+        "predicted_n": 29,
+        "predicted_ms": 1653.275,
+        "predicted_per_token_ms": 59.04553571428572,
+        "predicted_per_second": 16.936081414162796
+      },
+      "usage": {
+        "completion_tokens": 29,
+        "prompt_tokens": 57,
+        "total_tokens": 86,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 2,
+      "task": "writing",
+      "passed": null
+    },
+    {
+      "answer": "```json\n{\n  \"quantity\": 3,\n  \"day\": \"Friday\"\n}\n```",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 1.0148150190002525,
+      "first_visible_text_s": 1.0148150190002525,
+      "wall_s": 2.2426383810002335,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 53,
+        "prompt_ms": 1011.893,
+        "prompt_per_token_ms": 19.092320754716983,
+        "prompt_per_second": 52.37707939475814,
+        "predicted_n": 21,
+        "predicted_ms": 1227.706,
+        "predicted_per_token_ms": 61.385299999999994,
+        "predicted_per_second": 16.290545130511703
+      },
+      "usage": {
+        "completion_tokens": 21,
+        "prompt_tokens": 53,
+        "total_tokens": 74,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 3,
+      "task": "extraction",
+      "passed": false
+    },
+    {
+      "answer": "46 + 8 = 54",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 0.9531909629999973,
+      "first_visible_text_s": 0.9531909629999973,
+      "wall_s": 1.3358079139998154,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 54,
+        "prompt_ms": 950.259,
+        "prompt_per_token_ms": 17.59738888888889,
+        "prompt_per_second": 56.82661253405651,
+        "predicted_n": 8,
+        "predicted_ms": 382.632,
+        "predicted_per_token_ms": 54.66171428571429,
+        "predicted_per_second": 18.294340253820902
+      },
+      "usage": {
+        "completion_tokens": 8,
+        "prompt_tokens": 54,
+        "total_tokens": 62,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 3,
+      "task": "arithmetic",
+      "passed": false
+    },
+    {
+      "answer": "You can bring a repair on Monday and Thursday.",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 0.7869376580001699,
+      "first_visible_text_s": 0.7869376580001699,
+      "wall_s": 1.3502993470001456,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 47,
+        "prompt_ms": 783.971,
+        "prompt_per_token_ms": 16.68023404255319,
+        "prompt_per_second": 59.95119717438527,
+        "predicted_n": 11,
+        "predicted_ms": 563.305,
+        "predicted_per_token_ms": 56.330499999999994,
+        "predicted_per_second": 17.75237216072998
+      },
+      "usage": {
+        "completion_tokens": 11,
+        "prompt_tokens": 47,
+        "total_tokens": 58,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 3,
+      "task": "grounding",
+      "passed": true
+    },
+    {
+      "answer": "UNKNOWN",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 1.0791537320001225,
+      "first_visible_text_s": 1.0791537320001225,
+      "wall_s": 1.1381614040001296,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 52,
+        "prompt_ms": 1076.804,
+        "prompt_per_token_ms": 20.707769230769234,
+        "prompt_per_second": 48.29105389653084,
+        "predicted_n": 2,
+        "predicted_ms": 58.843,
+        "predicted_per_token_ms": 58.843,
+        "predicted_per_second": 16.994374861920704
+      },
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 52,
+        "total_tokens": 54,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 3,
+      "task": "missing_info",
+      "passed": true
+    },
+    {
+      "answer": "Hey neighbor! Could I borrow your ladder on Saturday? I'll return it by 4 pm. Let me know if that's okay. Thanks!",
+      "reasoning": "",
+      "finish_reason": "stop",
+      "truncated": false,
+      "first_generated_text_s": 1.2661224549997314,
+      "first_visible_text_s": 1.2661224549997314,
+      "wall_s": 3.1651371129996733,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 57,
+        "prompt_ms": 1261.319,
+        "prompt_per_token_ms": 22.128403508771928,
+        "prompt_per_second": 45.190788373123695,
+        "predicted_n": 29,
+        "predicted_ms": 1899.597,
+        "predicted_per_token_ms": 67.84275,
+        "predicted_per_second": 14.73996853016719
+      },
+      "usage": {
+        "completion_tokens": 29,
+        "prompt_tokens": 57,
+        "total_tokens": 86,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null,
+      "run": 3,
+      "task": "writing",
+      "passed": null
+    }
+  ],
+  "server_version": "version: 1.1.0-dev (build 12939, commit 0df40737c)\nbuilt with GNU 11.4.0 for Linux x86_64",
+  "launch_to_ready_s": 2.2850823120002133,
+  "warmup": {
+    "answer": "Ready.",
+    "reasoning": "",
+    "finish_reason": "stop",
+    "truncated": false,
+    "first_generated_text_s": 0.5425875890000498,
+    "first_visible_text_s": 0.5425875890000498,
+    "wall_s": 0.6510036459999355,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 23,
+      "prompt_ms": 538.093,
+      "prompt_per_token_ms": 23.395347826086955,
+      "prompt_per_second": 42.743540614726456,
+      "predicted_n": 3,
+      "predicted_ms": 110.497,
+      "predicted_per_token_ms": 55.2485,
+      "predicted_per_second": 18.10003891508367
+    },
+    "usage": {
+      "completion_tokens": 3,
+      "prompt_tokens": 23,
+      "total_tokens": 26,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "error": null
+  },
+  "server_log_tail": "rint_timing: id  0 | task 35 | prompt eval time =     892.19 ms /    47 tokens (   18.98 ms per token,    52.68 tokens per second)\n0.08.145.567 I slot print_timing: id  0 | task 35 |        eval time =     562.97 ms /    11 tokens (   56.30 ms per token,    17.76 tokens per second)\n0.08.145.568 I slot print_timing: id  0 | task 35 |       total time =    1455.16 ms /    58 tokens\n0.08.145.570 I slot print_timing: id  0 | task 35 |    graphs reused =         36\n0.08.145.570 I slot print_timing: id  0 | task 35 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.08.145.600 I slot      release: id  0 | task 35 | stop processing: n_tokens = 57, truncated = 0\n0.08.149.765 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.231 (> 0.100 thold), f_keep = 0.211\n0.08.153.318 I slot launch_slot_: id  0 | task 47 | processing task, is_child = 0\n0.09.094.625 I slot print_timing: id  0 | task 47 | prompt eval time =     886.65 ms /    52 tokens (   17.05 ms per token,    58.65 tokens per second)\n0.09.094.634 I slot print_timing: id  0 | task 47 |        eval time =      54.60 ms /     2 tokens (   54.60 ms per token,    18.32 tokens per second)\n0.09.094.635 I slot print_timing: id  0 | task 47 |       total time =     941.25 ms /    54 tokens\n0.09.094.636 I slot print_timing: id  0 | task 47 |    graphs reused =         36\n0.09.094.637 I slot print_timing: id  0 | task 47 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.09.094.659 I slot      release: id  0 | task 47 | stop processing: n_tokens = 53, truncated = 0\n0.09.096.558 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.211 (> 0.100 thold), f_keep = 0.226\n0.09.100.643 I slot launch_slot_: id  0 | task 50 | processing task, is_child = 0\n0.11.704.155 I slot print_timing: id  0 | task 50 | prompt eval time =     928.23 ms /    57 tokens (   16.28 ms per token,    61.41 tokens per second)\n0.11.704.164 I slot print_timing: id  0 | task 50 |        eval time =    1675.22 ms /    29 tokens (   59.83 ms per token,    16.71 tokens per second)\n0.11.704.165 I slot print_timing: id  0 | task 50 |       total time =    2603.45 ms /    86 tokens\n0.11.704.166 I slot print_timing: id  0 | task 50 |    graphs reused =         63\n0.11.704.167 I slot print_timing: id  0 | task 50 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.11.704.189 I slot      release: id  0 | task 50 | stop processing: n_tokens = 85, truncated = 0\n0.11.706.533 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.226 (> 0.100 thold), f_keep = 0.141\n0.11.709.625 I slot launch_slot_: id  0 | task 80 | processing task, is_child = 0\n0.13.869.551 I slot print_timing: id  0 | task 80 | prompt eval time =     933.69 ms /    53 tokens (   17.62 ms per token,    56.76 tokens per second)\n0.13.869.567 I slot print_timing: id  0 | task 80 |        eval time =    1225.96 ms /    21 tokens (   61.30 ms per token,    16.31 tokens per second)\n0.13.869.568 I slot print_timing: id  0 | task 80 |       total time =    2159.64 ms /    74 tokens\n0.13.869.569 I slot print_timing: id  0 | task 80 |    graphs reused =         82\n0.13.869.570 I slot print_timing: id  0 | task 80 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.13.870.980 I slot      release: id  0 | task 80 | stop processing: n_tokens = 73, truncated = 0\n0.13.872.606 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.222 (> 0.100 thold), f_keep = 0.164\n0.13.873.456 I slot launch_slot_: id  0 | task 102 | processing task, is_child = 0\n0.15.202.437 I slot print_timing: id  0 | task 102 | prompt eval time =     924.81 ms /    54 tokens (   17.13 ms per token,    58.39 tokens per second)\n0.15.202.446 I slot print_timing: id  0 | task 102 |        eval time =     404.11 ms /     8 tokens (   57.73 ms per token,    17.32 tokens per second)\n0.15.202.446 I slot print_timing: id  0 | task 102 |       total time =    1328.92 ms /    62 tokens\n0.15.202.448 I slot print_timing: id  0 | task 102 |    graphs reused =         88\n0.15.202.448 I slot print_timing: id  0 | task 102 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.15.202.477 I slot      release: id  0 | task 102 | stop processing: n_tokens = 61, truncated = 0\n0.15.204.594 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.255 (> 0.100 thold), f_keep = 0.197\n0.15.205.141 I slot launch_slot_: id  0 | task 111 | processing task, is_child = 0\n0.16.648.758 I slot print_timing: id  0 | task 111 | prompt eval time =     842.78 ms /    47 tokens (   17.93 ms per token,    55.77 tokens per second)\n0.16.648.767 I slot print_timing: id  0 | task 111 |        eval time =     600.78 ms /    11 tokens (   60.08 ms per token,    16.64 tokens per second)\n0.16.648.768 I slot print_timing: id  0 | task 111 |       total time =    1443.56 ms /    58 tokens\n0.16.648.769 I slot print_timing: id  0 | task 111 |    graphs reused =         97\n0.16.648.769 I slot print_timing: id  0 | task 111 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.16.648.790 I slot      release: id  0 | task 111 | stop processing: n_tokens = 57, truncated = 0\n0.16.652.169 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.231 (> 0.100 thold), f_keep = 0.211\n0.16.652.720 I slot launch_slot_: id  0 | task 123 | processing task, is_child = 0\n0.17.775.320 I slot print_timing: id  0 | task 123 | prompt eval time =    1044.09 ms /    52 tokens (   20.08 ms per token,    49.80 tokens per second)\n0.17.775.329 I slot print_timing: id  0 | task 123 |        eval time =      78.46 ms /     2 tokens (   78.46 ms per token,    12.75 tokens per second)\n0.17.775.330 I slot print_timing: id  0 | task 123 |       total time =    1122.54 ms /    54 tokens\n0.17.775.332 I slot print_timing: id  0 | task 123 |    graphs reused =         97\n0.17.775.332 I slot print_timing: id  0 | task 123 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.17.775.360 I slot      release: id  0 | task 123 | stop processing: n_tokens = 53, truncated = 0\n0.17.778.160 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.211 (> 0.100 thold), f_keep = 0.226\n0.17.778.852 I slot launch_slot_: id  0 | task 126 | processing task, is_child = 0\n0.20.544.280 I slot print_timing: id  0 | task 126 | prompt eval time =    1112.00 ms /    57 tokens (   19.51 ms per token,    51.26 tokens per second)\n0.20.544.291 I slot print_timing: id  0 | task 126 |        eval time =    1653.28 ms /    29 tokens (   59.05 ms per token,    16.94 tokens per second)\n0.20.544.292 I slot print_timing: id  0 | task 126 |       total time =    2765.28 ms /    86 tokens\n0.20.544.294 I slot print_timing: id  0 | task 126 |    graphs reused =        124\n0.20.544.294 I slot print_timing: id  0 | task 126 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.20.544.693 I slot      release: id  0 | task 126 | stop processing: n_tokens = 85, truncated = 0\n0.20.546.728 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.226 (> 0.100 thold), f_keep = 0.141\n0.20.547.423 I slot launch_slot_: id  0 | task 156 | processing task, is_child = 0\n0.22.787.152 I slot print_timing: id  0 | task 156 | prompt eval time =    1011.89 ms /    53 tokens (   19.09 ms per token,    52.38 tokens per second)\n0.22.787.170 I slot print_timing: id  0 | task 156 |        eval time =    1227.71 ms /    21 tokens (   61.39 ms per token,    16.29 tokens per second)\n0.22.787.171 I slot print_timing: id  0 | task 156 |       total time =    2239.60 ms /    74 tokens\n0.22.787.173 I slot print_timing: id  0 | task 156 |    graphs reused =        143\n0.22.787.174 I slot print_timing: id  0 | task 156 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.22.787.383 I slot      release: id  0 | task 156 | stop processing: n_tokens = 73, truncated = 0\n0.22.789.585 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.222 (> 0.100 thold), f_keep = 0.164\n0.22.790.144 I slot launch_slot_: id  0 | task 178 | processing task, is_child = 0\n0.24.123.125 I slot print_timing: id  0 | task 178 | prompt eval time =     950.26 ms /    54 tokens (   17.60 ms per token,    56.83 tokens per second)\n0.24.123.134 I slot print_timing: id  0 | task 178 |        eval time =     382.63 ms /     8 tokens (   54.66 ms per token,    18.29 tokens per second)\n0.24.123.135 I slot print_timing: id  0 | task 178 |       total time =    1332.89 ms /    62 tokens\n0.24.123.136 I slot print_timing: id  0 | task 178 |    graphs reused =        149\n0.24.123.136 I slot print_timing: id  0 | task 178 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.24.123.156 I slot      release: id  0 | task 178 | stop processing: n_tokens = 61, truncated = 0\n0.24.125.814 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.255 (> 0.100 thold), f_keep = 0.197\n0.24.126.279 I slot launch_slot_: id  0 | task 187 | processing task, is_child = 0\n0.25.473.611 I slot print_timing: id  0 | task 187 | prompt eval time =     783.97 ms /    47 tokens (   16.68 ms per token,    59.95 tokens per second)\n0.25.473.619 I slot print_timing: id  0 | task 187 |        eval time =     563.30 ms /    11 tokens (   56.33 ms per token,    17.75 tokens per second)\n0.25.473.620 I slot print_timing: id  0 | task 187 |       total time =    1347.28 ms /    58 tokens\n0.25.473.622 I slot print_timing: id  0 | task 187 |    graphs reused =        158\n0.25.473.622 I slot print_timing: id  0 | task 187 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.25.473.642 I slot      release: id  0 | task 187 | stop processing: n_tokens = 57, truncated = 0\n0.25.475.411 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.231 (> 0.100 thold), f_keep = 0.211\n0.25.475.790 I slot launch_slot_: id  0 | task 199 | processing task, is_child = 0\n0.26.611.496 I slot print_timing: id  0 | task 199 | prompt eval time =    1076.80 ms /    52 tokens (   20.71 ms per token,    48.29 tokens per second)\n0.26.611.507 I slot print_timing: id  0 | task 199 |        eval time =      58.84 ms /     2 tokens (   58.84 ms per token,    16.99 tokens per second)\n0.26.611.508 I slot print_timing: id  0 | task 199 |       total time =    1135.65 ms /    54 tokens\n0.26.611.510 I slot print_timing: id  0 | task 199 |    graphs reused =        158\n0.26.611.510 I slot print_timing: id  0 | task 199 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.26.611.537 I slot      release: id  0 | task 199 | stop processing: n_tokens = 53, truncated = 0\n0.26.615.345 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.211 (> 0.100 thold), f_keep = 0.226\n0.26.616.247 I slot launch_slot_: id  0 | task 202 | processing task, is_child = 0\n0.29.777.227 I slot print_timing: id  0 | task 202 | prompt eval time =    1261.32 ms /    57 tokens (   22.13 ms per token,    45.19 tokens per second)\n0.29.777.237 I slot print_timing: id  0 | task 202 |        eval time =    1899.60 ms /    29 tokens (   67.84 ms per token,    14.74 tokens per second)\n0.29.777.237 I slot print_timing: id  0 | task 202 |       total time =    3160.92 ms /    86 tokens\n0.29.777.239 I slot print_timing: id  0 | task 202 |    graphs reused =        185\n0.29.777.239 I slot print_timing: id  0 | task 202 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.29.777.262 I slot      release: id  0 | task 202 | stop processing: n_tokens = 85, truncated = 0\n0.29.778.170 I srv    operator(): operator(): cleaning up before exit...\n",
+  "server_memory_kib": {
+    "VmHWM": 10467240,
+    "VmRSS": 10467240,
+    "VmSwap": 0
+  },
+  "summary": {
+    "graded_passes": 6,
+    "graded_trials": 12,
+    "median_first_visible_text_s": 0.9531909629999973
+  }
+}

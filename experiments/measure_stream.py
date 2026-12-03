@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Run one CPU inference process and retain its output token IDs and timings (Linux)."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("engine", type=Path)
+    p.add_argument("model", type=Path)
+    p.add_argument("mode", choices=("resident", "stream"))
+    p.add_argument("message")
+    p.add_argument("--out", type=Path, help="save JSON to this file (default: stdout)")
+    p.add_argument("--generate", type=int, default=32)
+    p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--cache-mib", type=int, default=2048)
+    p.add_argument("--buffered", "--buffered-experts", dest="buffered_experts", action="store_true",
+                   help="use buffered reads for routed experts where direct I/O is unavailable")
+    p.add_argument("--drop-file-cache", action="store_true",
+                   help="request POSIX_FADV_DONTNEED on this model before timing")
+    args = p.parse_args()
+    if sys.platform != "linux":
+        p.error("measurement requires Linux wait4 and procfs")
+    if args.generate < 1 or args.threads < 1 or args.cache_mib < 0:
+        p.error("positive token/threads and nonnegative cache required")
+    if args.drop_file_cache:
+        with args.model.open("rb") as fp:
+            os.posix_fadvise(fp.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+
+    def read_limit(name):
+        file = Path("/sys/fs/cgroup") / name
+        return file.read_text().strip() if file.exists() else None
+
+    with tempfile.TemporaryDirectory() as temp:
+        csv = Path(temp) / "metrics.csv"
+        cmd = [str(args.engine.resolve()), "-m", str(args.model.resolve()),
+               "-p", args.message, "-n", str(args.generate), "-t", str(args.threads),
+               "-c", "512", "--ubatch", "16", "--chatml", "--temp", "0",
+               "--progress", "--csv", str(csv)]
+        if args.mode == "stream":
+            cmd += ["--moe-stream", "--cache-mb", str(args.cache_mib), "--io-threads", "4",
+                    "--dense-weights", "anon"]
+            if args.buffered_experts:
+                cmd.append("--no-odirect")
+        # Disallow process-environment overrides of this experiment's configuration.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("BMOE_")}
+        start = time.perf_counter()
+        with tempfile.TemporaryFile(mode="w+") as error:
+            proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=error, text=True,
+                                    encoding="utf-8", errors="replace")
+            tokens = []
+            answer = ""
+            first = None
+            sampled_swap = []
+            try:
+                for line in proc.stdout:
+                    if not line.startswith("BMOE_PROGRESS "):
+                        continue
+                    row = json.loads(line.split(" ", 1)[1])
+                    if first is None:
+                        first = time.perf_counter() - start
+                    tokens.append(row["token_id"])
+                    try:
+                        proc_status = (Path("/proc") / str(proc.pid) / "status").read_text()
+                        swap = re.search(r"^VmSwap:\s+(\d+) kB", proc_status, re.M)
+                        if swap:
+                            sampled_swap.append(int(swap[1]))
+                    except FileNotFoundError:
+                        pass
+                    answer = row["delta_text"] if row.get("reset") else answer + row["delta_text"]
+                _, status, usage = os.wait4(proc.pid, 0)
+                proc.returncode = os.waitstatus_to_exitcode(status)
+            finally:
+                proc.stdout.close()
+                if proc.returncode is None:
+                    proc.kill()
+                    proc.wait()
+            elapsed = time.perf_counter() - start
+            error.seek(0)
+            stderr = error.read()
+        if proc.returncode:
+            raise SystemExit(f"bmoe-cli exited {proc.returncode}\n{stderr[-5000:]}")
+        stream = re.search(r"expert streaming ON +n_expert=(\d+) o_direct=(\d+) io_threads=(\d+) cache=(\d+) MiB", stderr)
+        if args.mode == "stream" and not stream:
+            raise SystemExit("streaming path was not activated")
+        csv_lines = csv.read_text().splitlines()
+        summary = next(line for line in csv_lines if line.startswith("# summary "))
+        fields = dict(kv.split("=", 1) for kv in summary.split()[2:])
+        if not tokens or len(tokens) != int(fields["tokens"]):
+            raise SystemExit("incomplete token sequence")
+        report = {
+            "mode": args.mode, "model": args.model.name, "message": args.message,
+            "n_predict": args.generate, "threads": args.threads, "context_tokens": 512,
+            "ubatch": 16, "prompt_tokens": int(fields["n_prompt"]), "output_token_ids": tokens,
+            "visible_answer": answer, "load_s": float(fields["load_s"]),
+            "prefill_s": float(fields["prefill_s"]), "engine_decode_tok_s": float(fields["tok/s"]),
+            "wall_to_first_token_event_s": round(first, 4), "wall_process_s": round(elapsed, 4),
+            "peak_process_rss_kib": usage.ru_maxrss,
+            "filesystem_input_blocks_512b": usage.ru_inblock,
+            "max_observed_process_swap_kib_at_token_event": max(sampled_swap, default=None),
+            "host_swap_devices": max(0, len(Path("/proc/swaps").read_text().splitlines()) - 1),
+            "expert_read_mib_decode": float(fields["read_MiB"]),
+            "expert_cache_hit_pct": float(fields["cache_hit_pct"]),
+            "experts_dropped": int(fields["experts_dropped"]),
+            "expert_opened_direct_io": bool(int(stream[2])) if stream else None,
+            "expert_cache_mib": int(stream[4]) if stream else None,
+            "requested_drop_model_file_cache": args.drop_file_cache,
+            "cgroup_root_memory_max": read_limit("memory.max"), "cgroup_root_cpu_max": read_limit("cpu.max"),
+            "engine_config": [line.removeprefix("# ") for line in csv_lines[:6] if line.startswith("# ")],
+        }
+        if report["experts_dropped"] != 0:
+            raise SystemExit("unexpected approximate routing")
+        data = json.dumps(report, indent=2) + "\n"
+        if args.out:
+            args.out.write_text(data, encoding="utf-8")
+        else:
+            sys.stdout.write(data)
+
+
+if __name__ == "__main__":
+    main()

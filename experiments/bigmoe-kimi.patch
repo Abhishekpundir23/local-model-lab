@@ -1,0 +1,46 @@
+--- a/core/src/moe/arch_registry.cpp
++++ b/core/src/moe/arch_registry.cpp
+@@ -11,6 +11,7 @@
+ // `ffn_gate_up_exps`) name two expert tensors instead of three; that is still one row,
+ // with the fused suffix in the first slot and a nullptr tail.
+ static const MoeRecipe k_recipes[] = {
++    {"deepseek2", {"ffn_gate_exps", "ffn_up_exps", "ffn_down_exps"}},
+     {"qwen3moe", {"ffn_gate_exps", "ffn_up_exps", "ffn_down_exps"}},
+     {"qwen2moe", {"ffn_gate_exps", "ffn_up_exps", "ffn_down_exps"}},
+     // qwen35moe (Qwen3.5 MoE, e.g. 35B-A3B) is a hybrid attention/SSM stack: some layers run
+--- a/core/include/bmoe/metrics.h
++++ b/core/include/bmoe/metrics.h
+@@ -15,6 +15,7 @@
+ namespace bmoe {
+ 
+ struct TokenMetrics {
++    int token_id = -1;       // vocabulary ID, used to compare greedy outputs across backends
+     int step = 0;            // 1-based index of this token
+     int steps = 0;           // n_predict target
+     double wall_ms = 0.0;    // total wall time for this token
+--- a/core/src/engine/session.cpp
++++ b/core/src/engine/session.cpp
+@@ -1358,6 +1358,7 @@
+ 
+             TokenMetrics m;
+             m.step = n_gen;
++            m.token_id = out;
+             m.steps = req.n_predict;
+             m.mtp_batch = (int) confirmed.size();
+             m.loop_overhead_ms = e == 0 ? overhead * 1000.0 : 0.0;
+--- a/cli/main.cpp
++++ b/cli/main.cpp
+@@ -96,11 +96,11 @@
+     const bool ext = is_extension(m.reasoning, st.reasoning) && is_extension(m.text, st.text);
+     const std::string d_reason = ext ? m.reasoning.substr(st.reasoning.size()) : m.reasoning;
+     const std::string d_text = ext ? m.text.substr(st.text.size()) : m.text;
+-    std::printf("BMOE_PROGRESS {\"step\":%d,\"steps\":%d,\"wall_ms\":%.1f,\"io_ms\":%.1f,"
++    std::printf("BMOE_PROGRESS {\"token_id\":%d,\"step\":%d,\"steps\":%d,\"wall_ms\":%.1f,\"io_ms\":%.1f,"
+                 "\"compute_ms\":%.1f,\"mgmt_ms\":%.1f,\"stall_ms\":%.1f,\"read_mb\":%.2f,"
+                 "\"cache_hit_pct\":%.1f,\"majflt\":%llu,\"cpu_ms\":%.1f,\"dense_resident_frac\":%.3f,"
+                 "%s\"delta_reasoning\":\"%s\",\"delta_text\":\"%s\"}\n",
+-                m.step, m.steps, m.wall_ms, m.io_ms, m.compute_ms, m.mgmt_ms, m.stall_ms,
++                m.token_id, m.step, m.steps, m.wall_ms, m.io_ms, m.compute_ms, m.mgmt_ms, m.stall_ms,
+                 m.read_bytes / (1024.0 * 1024.0), m.cache_hit_pct, (unsigned long long) m.majflt, m.cpu_ms,
+                 m.dense_resident_frac, ext ? "" : "\"reset\":1,", json_escape(d_reason).c_str(),
+                 json_escape(d_text).c_str());

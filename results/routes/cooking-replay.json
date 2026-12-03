@@ -1,0 +1,543 @@
+{
+  "model": {
+    "file": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "file_bytes": 10540748320,
+    "gguf_version": 3,
+    "architecture": "deepseek2",
+    "tensor_count": 430,
+    "selected_per_layer": 6,
+    "resident_non_routed_tensor_bytes": 1006449152,
+    "routed_tensor_bytes": 9527361536,
+    "header_padding_and_other_file_bytes": 6937632,
+    "layers": {
+      "1": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 531590432,
+          "gate": 732405024,
+          "up": 839990560
+        }
+      },
+      "2": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 954926624,
+          "gate": 1155741216,
+          "up": 1263326752
+        }
+      },
+      "3": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 1378262816,
+          "gate": 1508384544,
+          "up": 1615970080
+        }
+      },
+      "4": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 1730906144,
+          "gate": 1861027872,
+          "up": 1968613408
+        }
+      },
+      "5": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 2083549472,
+          "gate": 2284364064,
+          "up": 2391949600
+        }
+      },
+      "6": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 2506885664,
+          "gate": 2637007392,
+          "up": 2744592928
+        }
+      },
+      "7": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 2859528992,
+          "gate": 2989650720,
+          "up": 3097236256
+        }
+      },
+      "8": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 3212172320,
+          "gate": 3412986912,
+          "up": 3520572448
+        }
+      },
+      "9": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 3635508512,
+          "gate": 3765630240,
+          "up": 3873215776
+        }
+      },
+      "10": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 3988151840,
+          "gate": 4118273568,
+          "up": 4225859104
+        }
+      },
+      "11": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 4340795168,
+          "gate": 4541609760,
+          "up": 4649195296
+        }
+      },
+      "12": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 4764131360,
+          "gate": 4894253088,
+          "up": 5001838624
+        }
+      },
+      "13": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 5116774688,
+          "gate": 5246896416,
+          "up": 5354481952
+        }
+      },
+      "14": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 5469418016,
+          "gate": 5670232608,
+          "up": 5777818144
+        }
+      },
+      "15": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 5892754208,
+          "gate": 6022875936,
+          "up": 6130461472
+        }
+      },
+      "16": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 6245397536,
+          "gate": 6375519264,
+          "up": 6483104800
+        }
+      },
+      "17": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 6598040864,
+          "gate": 6798855456,
+          "up": 6906440992
+        }
+      },
+      "18": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 7021377056,
+          "gate": 7151498784,
+          "up": 7259084320
+        }
+      },
+      "19": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 7374020384,
+          "gate": 7504142112,
+          "up": 7611727648
+        }
+      },
+      "20": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 7726663712,
+          "gate": 7927478304,
+          "up": 8035063840
+        }
+      },
+      "21": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 8149999904,
+          "gate": 8280121632,
+          "up": 8387707168
+        }
+      },
+      "22": {
+        "expert_count": 64,
+        "bytes_per_expert": 5226496,
+        "projection_bytes_per_expert": {
+          "down": 1982464,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 8502643232,
+          "gate": 8632764960,
+          "up": 8740350496
+        }
+      },
+      "23": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 8855286560,
+          "gate": 9056101152,
+          "up": 9163686688
+        }
+      },
+      "24": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 9278622752,
+          "gate": 9479437344,
+          "up": 9587022880
+        }
+      },
+      "25": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 9701958944,
+          "gate": 9902773536,
+          "up": 10010359072
+        }
+      },
+      "26": {
+        "expert_count": 64,
+        "bytes_per_expert": 6307840,
+        "projection_bytes_per_expert": {
+          "down": 3063808,
+          "gate": 1622016,
+          "up": 1622016
+        },
+        "projection_file_offsets": {
+          "down": 10125295136,
+          "gate": 10326109728,
+          "up": 10433695264
+        }
+      }
+    }
+  },
+  "trace_file": "cooking.jsonl",
+  "trace_sha256": "decdcf5c4a255f80279b0646f088d7146c74ce163b70329410c04ef2b046b645",
+  "prompt_tokens": 48,
+  "decode_forward_tokens": 96,
+  "reserve_gib": 2.0,
+  "runtime_gib": 0.75,
+  "assumed_ssd_decimal_GB_per_second": null,
+  "policies": {
+    "lru": "One global byte-budgeted least-recently-used cache for complete routed layer-experts.",
+    "segmented_lru": "New entries start on probation. Hits become protected, up to 80% of cache bytes. Evict probationary entries first.",
+    "prompt_trained_static": "Train on prompt frequencies. Freeze the selected entries for decode, break ties by layer and ID, retain prompt-resident selections, and charge new entries on first demand. Omitted for traces without a prompt.",
+    "layer_partition_lru": "Allocate expert slots round-robin by layer within the byte budget, keep a separate LRU in each layer, and touch hits before misses within the current known selection."
+  },
+  "interpretation": "Modeled weight payload I/O for token-serial replay. Each miss reads all routed projections of one expert. All other tensors stay resident. Decode carries prompt state forward. Real disk I/O and tokens/s depend on batching, page size, prefetch, compute, bandwidth and overlap. No SSD or inference timing is measured here.",
+  "lower_bound_method": "Optimistic bound for demand caching from an empty prompt cache. In each disjoint window, misses must cover newly seen experts and distinct expert bytes beyond cache capacity. Take the strongest bound across power-of-two window sizes. A zero bound proves nothing about achievable throughput.",
+  "budgets": [
+    {
+      "ram_gib": 8.0,
+      "expert_cache_budget_bytes": 4630695424,
+      "status": "modeled",
+      "decode_any_policy_read_lower_bound_bytes": 2844795904,
+      "decode_any_policy_read_lower_bound_bytes_per_forward_token": 29633290.666666668,
+      "prompt_lru": {
+        "expert_requests": 7488,
+        "expert_misses": 1690,
+        "modeled_read_bytes": 9678389248,
+        "modeled_read_bytes_per_forward_token": 201633109.33333334
+      },
+      "prompt_segmented_lru": {
+        "expert_requests": 7488,
+        "expert_misses": 1727,
+        "modeled_read_bytes": 9887989760,
+        "modeled_read_bytes_per_forward_token": 205999786.66666666
+      },
+      "decode_lru": {
+        "expert_requests": 14976,
+        "expert_misses": 1607,
+        "modeled_read_bytes": 9206743040,
+        "modeled_read_bytes_per_forward_token": 95903573.33333333
+      },
+      "decode_segmented_lru": {
+        "expert_requests": 14976,
+        "expert_misses": 1510,
+        "modeled_read_bytes": 8652193792,
+        "modeled_read_bytes_per_forward_token": 90127018.66666667
+      },
+      "decode_prompt_trained_static": {
+        "expert_requests": 14976,
+        "expert_misses": 2979,
+        "modeled_read_bytes": 16987373568,
+        "modeled_read_bytes_per_forward_token": 176951808.0
+      },
+      "prompt_layer_partition_lru": {
+        "expert_requests": 7488,
+        "expert_misses": 1725,
+        "modeled_read_bytes": 9882943488,
+        "modeled_read_bytes_per_forward_token": 205894656.0
+      },
+      "decode_layer_partition_lru": {
+        "expert_requests": 14976,
+        "expert_misses": 1626,
+        "modeled_read_bytes": 9308209152,
+        "modeled_read_bytes_per_forward_token": 96960512.0
+      }
+    },
+    {
+      "ram_gib": 12.0,
+      "expert_cache_budget_bytes": 8925662720,
+      "status": "modeled",
+      "decode_any_policy_read_lower_bound_bytes": 829210624,
+      "decode_any_policy_read_lower_bound_bytes_per_forward_token": 8637610.666666666,
+      "prompt_lru": {
+        "expert_requests": 7488,
+        "expert_misses": 1260,
+        "modeled_read_bytes": 7207157760,
+        "modeled_read_bytes_per_forward_token": 150149120.0
+      },
+      "prompt_segmented_lru": {
+        "expert_requests": 7488,
+        "expert_misses": 1260,
+        "modeled_read_bytes": 7207157760,
+        "modeled_read_bytes_per_forward_token": 150149120.0
+      },
+      "decode_lru": {
+        "expert_requests": 14976,
+        "expert_misses": 145,
+        "modeled_read_bytes": 829210624,
+        "modeled_read_bytes_per_forward_token": 8637610.666666666
+      },
+      "decode_segmented_lru": {
+        "expert_requests": 14976,
+        "expert_misses": 145,
+        "modeled_read_bytes": 829210624,
+        "modeled_read_bytes_per_forward_token": 8637610.666666666
+      },
+      "decode_prompt_trained_static": {
+        "expert_requests": 14976,
+        "expert_misses": 219,
+        "modeled_read_bytes": 1272201216,
+        "modeled_read_bytes_per_forward_token": 13252096.0
+      },
+      "prompt_layer_partition_lru": {
+        "expert_requests": 7488,
+        "expert_misses": 1260,
+        "modeled_read_bytes": 7207157760,
+        "modeled_read_bytes_per_forward_token": 150149120.0
+      },
+      "decode_layer_partition_lru": {
+        "expert_requests": 14976,
+        "expert_misses": 145,
+        "modeled_read_bytes": 829210624,
+        "modeled_read_bytes_per_forward_token": 8637610.666666666
+      }
+    },
+    {
+      "ram_gib": 16.0,
+      "expert_cache_budget_bytes": 13220630016,
+      "status": "modeled",
+      "decode_any_policy_read_lower_bound_bytes": 829210624,
+      "decode_any_policy_read_lower_bound_bytes_per_forward_token": 8637610.666666666,
+      "prompt_lru": {
+        "expert_requests": 7488,
+        "expert_misses": 1260,
+        "modeled_read_bytes": 7207157760,
+        "modeled_read_bytes_per_forward_token": 150149120.0
+      },
+      "prompt_segmented_lru": {
+        "expert_requests": 7488,
+        "expert_misses": 1260,
+        "modeled_read_bytes": 7207157760,
+        "modeled_read_bytes_per_forward_token": 150149120.0
+      },
+      "decode_lru": {
+        "expert_requests": 14976,
+        "expert_misses": 145,
+        "modeled_read_bytes": 829210624,
+        "modeled_read_bytes_per_forward_token": 8637610.666666666
+      },
+      "decode_segmented_lru": {
+        "expert_requests": 14976,
+        "expert_misses": 145,
+        "modeled_read_bytes": 829210624,
+        "modeled_read_bytes_per_forward_token": 8637610.666666666
+      },
+      "decode_prompt_trained_static": {
+        "expert_requests": 14976,
+        "expert_misses": 145,
+        "modeled_read_bytes": 829210624,
+        "modeled_read_bytes_per_forward_token": 8637610.666666666
+      },
+      "prompt_layer_partition_lru": {
+        "expert_requests": 7488,
+        "expert_misses": 1260,
+        "modeled_read_bytes": 7207157760,
+        "modeled_read_bytes_per_forward_token": 150149120.0
+      },
+      "decode_layer_partition_lru": {
+        "expert_requests": 14976,
+        "expert_misses": 145,
+        "modeled_read_bytes": 829210624,
+        "modeled_read_bytes_per_forward_token": 8637610.666666666
+      }
+    }
+  ]
+}

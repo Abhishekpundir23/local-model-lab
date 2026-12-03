@@ -1,0 +1,32 @@
+{
+  "url": "https://huggingface.co/antirez/ergo-gguf/resolve/6d4d3445d2d0a91250a5c898e1a4fbe05584ef16/Ergo-IQ2_XXS-Q2_K.gguf",
+  "file_bytes": 368112467968,
+  "samples": [
+    {
+      "tensor": "blk.1.ffn_up_shexp.weight",
+      "offset_bytes": 14590869504,
+      "tensor_bytes": 134217728,
+      "columns": 8192,
+      "first_rows": [
+        64,
+        2112,
+        4160,
+        6208
+      ],
+      "rows_per_window": 16
+    },
+    {
+      "tensor": "blk.32.ffn_down_shexp.weight",
+      "offset_bytes": 32806977536,
+      "tensor_bytes": 134217728,
+      "columns": 8192,
+      "first_rows": [
+        64,
+        2112,
+        4160,
+        6208
+      ],
+      "rows_per_window": 16
+    }
+  ]
+}

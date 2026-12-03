@@ -1,0 +1,9 @@
+GUEST_MEMINFO_START
+MemTotal:        8228820 kB
+MemAvailable:    8104744 kB
+SwapTotal:             0 kB
+GUEST_MEMINFO_END
+syscall_stub_dump_error : stub syscall type 1 failed, return value = 0xfffffffffffffff4
+UML ran out of memory on the host side! This can happen due to a memory limitation or vm.max_map_count has been reached.
+bmoe: expert streaming ON  n_expert=64 o_direct=0 io_threads=4 cache=2048 MiB shards=1
+GUEST_PROCESS_EXIT=1 GUEST_CHILD_RUSAGE_MAXRSS_KIB=4257960

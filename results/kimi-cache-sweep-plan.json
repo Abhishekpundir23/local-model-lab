@@ -1,0 +1,100 @@
+{
+  "preregistered_utc": "2026-12-03T10:03:47.279118+00:00",
+  "prompts": {
+    "laundry": {
+      "message": "Laundry room update: the washers on Floor 2 are closed Wednesday from 9 am to noon. The Floor 1 washers remain open. Write a notice of no more than 35 words. State where, when, and which alternative residents can use.",
+      "acceptance": "No more than 35 whitespace-separated words; mentions the Floor 2 washer closure, Wednesday 9 am to noon, and Floor 1 washers as the alternative."
+    },
+    "copies": {
+      "message": "A copy shop charges 3 rupees for each black-and-white page and 8 rupees for each colour page. I buy 12 black-and-white pages and 3 colour pages and pay 100 rupees. In two short sentences, show the total and my change.",
+      "acceptance": "Names 60 rupees as the total and 40 as the change, with the requested two short sentences."
+    }
+  },
+  "run_order": [
+    {
+      "case": "laundry",
+      "mode": "resident",
+      "cache_mib": null,
+      "rep": 0
+    },
+    {
+      "case": "copies",
+      "mode": "resident",
+      "cache_mib": null,
+      "rep": 0
+    },
+    {
+      "case": "laundry",
+      "mode": "stream",
+      "cache_mib": 0,
+      "rep": 1
+    },
+    {
+      "case": "copies",
+      "mode": "stream",
+      "cache_mib": 2048,
+      "rep": 1
+    },
+    {
+      "case": "laundry",
+      "mode": "stream",
+      "cache_mib": 4096,
+      "rep": 1
+    },
+    {
+      "case": "copies",
+      "mode": "stream",
+      "cache_mib": 0,
+      "rep": 1
+    },
+    {
+      "case": "laundry",
+      "mode": "stream",
+      "cache_mib": 2048,
+      "rep": 1
+    },
+    {
+      "case": "copies",
+      "mode": "stream",
+      "cache_mib": 4096,
+      "rep": 1
+    },
+    {
+      "case": "copies",
+      "mode": "stream",
+      "cache_mib": 4096,
+      "rep": 2
+    },
+    {
+      "case": "laundry",
+      "mode": "stream",
+      "cache_mib": 2048,
+      "rep": 2
+    },
+    {
+      "case": "copies",
+      "mode": "stream",
+      "cache_mib": 0,
+      "rep": 2
+    },
+    {
+      "case": "laundry",
+      "mode": "stream",
+      "cache_mib": 4096,
+      "rep": 2
+    },
+    {
+      "case": "copies",
+      "mode": "stream",
+      "cache_mib": 2048,
+      "rep": 2
+    },
+    {
+      "case": "laundry",
+      "mode": "stream",
+      "cache_mib": 0,
+      "rep": 2
+    }
+  ],
+  "design": "Two greedy resident reference runs then two reverse-ordered blocks of six fresh-process streamed runs. One reference per prompt; 96-token cap, 512 context, 16 microbatch, four compute and four expert-read workers, no approximations, direct expert I/O, targeted POSIX_FADV_DONTNEED requested before each timed run, no host-wide cache flush. Compare all output token IDs and EOS before cap; record actual output and review criteria per prompt."
+}

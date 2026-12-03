@@ -1,0 +1,58 @@
+# Offline language models on an 8–16 GB PC
+
+This kit runs a local text chat and includes the measurements behind each recommendation. It uses the CPU, downloads one model, serves the chat on your own computer, and works offline after setup. The default Qwen3.5-2B model download is 1.28 GB. No account or API key is needed.
+
+## Start chatting
+
+1. Clone this repository or extract its ZIP. On Windows with Python installed, double-click **Start Chat.cmd**. For the command-line route, open a terminal in the folder containing `start.py`.
+2. Use Python 3.9 or newer. On Windows, run `py start.py`. On Linux or macOS, run `python3 start.py`.
+3. Keep the terminal open. After downloading and checking the files, the launcher opens the local chat. Press Ctrl+C in the terminal when finished.
+
+For a first test, paste a paragraph and ask for a specific field that you can check. On the second launch, add `--offline`. The chat stays on `127.0.0.1`. If a browser does not open, use the address printed in the terminal. Download verification and model loading can take longer on a slow disk.
+
+| What to try | Command on Linux or macOS | One-time weights | What we learned |
+|---|---|---:|---|
+| Start on 8 GB | `python3 start.py` | 1.28 GB | Qwen3.5-2B handled extraction. It supplied a person's name when a notice gave no evidence for the question. |
+| Try a more capable small model on 8–16 GB | `python3 start.py --model qwen-4b` | 2.74 GB | Qwen3.5-4B scored 15/24 exact answers versus 10/24 for 2B on our fixed reading test. It still made arithmetic errors. |
+| Compare an AWS-authored Mistral derivative on 16 GB | `python3 start.py --model megabeam` | 4.37 GB | MegaBeam-Mistral-7B is a separate document model. Its tokenizer needed 2,140 tokens for our long test. |
+| Compare a Moonshot model on 16 GB | `python3 start.py --model kimi-vl` | 10.54 GB | The launcher disables CPU weight repacking. The text-only server peaked at 9.98 GiB on short prompts. Leave room for the OS and other apps. |
+
+On Windows, substitute `py` for `python3` in the examples. The app downloads an additional 13–26 MB for the compressed runtime, depending on platform, and needs space for its extracted libraries. Use `--cache-dir PATH` to keep these assets on a different drive. Downloads can resume. `--no-browser` prints the local address and `--port 8766` selects a different port if needed. The default context is 2,048 tokens and the server handles one conversation at a time.
+
+The installer has pinned binaries for Ubuntu-compatible x86-64 Linux, Windows x86-64, and Intel or Apple Silicon macOS. We ran the Linux version through the browser with external requests blocked. The Windows and macOS archives passed hash and extraction checks. For another CPU or operating system, supply a compatible llama.cpp server with `--server /path/to/llama-server`. The automatic Linux binary depends on the distribution's system libraries. [Runtime release](https://github.com/ggml-org/llama.cpp/releases/tag/b12939)
+
+### Experimental Kimi on 8 GB
+
+We also ran the 10.54 GB Kimi-VL text model inside a Linux guest limited to 8 GiB. A separate CPU streamer fetched selected experts on demand and matched all 64 tokens of a reference generation. Its first token took about 20 seconds on that prompt. On Linux x86-64 with C/C++17, CMake 3.21+, Ninja, patch and OpenSSL development files installed, the command below builds the pinned engine with two build jobs, caches it, and runs one prompt. It shares downloaded Kimi weights with the ordinary launcher.
+
+```sh
+python3 stream_kimi.py "Write a short notice that Tuesday pickup moves to Room B at 3 pm."
+```
+
+The default expert cache is 2,048 MiB. The successful 8 GiB guest used `--cache-mib 0 --buffered` because its virtual filesystem rejected direct reads. Add `--offline` after setup. The experiment uses a 512-token context and caps replies at 64 tokens by default. [Comparisons and build details](experiments/KIMI-STREAM.md)
+
+## The research
+
+- [Results, hardware, interpretation, and research priorities](RESEARCH.md)
+- [Measurements published by people with physical low-cost PCs](field-evidence.md)
+- [Amazon Ergo's weights, cost and streaming evidence](amazon.md)
+- [Exact revisions, sizes and download hashes](sources.json)
+- [Raw outputs, timings, memory and route traces](results/)
+
+Qwen3.5-2B and 4B, along with MegaBeam-Mistral, use Apache 2.0. Kimi-VL-A3B-Instruct uses MIT. The ZIP contains scripts and measurements. On request the launcher obtains weights from the named quantizer and binaries from llama.cpp. Ergo and Kimi K3.1 Pro have their own license terms. [Qwen model](https://huggingface.co/Qwen/Qwen3.5-4B) · [Kimi-VL model](https://huggingface.co/moonshotai/Kimi-VL-A3B-Instruct) · [MegaBeam model](https://huggingface.co/asp-prototyping/MegaBeam-Mistral-7B-512k)
+
+## Benchmark the PC you own
+
+After installing a model, use its GGUF and the downloaded `llama-server` executable from the cache. The default cache is `.cache/local-model-lab` inside your home directory. For a server on PATH the following command writes a result file.
+
+```sh
+python3 bench.py --model /path/to/model.gguf --threads 4 --context 2048 --runs 3 --out my-pc.json
+```
+
+Add `--server /path/to/llama-server` if needed. Use a fresh output filename for each run. Add `--suite stress` for the document and false-premise tests or `--no-repack` to measure a lower-memory option. The JSON includes raw answers, input and output token counts, elapsed time to the first visible text, prompt and generation rates, process startup, and Linux peak RSS and swap. Record PC model, RAM configuration and disk model alongside the JSON. Open a normal desktop session when checking fit for everyday use. A speed result is most informative alongside the answer that produced it.
+
+## License and attribution
+
+The lab's original code is available under the [MIT License](LICENSE). The patches include code from BigMoeOnEdge and llama.cpp under their respective upstream licenses. [BigMoeOnEdge license](experiments/licenses/BigMoeOnEdge-LICENSE.txt) · [llama.cpp license](experiments/licenses/llama.cpp-LICENSE.txt)
+
+The SQuAD 2.0 questions and reference answers in the two reading-test result files are adapted from the Stanford Question Answering Dataset by Pranav Rajpurkar, Robin Jia and Percy Liang. We selected 24 examples and attached local predictions and scores. The dataset material is distributed under CC BY-SA 4.0. Model weights are downloaded from the publishers or quantizers identified above and carry their own terms. [SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

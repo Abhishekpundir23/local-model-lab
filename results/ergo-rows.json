@@ -1,0 +1,114 @@
+{
+  "source": "https://huggingface.co/antirez/ergo-gguf/resolve/6d4d3445d2d0a91250a5c898e1a4fbe05584ef16/Ergo-IQ2_XXS-Q2_K.gguf",
+  "ggml_version": "llama.cpp b12939",
+  "numpy": "2.3.5",
+  "seed": 20261203,
+  "synthetic_gaussian_vectors_per_tensor": 32,
+  "interpretation": "Matrix reconstruction and partial output-coordinate error only. Two matrices, four fixed row windows each. No actual hidden states or language quality measured.",
+  "matrices": [
+    {
+      "tensor": "blk.1.ffn_up_shexp.weight",
+      "sampled_shape": [
+        64,
+        8192
+      ],
+      "sourced_windows": [
+        {
+          "start": 14591918080,
+          "bytes": 262144,
+          "sha256": "e4ba66443a429bfa4999f421da541b52b7235132fae4191da27a892cf409ee8c"
+        },
+        {
+          "start": 14625472512,
+          "bytes": 262144,
+          "sha256": "2d97f850a2b068a2a91f9b9c435cb9fc7923ea1ba2f5254b4258638f2f824fcd"
+        },
+        {
+          "start": 14659026944,
+          "bytes": 262144,
+          "sha256": "ccdb0dc2d8426c6fe737d1142fde0964a3f369acd5582122a00637c13642578e"
+        },
+        {
+          "start": 14692581376,
+          "bytes": 262144,
+          "sha256": "9421fee9b95cdccd9794bf08273501974dbefc2f8e8b2357b2d2c4ccb062c6cf"
+        }
+      ],
+      "formats": {
+        "q8_0": {
+          "encoded_bytes": 557056,
+          "encoded_fraction_of_bf16": 0.53125,
+          "weight_relative_l2": 0.005619043484330177,
+          "synthetic_matvec_relative_l2_median": 0.0059103635139763355,
+          "synthetic_matvec_relative_l2_max": 0.007224345114082098
+        },
+        "q4_K": {
+          "encoded_bytes": 294912,
+          "encoded_fraction_of_bf16": 0.28125,
+          "weight_relative_l2": 0.07366572320461273,
+          "synthetic_matvec_relative_l2_median": 0.07838284969329834,
+          "synthetic_matvec_relative_l2_max": 0.10128909349441528
+        },
+        "q3_K": {
+          "encoded_bytes": 225280,
+          "encoded_fraction_of_bf16": 0.21484375,
+          "weight_relative_l2": 0.1556430459022522,
+          "synthetic_matvec_relative_l2_median": 0.15971006453037262,
+          "synthetic_matvec_relative_l2_max": 0.20263336598873138
+        }
+      }
+    },
+    {
+      "tensor": "blk.32.ffn_down_shexp.weight",
+      "sampled_shape": [
+        64,
+        8192
+      ],
+      "sourced_windows": [
+        {
+          "start": 32808026112,
+          "bytes": 262144,
+          "sha256": "7acb4fdb8eea51e223a5ae91434b34556ac3bc16beb33540c025189c46766067"
+        },
+        {
+          "start": 32841580544,
+          "bytes": 262144,
+          "sha256": "85c3289b2077fec868c0adcc6d6220eccd01c85f013a4693542a35eb6c4ee8f8"
+        },
+        {
+          "start": 32875134976,
+          "bytes": 262144,
+          "sha256": "6a2f88e3688c3855d78167bec491e8a55e0f1278932d8d2da4302b03128ca6e8"
+        },
+        {
+          "start": 32908689408,
+          "bytes": 262144,
+          "sha256": "8676e19716740f06b9d050660ea163f85eb36e5cc0242971794255f17170435c"
+        }
+      ],
+      "formats": {
+        "q8_0": {
+          "encoded_bytes": 557056,
+          "encoded_fraction_of_bf16": 0.53125,
+          "weight_relative_l2": 0.005697925575077534,
+          "synthetic_matvec_relative_l2_median": 0.0056483689695596695,
+          "synthetic_matvec_relative_l2_max": 0.007175744976848364
+        },
+        "q4_K": {
+          "encoded_bytes": 294912,
+          "encoded_fraction_of_bf16": 0.28125,
+          "weight_relative_l2": 0.07473034411668777,
+          "synthetic_matvec_relative_l2_median": 0.06870875507593155,
+          "synthetic_matvec_relative_l2_max": 0.09415978193283081
+        },
+        "q3_K": {
+          "encoded_bytes": 225280,
+          "encoded_fraction_of_bf16": 0.21484375,
+          "weight_relative_l2": 0.15487968921661377,
+          "synthetic_matvec_relative_l2_median": 0.15456503629684448,
+          "synthetic_matvec_relative_l2_max": 0.2318408340215683
+        }
+      }
+    }
+  ]
+}
