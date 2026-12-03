@@ -1,0 +1,1066 @@
+{
+  "schema_version": 1,
+  "model_sha256_pinned": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e",
+  "validated_layout_sha256": "406890e86497a4cbb00cfbaee1d5c04b32b9a60b2a2f034969ce63e2eb5b35e4",
+  "model_bytes": 10540748320,
+  "capacities_mib": [
+    1536,
+    2048,
+    3072,
+    4096,
+    5120
+  ],
+  "replay_implementation_sha256": "73e370dd9de3c7b031355532ce833e85f19ba97d3e51b4477d2f7a04257a1ce6",
+  "method": "One token-serial global cache of complete routed expert payloads, initially empty per trace. Decode inherits prompt state. First use charges the expert in full. Reuse after eviction charges a reload. One modeled MiB is 1,048,576 bytes. Segmented LRU protects repeat hits in at most 80% of the payload budget. Positive savings mean fewer bytes for segmented LRU. Queue pops count OrderedDict.pop and popitem calls, including transfers, and do not measure CPU time. Payload traffic excludes non-routed weights, page rounding, engine metadata and I/O overhead. Wall time and physical I/O require separate measurements.",
+  "traces": {
+    "coding": {
+      "sha256": "c8154df065e6e470041f7fd9edb2a1e5e765ae4c01c40396eceb2662780cac94",
+      "forward_tokens": {
+        "prompt": 59,
+        "decode": 96
+      },
+      "cells": [
+        {
+          "capacity_mib": 1536,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 1610481664,
+              "misses": 4973,
+              "read_bytes": 28504408064,
+              "read_mib_per_forward_token": 460.744438559322,
+              "first_use_bytes": 7255277568,
+              "reload_bytes": 21249130496,
+              "evicted_entries": 4693,
+              "queue_pop_operations": 4693
+            },
+            "decode": {
+              "cache_bytes_at_start": 1610481664,
+              "cache_bytes_at_end": 1606516736,
+              "misses": 7774,
+              "read_bytes": 44625264640,
+              "read_mib_per_forward_token": 443.3121744791667,
+              "first_use_bytes": 1197768704,
+              "reload_bytes": 43427495936,
+              "evicted_entries": 7776,
+              "queue_pop_operations": 7776
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 1610301440,
+              "misses": 7136,
+              "read_bytes": 40819294208,
+              "read_mib_per_forward_token": 659.8019067796611,
+              "first_use_bytes": 7255277568,
+              "reload_bytes": 33564016640,
+              "evicted_entries": 6855,
+              "queue_pop_operations": 7078
+            },
+            "decode": {
+              "cache_bytes_at_start": 1610301440,
+              "cache_bytes_at_end": 1607237632,
+              "misses": 12575,
+              "read_bytes": 71893336064,
+              "read_mib_per_forward_token": 714.1961263020834,
+              "first_use_bytes": 1197768704,
+              "reload_bytes": 70695567360,
+              "evicted_entries": 12576,
+              "queue_pop_operations": 12576
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -199.057468220339,
+              "read_percent_saved_vs_lru": -43.20344459127092
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": -270.8839518229167,
+              "read_percent_saved_vs_lru": -61.104559589677315
+            }
+          }
+        },
+        {
+          "capacity_mib": 2048,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 2145927168,
+              "misses": 4195,
+              "read_bytes": 24044584960,
+              "read_mib_per_forward_token": 388.65598516949154,
+              "first_use_bytes": 7255277568,
+              "reload_bytes": 16789307392,
+              "evicted_entries": 3820,
+              "queue_pop_operations": 3820
+            },
+            "decode": {
+              "cache_bytes_at_start": 2145927168,
+              "cache_bytes_at_end": 2143223808,
+              "misses": 6352,
+              "read_bytes": 36455710720,
+              "read_mib_per_forward_token": 362.1549479166667,
+              "first_use_bytes": 1197768704,
+              "reload_bytes": 35257942016,
+              "evicted_entries": 6355,
+              "queue_pop_operations": 6355
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 2147368960,
+              "misses": 6043,
+              "read_bytes": 34483879936,
+              "read_mib_per_forward_token": 557.3964512711865,
+              "first_use_bytes": 7255277568,
+              "reload_bytes": 27228602368,
+              "evicted_entries": 5670,
+              "queue_pop_operations": 6106
+            },
+            "decode": {
+              "cache_bytes_at_start": 2147368960,
+              "cache_bytes_at_end": 2144124928,
+              "misses": 7793,
+              "read_bytes": 44643467264,
+              "read_mib_per_forward_token": 443.4930013020833,
+              "first_use_bytes": 1197768704,
+              "reload_bytes": 43445698560,
+              "evicted_entries": 7793,
+              "queue_pop_operations": 8866
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -168.74046610169492,
+              "read_percent_saved_vs_lru": -43.41640745043661
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": -81.33805338541667,
+              "read_percent_saved_vs_lru": -22.459462131698636
+            }
+          }
+        },
+        {
+          "capacity_mib": 3072,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 3219521536,
+              "misses": 2625,
+              "read_bytes": 15029059584,
+              "read_mib_per_forward_token": 242.9292902542373,
+              "first_use_bytes": 7255277568,
+              "reload_bytes": 7773782016,
+              "evicted_entries": 2063,
+              "queue_pop_operations": 2063
+            },
+            "decode": {
+              "cache_bytes_at_start": 3219521536,
+              "cache_bytes_at_end": 3217899520,
+              "misses": 4141,
+              "read_bytes": 23776411648,
+              "read_mib_per_forward_token": 236.19742838541666,
+              "first_use_bytes": 1197768704,
+              "reload_bytes": 22578642944,
+              "evicted_entries": 4144,
+              "queue_pop_operations": 4144
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 3220422656,
+              "misses": 3172,
+              "read_bytes": 18172346368,
+              "read_mib_per_forward_token": 293.73728813559325,
+              "first_use_bytes": 7255277568,
+              "reload_bytes": 10917068800,
+              "evicted_entries": 2609,
+              "queue_pop_operations": 3993
+            },
+            "decode": {
+              "cache_bytes_at_start": 3220422656,
+              "cache_bytes_at_end": 3221143552,
+              "misses": 3865,
+              "read_bytes": 22232252416,
+              "read_mib_per_forward_token": 220.85758463541666,
+              "first_use_bytes": 1197768704,
+              "reload_bytes": 21034483712,
+              "evicted_entries": 3869,
+              "queue_pop_operations": 6152
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -50.80799788135593,
+              "read_percent_saved_vs_lru": -20.914727008909836
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": 15.33984375,
+              "read_percent_saved_vs_lru": 6.494500746625027
+            }
+          }
+        },
+        {
+          "capacity_mib": 4096,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 4290052096,
+              "misses": 1927,
+              "read_bytes": 11029528576,
+              "read_mib_per_forward_token": 178.28098516949152,
+              "first_use_bytes": 7255277568,
+              "reload_bytes": 3774251008,
+              "evicted_entries": 1179,
+              "queue_pop_operations": 1179
+            },
+            "decode": {
+              "cache_bytes_at_start": 4290052096,
+              "cache_bytes_at_end": 4292575232,
+              "misses": 2495,
+              "read_bytes": 14342045696,
+              "read_mib_per_forward_token": 142.47542317708334,
+              "first_use_bytes": 1197768704,
+              "reload_bytes": 13144276992,
+              "evicted_entries": 2497,
+              "queue_pop_operations": 2497
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 4291854336,
+              "misses": 1907,
+              "read_bytes": 10914185216,
+              "read_mib_per_forward_token": 176.4165783898305,
+              "first_use_bytes": 7255277568,
+              "reload_bytes": 3658907648,
+              "evicted_entries": 1157,
+              "queue_pop_operations": 2847
+            },
+            "decode": {
+              "cache_bytes_at_start": 4291854336,
+              "cache_bytes_at_end": 4289691648,
+              "misses": 2183,
+              "read_bytes": 12536201216,
+              "read_mib_per_forward_token": 124.53597005208333,
+              "first_use_bytes": 1197768704,
+              "reload_bytes": 11338432512,
+              "evicted_entries": 2189,
+              "queue_pop_operations": 4705
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": 1.8644067796610169,
+              "read_percent_saved_vs_lru": 1.045768721711139
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": 17.939453125,
+              "read_percent_saved_vs_lru": 12.59126151371593
+            }
+          }
+        },
+        {
+          "capacity_mib": 5120,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 5367431168,
+              "misses": 1523,
+              "read_bytes": 8713650176,
+              "read_mib_per_forward_token": 140.84719279661016,
+              "first_use_bytes": 7255277568,
+              "reload_bytes": 1458372608,
+              "evicted_entries": 585,
+              "queue_pop_operations": 585
+            },
+            "decode": {
+              "cache_bytes_at_start": 5367431168,
+              "cache_bytes_at_end": 5366169600,
+              "misses": 1412,
+              "read_bytes": 8091336704,
+              "read_mib_per_forward_token": 80.38020833333333,
+              "first_use_bytes": 1197768704,
+              "reload_bytes": 6893568000,
+              "evicted_entries": 1417,
+              "queue_pop_operations": 1417
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 5365448704,
+              "misses": 1532,
+              "read_bytes": 8766095360,
+              "read_mib_per_forward_token": 141.6949152542373,
+              "first_use_bytes": 7255277568,
+              "reload_bytes": 1510817792,
+              "evicted_entries": 595,
+              "queue_pop_operations": 2017
+            },
+            "decode": {
+              "cache_bytes_at_start": 5365448704,
+              "cache_bytes_at_end": 5367070720,
+              "misses": 1300,
+              "read_bytes": 7470284800,
+              "read_mib_per_forward_token": 74.21061197916667,
+              "first_use_bytes": 1197768704,
+              "reload_bytes": 6272516096,
+              "evicted_entries": 1303,
+              "queue_pop_operations": 3283
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -0.8477224576271186,
+              "read_percent_saved_vs_lru": -0.601873875364537
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": 6.169596354166667,
+              "read_percent_saved_vs_lru": 7.67551674982181
+            }
+          }
+        }
+      ]
+    },
+    "cooking": {
+      "sha256": "decdcf5c4a255f80279b0646f088d7146c74ce163b70329410c04ef2b046b645",
+      "forward_tokens": {
+        "prompt": 48,
+        "decode": 96
+      },
+      "cells": [
+        {
+          "capacity_mib": 1536,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 1608318976,
+              "misses": 3787,
+              "read_bytes": 21707800576,
+              "read_mib_per_forward_token": 431.2952473958333,
+              "first_use_bytes": 7207157760,
+              "reload_bytes": 14500642816,
+              "evicted_entries": 3507,
+              "queue_pop_operations": 3507
+            },
+            "decode": {
+              "cache_bytes_at_start": 1608318976,
+              "cache_bytes_at_end": 1607237632,
+              "misses": 7116,
+              "read_bytes": 40714764288,
+              "read_mib_per_forward_token": 404.46484375,
+              "first_use_bytes": 829210624,
+              "reload_bytes": 39885553664,
+              "evicted_entries": 7116,
+              "queue_pop_operations": 7116
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 1610301440,
+              "misses": 5597,
+              "read_bytes": 32056623104,
+              "read_mib_per_forward_token": 636.9078776041666,
+              "first_use_bytes": 7207157760,
+              "reload_bytes": 24849465344,
+              "evicted_entries": 5316,
+              "queue_pop_operations": 5539
+            },
+            "decode": {
+              "cache_bytes_at_start": 1610301440,
+              "cache_bytes_at_end": 1607237632,
+              "misses": 13122,
+              "read_bytes": 75118804992,
+              "read_mib_per_forward_token": 746.23828125,
+              "first_use_bytes": 829210624,
+              "reload_bytes": 74289594368,
+              "evicted_entries": 13123,
+              "queue_pop_operations": 13123
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -205.61263020833334,
+              "read_percent_saved_vs_lru": -47.67328910991374
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": -341.7734375,
+              "read_percent_saved_vs_lru": -84.50015935408477
+            }
+          }
+        },
+        {
+          "capacity_mib": 2048,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 2142683136,
+              "misses": 3251,
+              "read_bytes": 18610110464,
+              "read_mib_per_forward_token": 369.7496744791667,
+              "first_use_bytes": 7207157760,
+              "reload_bytes": 11402952704,
+              "evicted_entries": 2876,
+              "queue_pop_operations": 2876
+            },
+            "decode": {
+              "cache_bytes_at_start": 2142683136,
+              "cache_bytes_at_end": 2143944704,
+              "misses": 5978,
+              "read_bytes": 34188492800,
+              "read_mib_per_forward_token": 339.6321614583333,
+              "first_use_bytes": 829210624,
+              "reload_bytes": 33359282176,
+              "evicted_entries": 5979,
+              "queue_pop_operations": 5979
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 2143223808,
+              "misses": 4893,
+              "read_bytes": 27963015168,
+              "read_mib_per_forward_token": 555.5751953125,
+              "first_use_bytes": 7207157760,
+              "reload_bytes": 20755857408,
+              "evicted_entries": 4521,
+              "queue_pop_operations": 4921
+            },
+            "decode": {
+              "cache_bytes_at_start": 2143223808,
+              "cache_bytes_at_end": 2142683136,
+              "misses": 6031,
+              "read_bytes": 34426568704,
+              "read_mib_per_forward_token": 341.9972330729167,
+              "first_use_bytes": 829210624,
+              "reload_bytes": 33597358080,
+              "evicted_entries": 6028,
+              "queue_pop_operations": 7591
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -185.82552083333334,
+              "read_percent_saved_vs_lru": -50.257115464696255
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": -2.3650716145833335,
+              "read_percent_saved_vs_lru": -0.6963626779124934
+            }
+          }
+        },
+        {
+          "capacity_mib": 3072,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 3216097280,
+              "misses": 2492,
+              "read_bytes": 14270136320,
+              "read_mib_per_forward_token": 283.5221354166667,
+              "first_use_bytes": 7207157760,
+              "reload_bytes": 7062978560,
+              "evicted_entries": 1929,
+              "queue_pop_operations": 1929
+            },
+            "decode": {
+              "cache_bytes_at_start": 3216097280,
+              "cache_bytes_at_end": 3219341312,
+              "misses": 3488,
+              "read_bytes": 19961249792,
+              "read_mib_per_forward_token": 198.29720052083334,
+              "first_use_bytes": 829210624,
+              "reload_bytes": 19132039168,
+              "evicted_entries": 3488,
+              "queue_pop_operations": 3488
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 3217539072,
+              "misses": 2533,
+              "read_bytes": 14494154752,
+              "read_mib_per_forward_token": 287.9729817708333,
+              "first_use_bytes": 7207157760,
+              "reload_bytes": 7286996992,
+              "evicted_entries": 1972,
+              "queue_pop_operations": 3377
+            },
+            "decode": {
+              "cache_bytes_at_start": 3217539072,
+              "cache_bytes_at_end": 3221143552,
+              "misses": 3430,
+              "read_bytes": 19649462272,
+              "read_mib_per_forward_token": 195.19986979166666,
+              "first_use_bytes": 829210624,
+              "reload_bytes": 18820251648,
+              "evicted_entries": 3426,
+              "queue_pop_operations": 5633
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -4.450846354166667,
+              "read_percent_saved_vs_lru": -1.5698408689062895
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": 3.0973307291666665,
+              "read_percent_saved_vs_lru": 1.5619639213420249
+            }
+          }
+        },
+        {
+          "capacity_mib": 4096,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 4289871872,
+              "misses": 1881,
+              "read_bytes": 10772889600,
+              "read_mib_per_forward_token": 214.0380859375,
+              "first_use_bytes": 7207157760,
+              "reload_bytes": 3565731840,
+              "evicted_entries": 1132,
+              "queue_pop_operations": 1132
+            },
+            "decode": {
+              "cache_bytes_at_start": 4289871872,
+              "cache_bytes_at_end": 4291854336,
+              "misses": 2063,
+              "read_bytes": 11823595520,
+              "read_mib_per_forward_token": 117.45686848958333,
+              "first_use_bytes": 829210624,
+              "reload_bytes": 10994384896,
+              "evicted_entries": 2062,
+              "queue_pop_operations": 2062
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 4289511424,
+              "misses": 1838,
+              "read_bytes": 10517872640,
+              "read_mib_per_forward_token": 208.97135416666666,
+              "first_use_bytes": 7207157760,
+              "reload_bytes": 3310714880,
+              "evicted_entries": 1087,
+              "queue_pop_operations": 2691
+            },
+            "decode": {
+              "cache_bytes_at_start": 4289511424,
+              "cache_bytes_at_end": 4292395008,
+              "misses": 1943,
+              "read_bytes": 11157487616,
+              "read_mib_per_forward_token": 110.83968098958333,
+              "first_use_bytes": 829210624,
+              "reload_bytes": 10328276992,
+              "evicted_entries": 1941,
+              "queue_pop_operations": 4110
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": 5.066731770833333,
+              "read_percent_saved_vs_lru": 2.367210372229193
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": 6.6171875,
+              "read_percent_saved_vs_lru": 5.6337169423062265
+            }
+          }
+        },
+        {
+          "capacity_mib": 5120,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 5365268480,
+              "misses": 1476,
+              "read_bytes": 8449622016,
+              "read_mib_per_forward_token": 167.87890625,
+              "first_use_bytes": 7207157760,
+              "reload_bytes": 1242464256,
+              "evicted_entries": 538,
+              "queue_pop_operations": 538
+            },
+            "decode": {
+              "cache_bytes_at_start": 5365268480,
+              "cache_bytes_at_end": 5367431168,
+              "misses": 991,
+              "read_bytes": 5676875776,
+              "read_mib_per_forward_token": 56.394694010416664,
+              "first_use_bytes": 829210624,
+              "reload_bytes": 4847665152,
+              "evicted_entries": 991,
+              "queue_pop_operations": 991
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 5368332288,
+              "misses": 1509,
+              "read_bytes": 8638316544,
+              "read_mib_per_forward_token": 171.6279296875,
+              "first_use_bytes": 7207157760,
+              "reload_bytes": 1431158784,
+              "evicted_entries": 570,
+              "queue_pop_operations": 1973
+            },
+            "decode": {
+              "cache_bytes_at_start": 5368332288,
+              "cache_bytes_at_end": 5364187136,
+              "misses": 825,
+              "read_bytes": 4731420672,
+              "read_mib_per_forward_token": 47.00244140625,
+              "first_use_bytes": 829210624,
+              "reload_bytes": 3902210048,
+              "evicted_entries": 826,
+              "queue_pop_operations": 3023
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -3.7490234375,
+              "read_percent_saved_vs_lru": -2.2331712311236243
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": 9.392252604166666,
+              "read_percent_saved_vs_lru": 16.65449696815772
+            }
+          }
+        }
+      ]
+    },
+    "editing": {
+      "sha256": "5d5d063488a6d49eca546da01583eb63330ea96507d5971a9441abd5e88acef9",
+      "forward_tokens": {
+        "prompt": 85,
+        "decode": 96
+      },
+      "cells": [
+        {
+          "capacity_mib": 1536,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 1605976064,
+              "misses": 7197,
+              "read_bytes": 41301393408,
+              "read_mib_per_forward_token": 463.3891544117647,
+              "first_use_bytes": 8011317248,
+              "reload_bytes": 33290076160,
+              "evicted_entries": 6916,
+              "queue_pop_operations": 6916
+            },
+            "decode": {
+              "cache_bytes_at_start": 1605976064,
+              "cache_bytes_at_end": 1606336512,
+              "misses": 7449,
+              "read_bytes": 42790404096,
+              "read_mib_per_forward_token": 425.08447265625,
+              "first_use_bytes": 406945792,
+              "reload_bytes": 42383458304,
+              "evicted_entries": 7451,
+              "queue_pop_operations": 7451
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 1608138752,
+              "misses": 10465,
+              "read_bytes": 59943043072,
+              "read_mib_per_forward_token": 672.542830882353,
+              "first_use_bytes": 8011317248,
+              "reload_bytes": 51931725824,
+              "evicted_entries": 10184,
+              "queue_pop_operations": 10407
+            },
+            "decode": {
+              "cache_bytes_at_start": 1608138752,
+              "cache_bytes_at_end": 1607237632,
+              "misses": 12317,
+              "read_bytes": 70565445632,
+              "read_mib_per_forward_token": 701.0047200520834,
+              "first_use_bytes": 406945792,
+              "reload_bytes": 70158499840,
+              "evicted_entries": 12318,
+              "queue_pop_operations": 12318
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -209.15367647058824,
+              "read_percent_saved_vs_lru": -45.13564343906409
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": -275.9202473958333,
+              "read_percent_saved_vs_lru": -64.9095097902952
+            }
+          }
+        },
+        {
+          "capacity_mib": 2048,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 2142683136,
+              "misses": 6193,
+              "read_bytes": 35500343296,
+              "read_mib_per_forward_token": 398.303125,
+              "first_use_bytes": 8011317248,
+              "reload_bytes": 27489026048,
+              "evicted_entries": 5818,
+              "queue_pop_operations": 5818
+            },
+            "decode": {
+              "cache_bytes_at_start": 2142683136,
+              "cache_bytes_at_end": 2142863360,
+              "misses": 6086,
+              "read_bytes": 34921644032,
+              "read_mib_per_forward_token": 346.9153645833333,
+              "first_use_bytes": 406945792,
+              "reload_bytes": 34514698240,
+              "evicted_entries": 6087,
+              "queue_pop_operations": 6087
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 2143944704,
+              "misses": 9421,
+              "read_bytes": 53778300928,
+              "read_mib_per_forward_token": 603.3762867647059,
+              "first_use_bytes": 8011317248,
+              "reload_bytes": 45766983680,
+              "evicted_entries": 9047,
+              "queue_pop_operations": 9436
+            },
+            "decode": {
+              "cache_bytes_at_start": 2143944704,
+              "cache_bytes_at_end": 2141601792,
+              "misses": 8499,
+              "read_bytes": 48613441536,
+              "read_mib_per_forward_token": 482.93115234375,
+              "first_use_bytes": 406945792,
+              "reload_bytes": 48206495744,
+              "evicted_entries": 8498,
+              "queue_pop_operations": 9265
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -205.07316176470587,
+              "read_percent_saved_vs_lru": -51.486706704775635
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": -136.01578776041666,
+              "read_percent_saved_vs_lru": -39.207196234672395
+            }
+          }
+        },
+        {
+          "capacity_mib": 3072,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 3219161088,
+              "misses": 4441,
+              "read_bytes": 25433030656,
+              "read_mib_per_forward_token": 285.35091911764704,
+              "first_use_bytes": 8011317248,
+              "reload_bytes": 17421713408,
+              "evicted_entries": 3877,
+              "queue_pop_operations": 3877
+            },
+            "decode": {
+              "cache_bytes_at_start": 3219161088,
+              "cache_bytes_at_end": 3220422656,
+              "misses": 3868,
+              "read_bytes": 22163587072,
+              "read_mib_per_forward_token": 220.17545572916666,
+              "first_use_bytes": 406945792,
+              "reload_bytes": 21756641280,
+              "evicted_entries": 3869,
+              "queue_pop_operations": 3869
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 3217178624,
+              "misses": 4516,
+              "read_bytes": 25899630592,
+              "read_mib_per_forward_token": 290.5860294117647,
+              "first_use_bytes": 8011317248,
+              "reload_bytes": 17888313344,
+              "evicted_entries": 3953,
+              "queue_pop_operations": 6516
+            },
+            "decode": {
+              "cache_bytes_at_start": 3217178624,
+              "cache_bytes_at_end": 3218440192,
+              "misses": 3558,
+              "read_bytes": 20382253056,
+              "read_mib_per_forward_token": 202.4794921875,
+              "first_use_bytes": 406945792,
+              "reload_bytes": 19975307264,
+              "evicted_entries": 3559,
+              "queue_pop_operations": 6550
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -5.235110294117647,
+              "read_percent_saved_vs_lru": -1.8346218439756516
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": 17.695963541666668,
+              "read_percent_saved_vs_lru": 8.037209907463124
+            }
+          }
+        },
+        {
+          "capacity_mib": 4096,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 4294737920,
+              "misses": 3293,
+              "read_bytes": 18864226304,
+              "read_mib_per_forward_token": 211.65091911764705,
+              "first_use_bytes": 8011317248,
+              "reload_bytes": 10852909056,
+              "evicted_entries": 2541,
+              "queue_pop_operations": 2541
+            },
+            "decode": {
+              "cache_bytes_at_start": 4294737920,
+              "cache_bytes_at_end": 4294017024,
+              "misses": 2295,
+              "read_bytes": 13137788928,
+              "read_mib_per_forward_token": 130.51220703125,
+              "first_use_bytes": 406945792,
+              "reload_bytes": 12730843136,
+              "evicted_entries": 2297,
+              "queue_pop_operations": 2297
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 4292935680,
+              "misses": 3092,
+              "read_bytes": 17699078144,
+              "read_mib_per_forward_token": 198.57830882352943,
+              "first_use_bytes": 8011317248,
+              "reload_bytes": 9687760896,
+              "evicted_entries": 2342,
+              "queue_pop_operations": 5273
+            },
+            "decode": {
+              "cache_bytes_at_start": 4292935680,
+              "cache_bytes_at_end": 4290772992,
+              "misses": 2139,
+              "read_bytes": 12257574912,
+              "read_mib_per_forward_token": 121.76806640625,
+              "first_use_bytes": 406945792,
+              "reload_bytes": 11850629120,
+              "evicted_entries": 2139,
+              "queue_pop_operations": 4578
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": 13.072610294117647,
+              "read_percent_saved_vs_lru": 6.176495877559209
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": 8.744140625,
+              "read_percent_saved_vs_lru": 6.699864191942055
+            }
+          }
+        },
+        {
+          "capacity_mib": 5120,
+          "lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 5362925568,
+              "misses": 2188,
+              "read_bytes": 12516917248,
+              "read_mib_per_forward_token": 140.4360294117647,
+              "first_use_bytes": 8011317248,
+              "reload_bytes": 4505600000,
+              "evicted_entries": 1249,
+              "queue_pop_operations": 1249
+            },
+            "decode": {
+              "cache_bytes_at_start": 5362925568,
+              "cache_bytes_at_end": 5368692736,
+              "misses": 1295,
+              "read_bytes": 7423606784,
+              "read_mib_per_forward_token": 73.74690755208333,
+              "first_use_bytes": 406945792,
+              "reload_bytes": 7016660992,
+              "evicted_entries": 1297,
+              "queue_pop_operations": 1297
+            }
+          },
+          "segmented_lru": {
+            "prompt": {
+              "cache_bytes_at_start": 0,
+              "cache_bytes_at_end": 5363826688,
+              "misses": 2188,
+              "read_bytes": 12543950848,
+              "read_mib_per_forward_token": 140.73933823529413,
+              "first_use_bytes": 8011317248,
+              "reload_bytes": 4532633600,
+              "evicted_entries": 1248,
+              "queue_pop_operations": 3760
+            },
+            "decode": {
+              "cache_bytes_at_start": 5363826688,
+              "cache_bytes_at_end": 5364547584,
+              "misses": 1166,
+              "read_bytes": 6671532032,
+              "read_mib_per_forward_token": 66.27571614583333,
+              "first_use_bytes": 406945792,
+              "reload_bytes": 6264586240,
+              "evicted_entries": 1170,
+              "queue_pop_operations": 3322
+            }
+          },
+          "segmented_vs_lru": {
+            "prompt": {
+              "read_mib_saved_per_forward_token": -0.30330882352941174,
+              "read_percent_saved_vs_lru": -0.21597650175660887
+            },
+            "decode": {
+              "read_mib_saved_per_forward_token": 7.47119140625,
+              "read_percent_saved_vs_lru": 10.13085382729237
+            }
+          }
+        }
+      ]
+    }
+  },
+  "pooled": [
+    {
+      "capacity_mib": 1536,
+      "prompt": {
+        "forward_tokens": 192,
+        "read_mib_per_forward_token": {
+          "lru": 454.552978515625,
+          "segmented_lru": 659.7189127604166
+        },
+        "read_mib_saved_per_forward_token": -205.16593424479166,
+        "read_percent_saved_vs_lru": -45.135758413634335
+      },
+      "decode": {
+        "forward_tokens": 288,
+        "read_mib_per_forward_token": {
+          "lru": 424.28716362847223,
+          "segmented_lru": 720.4797092013889
+        },
+        "read_mib_saved_per_forward_token": -296.1925455729167,
+        "read_percent_saved_vs_lru": -69.80945240951908
+      }
+    },
+    {
+      "capacity_mib": 2048,
+      "prompt": {
+        "forward_tokens": 192,
+        "read_mib_per_forward_token": {
+          "lru": 388.2002766927083,
+          "segmented_lru": 577.2967936197916
+        },
+        "read_mib_saved_per_forward_token": -189.09651692708334,
+        "read_percent_saved_vs_lru": -48.71107216566164
+      },
+      "decode": {
+        "forward_tokens": 288,
+        "read_mib_per_forward_token": {
+          "lru": 349.56749131944446,
+          "segmented_lru": 422.80712890625
+        },
+        "read_mib_saved_per_forward_token": -73.23963758680556,
+        "read_percent_saved_vs_lru": -20.951501328216228
+      }
+    },
+    {
+      "capacity_mib": 3072,
+      "prompt": {
+        "forward_tokens": 192,
+        "read_mib_per_forward_token": {
+          "lru": 271.85791015625,
+          "segmented_lru": 290.901123046875
+        },
+        "read_mib_saved_per_forward_token": -19.043212890625,
+        "read_percent_saved_vs_lru": -7.004840462313544
+      },
+      "decode": {
+        "forward_tokens": 288,
+        "read_mib_per_forward_token": {
+          "lru": 218.22336154513889,
+          "segmented_lru": 206.17898220486111
+        },
+        "read_mib_saved_per_forward_token": 12.044379340277779,
+        "read_percent_saved_vs_lru": 5.519289619130182
+      }
+    },
+    {
+      "capacity_mib": 4096,
+      "prompt": {
+        "forward_tokens": 192,
+        "read_mib_per_forward_token": {
+          "lru": 201.993408203125,
+          "segmented_lru": 194.366455078125
+        },
+        "read_mib_saved_per_forward_token": 7.626953125,
+        "read_percent_saved_vs_lru": 3.7758425845908397
+      },
+      "decode": {
+        "forward_tokens": 288,
+        "read_mib_per_forward_token": {
+          "lru": 130.14816623263889,
+          "segmented_lru": 119.04790581597223
+        },
+        "read_mib_saved_per_forward_token": 11.100260416666666,
+        "read_percent_saved_vs_lru": 8.528941081524755
+      }
+    },
+    {
+      "capacity_mib": 5120,
+      "prompt": {
+        "forward_tokens": 192,
+        "read_mib_per_forward_token": {
+          "lru": 147.423095703125,
+          "segmented_lru": 148.755126953125
+        },
+        "read_mib_saved_per_forward_token": -1.33203125,
+        "read_percent_saved_vs_lru": -0.9035431277894161
+      },
+      "decode": {
+        "forward_tokens": 288,
+        "read_mib_per_forward_token": {
+          "lru": 70.17393663194444,
+          "segmented_lru": 62.496256510416664
+        },
+        "read_mib_saved_per_forward_token": 7.677680121527778,
+        "read_percent_saved_vs_lru": 10.9409283418094
+      }
+    }
+  ]
+}

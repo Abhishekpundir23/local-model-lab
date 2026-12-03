@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "frozen_utc": "2026-12-03T11:00:43.840351+00:00",
+  "title": "Kimi exact CPU inference with 2048 and 4096 MiB expert caches",
+  "hypothesis": "On new prompts, SLRU may read more expert bytes per output token than LRU at 2048 MiB but fewer at 4096 MiB.",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "settings": {
+    "threads": 4,
+    "io_threads": 4,
+    "context": 512,
+    "ubatch": 16,
+    "generate": 48,
+    "temperature": 0,
+    "direct_expert_io": true,
+    "drop_model_file_cache_requested": true,
+    "cache_sizes_mib": [
+      2048,
+      4096
+    ]
+  },
+  "prompts": {
+    "parcel": {
+      "message": "A parcel card says P-417 is at counter C on Tuesday from 2 pm to 5 pm. Last week's counter A note is obsolete. Complete this line with the current details and nothing else: Collect [parcel] at counter [letter] on [day] from [start] to [end].",
+      "expected": "Collect P-417 at counter C on Tuesday from 2 pm to 5 pm."
+    },
+    "lunch": {
+      "message": "A community kitchen packs 5 lunches per tray. There are 3 full trays and 4 extra lunches. It gives away 7 lunches. Fill in both sentences with digits and no other text: Before serving there were [number] lunches. After serving there are [number] lunches.",
+      "expected": "Before serving there were 19 lunches. After serving there are 12 lunches."
+    },
+    "train": {
+      "message": "The train board lists Birch at 09:40 on platform 6 and Cedar at 09:15 on platform 2. You need the earlier train. Complete this sentence only: Board the [destination] train at [time] on platform [number].",
+      "expected": "Board the Cedar train at 09:15 on platform 2."
+    }
+  },
+  "order": [
+    {
+      "id": "01-parcel-resident-0m-r0",
+      "prompt": "parcel",
+      "arm": "resident",
+      "repeat": 0,
+      "cache_mib": null
+    },
+    {
+      "id": "02-lunch-resident-0m-r0",
+      "prompt": "lunch",
+      "arm": "resident",
+      "repeat": 0,
+      "cache_mib": null
+    },
+    {
+      "id": "03-train-resident-0m-r0",
+      "prompt": "train",
+      "arm": "resident",
+      "repeat": 0,
+      "cache_mib": null
+    },
+    {
+      "id": "04-parcel-lru-2048m-r1",
+      "prompt": "parcel",
+      "arm": "lru",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "05-parcel-slru-2048m-r1",
+      "prompt": "parcel",
+      "arm": "slru",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "06-parcel-slru-4096m-r1",
+      "prompt": "parcel",
+      "arm": "slru",
+      "repeat": 1,
+      "cache_mib": 4096
+    },
+    {
+      "id": "07-parcel-lru-4096m-r1",
+      "prompt": "parcel",
+      "arm": "lru",
+      "repeat": 1,
+      "cache_mib": 4096
+    },
+    {
+      "id": "08-lunch-lru-4096m-r1",
+      "prompt": "lunch",
+      "arm": "lru",
+      "repeat": 1,
+      "cache_mib": 4096
+    },
+    {
+      "id": "09-lunch-slru-4096m-r1",
+      "prompt": "lunch",
+      "arm": "slru",
+      "repeat": 1,
+      "cache_mib": 4096
+    },
+    {
+      "id": "10-lunch-slru-2048m-r1",
+      "prompt": "lunch",
+      "arm": "slru",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "11-lunch-lru-2048m-r1",
+      "prompt": "lunch",
+      "arm": "lru",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "12-train-lru-2048m-r1",
+      "prompt": "train",
+      "arm": "lru",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "13-train-slru-2048m-r1",
+      "prompt": "train",
+      "arm": "slru",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "14-train-slru-4096m-r1",
+      "prompt": "train",
+      "arm": "slru",
+      "repeat": 1,
+      "cache_mib": 4096
+    },
+    {
+      "id": "15-train-lru-4096m-r1",
+      "prompt": "train",
+      "arm": "lru",
+      "repeat": 1,
+      "cache_mib": 4096
+    },
+    {
+      "id": "16-train-lru-4096m-r2",
+      "prompt": "train",
+      "arm": "lru",
+      "repeat": 2,
+      "cache_mib": 4096
+    },
+    {
+      "id": "17-train-slru-4096m-r2",
+      "prompt": "train",
+      "arm": "slru",
+      "repeat": 2,
+      "cache_mib": 4096
+    },
+    {
+      "id": "18-train-slru-2048m-r2",
+      "prompt": "train",
+      "arm": "slru",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "19-train-lru-2048m-r2",
+      "prompt": "train",
+      "arm": "lru",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "20-lunch-lru-2048m-r2",
+      "prompt": "lunch",
+      "arm": "lru",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "21-lunch-slru-2048m-r2",
+      "prompt": "lunch",
+      "arm": "slru",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "22-lunch-slru-4096m-r2",
+      "prompt": "lunch",
+      "arm": "slru",
+      "repeat": 2,
+      "cache_mib": 4096
+    },
+    {
+      "id": "23-lunch-lru-4096m-r2",
+      "prompt": "lunch",
+      "arm": "lru",
+      "repeat": 2,
+      "cache_mib": 4096
+    },
+    {
+      "id": "24-parcel-lru-4096m-r2",
+      "prompt": "parcel",
+      "arm": "lru",
+      "repeat": 2,
+      "cache_mib": 4096
+    },
+    {
+      "id": "25-parcel-slru-4096m-r2",
+      "prompt": "parcel",
+      "arm": "slru",
+      "repeat": 2,
+      "cache_mib": 4096
+    },
+    {
+      "id": "26-parcel-slru-2048m-r2",
+      "prompt": "parcel",
+      "arm": "slru",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "27-parcel-lru-2048m-r2",
+      "prompt": "parcel",
+      "arm": "lru",
+      "repeat": 2,
+      "cache_mib": 2048
+    }
+  ],
+  "analysis": {
+    "matching": "Three ordinary resident reference generations. Both stream arms use the same patched binary, model, template and settings with explicit --cache-policy lru or slru. At each budget each prompt gets LRU first in one repetition and SLRU first in the other. Report all 27 runs.",
+    "input_quality": "Compare output to expected complete answer after Unicode NFKC, case folding, whitespace collapsing and removal of one optional terminal full stop. Preserve unmodified generated text. This is a strict answer-and-format check.",
+    "integrity": "Compare all generated token IDs with their same-prompt resident reference, require zero dropped experts and verified policy, cache size and direct expert I/O. Fewer than 48 tokens indicates a natural stop. A capped sequence is a prefix, even if the answer text appears complete.",
+    "primary": "At each fixed size separately, per prompt and repetition, compare decode expert MiB per output token and complete-answer process wall time, reporting SLRU as a percent change from LRU. Aggregate per-pair percentages within each prompt using the median of its two repetitions. Report absolute measurements. Compare speed only for token-matched pairs.",
+    "secondary": "Record process-start to first token event, load and prefill seconds, decode tokens/s, peak process RSS, observed swap and filesystem input blocks. For capped pairs report time to prefix separately. Distinguish resident task errors from execution mismatches. Treat this as a small descriptive comparison.",
+    "size_interaction": "2048 MiB is primary. For each prompt report the signed median SLRU/LRU percent change in decode MiB per token and wall time at both sizes, then compute 4096 minus 2048 in percentage points. Mark a predicted read-volume crossover only for a positive change at 2048 and a negative change at 4096. Report reverse, tie and same-sign outcomes as observed. Never choose a winner by pooling the budgets."
+  },
+  "original_pre_inference_plan_sha256": "e59aceac48cd887efdf54c0f3f5c7527b91633088bfcba563c671c33825b1d1d",
+  "amendment_before_inference_utc": "2026-12-03T11:01:32.895629+00:00",
+  "amendment": "Added 4096 MiB as a separately analyzed paired investigation before inference. The original 2048 MiB comparisons remain primary; their relative order is unchanged. Earlier trace simulations suggested opposite effects across cache sizes."
+}
