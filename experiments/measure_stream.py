@@ -21,6 +21,8 @@ def main():
     p.add_argument("--generate", type=int, default=32)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--cache-mib", type=int, default=2048)
+    p.add_argument("--cache-policy", choices=("lru", "slru"),
+                   help="request and verify a policy on a cache-policy-enabled streaming engine")
     p.add_argument("--buffered", "--buffered-experts", dest="buffered_experts", action="store_true",
                    help="use buffered reads for routed experts where direct I/O is unavailable")
     p.add_argument("--drop-file-cache", action="store_true",
@@ -30,6 +32,8 @@ def main():
         p.error("measurement requires Linux wait4 and procfs")
     if args.generate < 1 or args.threads < 1 or args.cache_mib < 0:
         p.error("positive token/threads and nonnegative cache required")
+    if args.cache_policy and (args.mode != "stream" or args.cache_mib == 0):
+        p.error("--cache-policy requires streaming mode and a nonzero cache")
     if args.drop_file_cache:
         with args.model.open("rb") as fp:
             os.posix_fadvise(fp.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
@@ -49,6 +53,8 @@ def main():
                     "--dense-weights", "anon"]
             if args.buffered_experts:
                 cmd.append("--no-odirect")
+            if args.cache_policy:
+                cmd += ["--cache-policy", args.cache_policy]
         # Disallow process-environment overrides of this experiment's configuration.
         env = {k: v for k, v in os.environ.items() if not k.startswith("BMOE_")}
         start = time.perf_counter()
@@ -90,6 +96,9 @@ def main():
         stream = re.search(r"expert streaming ON +n_expert=(\d+) o_direct=(\d+) io_threads=(\d+) cache=(\d+) MiB", stderr)
         if args.mode == "stream" and not stream:
             raise SystemExit("streaming path was not activated")
+        policy = re.search(r"^bmoe: expert cache policy=(lru|slru)$", stderr, re.M)
+        if args.cache_policy and (not policy or policy[1] != args.cache_policy):
+            raise SystemExit("streaming engine did not confirm the requested cache policy")
         csv_lines = csv.read_text().splitlines()
         summary = next(line for line in csv_lines if line.startswith("# summary "))
         fields = dict(kv.split("=", 1) for kv in summary.split()[2:])
@@ -111,6 +120,10 @@ def main():
             "experts_dropped": int(fields["experts_dropped"]),
             "expert_opened_direct_io": bool(int(stream[2])) if stream else None,
             "expert_cache_mib": int(stream[4]) if stream else None,
+            "expert_cache_policy": policy[1] if policy and stream else None,
+            "expert_cache_final_resident_mib": float(fields["cache_resident_MiB"]),
+            "expert_evictions_whole_process": int(fields["evictions"]),
+            "expert_rereads_whole_process": int(fields["rereads"]),
             "requested_drop_model_file_cache": args.drop_file_cache,
             "cgroup_root_memory_max": read_limit("memory.max"), "cgroup_root_cpu_max": read_limit("cpu.max"),
             "engine_config": [line.removeprefix("# ") for line in csv_lines[:6] if line.startswith("# ")],
