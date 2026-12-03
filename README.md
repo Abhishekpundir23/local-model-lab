@@ -33,6 +33,7 @@ The default expert cache is 2,048 MiB. The successful 8 GiB guest used `--cache-
 
 ## The research
 
+- [Kimi cache-size experiment with 0, 2 and 4 GiB, complete-answer times, memory, and exact output checks](experiments/CACHE-SWEEP.md)
 - [Results, hardware, interpretation, and research priorities](RESEARCH.md)
 - [Measurements published by people with physical low-cost PCs](field-evidence.md)
 - [Amazon Ergo's weights, cost and streaming evidence](amazon.md)
