@@ -64,15 +64,24 @@ def main():
             tokens = []
             answer = ""
             first = None
+            first_visible = last_visible_update = first_visible_event = None
             sampled_swap = []
             try:
                 for line in proc.stdout:
                     if not line.startswith("BMOE_PROGRESS "):
                         continue
                     row = json.loads(line.split(" ", 1)[1])
+                    received = time.perf_counter() - start
                     if first is None:
-                        first = time.perf_counter() - start
+                        first = received
                     tokens.append(row["token_id"])
+                    updated = row["delta_text"] if row.get("reset") else answer + row["delta_text"]
+                    if updated != answer and updated.strip():
+                        if first_visible is None:
+                            first_visible = received
+                            first_visible_event = len(tokens)
+                        last_visible_update = received
+                    answer = updated
                     try:
                         proc_status = (Path("/proc") / str(proc.pid) / "status").read_text()
                         swap = re.search(r"^VmSwap:\s+(\d+) kB", proc_status, re.M)
@@ -80,7 +89,6 @@ def main():
                             sampled_swap.append(int(swap[1]))
                     except FileNotFoundError:
                         pass
-                    answer = row["delta_text"] if row.get("reset") else answer + row["delta_text"]
                 _, status, usage = os.wait4(proc.pid, 0)
                 proc.returncode = os.waitstatus_to_exitcode(status)
             finally:
@@ -111,7 +119,11 @@ def main():
             "visible_answer": answer, "load_s": float(fields["load_s"]),
             "prefill_s": float(fields["prefill_s"]), "engine_decode_tok_s": float(fields["tok/s"]),
             "wall_to_first_token_event_s": round(first, 4), "wall_process_s": round(elapsed, 4),
+            "wall_to_first_visible_text_s": round(first_visible, 4) if first_visible is not None else None,
+            "first_visible_event_number": first_visible_event,
+            "wall_to_last_visible_text_update_s": round(last_visible_update, 4) if last_visible_update is not None else None,
             "peak_process_rss_kib": usage.ru_maxrss,
+            "major_page_faults": usage.ru_majflt, "minor_page_faults": usage.ru_minflt,
             "filesystem_input_blocks_512b": usage.ru_inblock,
             "max_observed_process_swap_kib_at_token_event": max(sampled_swap, default=None),
             "host_swap_devices": max(0, len(Path("/proc/swaps").read_text().splitlines()) - 1),

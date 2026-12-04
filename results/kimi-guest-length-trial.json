@@ -1,0 +1,2625 @@
+{
+  "schema_version": 1,
+  "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+  "original_frozen_plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+  "local_engine_rebuild": false,
+  "manifest": {
+    "utc": "2026-12-04T10:21:20.102811+00:00",
+    "identity": {
+      "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+      "model_sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e",
+      "engine_sha256": "ac88535e2231a502220f8f0c0c4f115d83a8b3affd18a17d8172b4e3d11e85bb",
+      "measure_sha256": "205fe39dd8abb68ef1bfbe3497ade8f85600fb21e1fb1019d17311f06ddca621",
+      "runner_sha256": "cb2af0c3179bd60af26cac481e5b587d64858f23cbd0242fb962ddea56775297",
+      "boot_wrapper_sha256": "01d2f5b9e953937f495cb8f4c33e97ae73f2bc7cdf9a8ed6ba68993400cc8793",
+      "initramfs_sha256": "0217694368598c1f76ef5374b749f45a5a4ec286e21c127adb8c85b97f8840d9",
+      "kernel_sha256": "88ed7411716d21f0a426fb3f42fe263ec08a573350d334f95ea36fb48c4a4014"
+    },
+    "model_verification": "verified fingerprint from stream_kimi.py",
+    "order": [
+      {
+        "id": "01-short-mmap-r1",
+        "length": "short",
+        "method": "mmap",
+        "repeat": 1
+      },
+      {
+        "id": "02-short-stream-r1",
+        "length": "short",
+        "method": "stream",
+        "repeat": 1
+      },
+      {
+        "id": "03-long-stream-r1",
+        "length": "long",
+        "method": "stream",
+        "repeat": 1
+      },
+      {
+        "id": "04-long-mmap-r1",
+        "length": "long",
+        "method": "mmap",
+        "repeat": 1
+      },
+      {
+        "id": "05-long-mmap-r2",
+        "length": "long",
+        "method": "mmap",
+        "repeat": 2
+      },
+      {
+        "id": "06-long-stream-r2",
+        "length": "long",
+        "method": "stream",
+        "repeat": 2
+      },
+      {
+        "id": "07-short-stream-r2",
+        "length": "short",
+        "method": "stream",
+        "repeat": 2
+      },
+      {
+        "id": "08-short-mmap-r2",
+        "length": "short",
+        "method": "mmap",
+        "repeat": 2
+      }
+    ]
+  },
+  "observations": [
+    {
+      "id": "01-short-mmap-r1",
+      "length": "short",
+      "method": "mmap",
+      "repeat": 1,
+      "issues": [],
+      "timing_issues": [],
+      "attempts": 1,
+      "receipt_status": "complete",
+      "boot_instance": "/tmp/guest8-6to0xqq9/guest.cpio",
+      "guest_memory_kib": {
+        "MemTotal": 8231700,
+        "MemFree": 8141012,
+        "MemAvailable": 8113928,
+        "Cached": 56360,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "guest_boot_id": "5581c712-a258-4932-b9f0-a10e8c85badc",
+      "host_cache_advisory": {
+        "ok": true,
+        "error": null
+      },
+      "host_start": "2026-12-04T10:21:20.105838+00:00",
+      "host_end": "2026-12-04T10:22:14.038920+00:00",
+      "boot_exit": 0,
+      "measurement_exit": 0,
+      "guest_wait4_maxrss_kib": 8062648,
+      "guest_failure": null,
+      "kernel_resource_messages": [],
+      "input_tokens": 85,
+      "load_s": 2.423,
+      "prefill_s": 44.606,
+      "first_event_s": 47.5726,
+      "first_visible_s": 47.5726,
+      "last_visible_update_s": 50.5682,
+      "process_wall_s": 51.1048,
+      "decode_tokens_s": 3.437,
+      "peak_rss_kib": 8062648,
+      "decode_expert_read_mib": 0.0,
+      "answer": "Friday, 4:30 pm, Alder Room.",
+      "output_token_ids": [
+        64466,
+        11,
+        220,
+        19,
+        25,
+        1341,
+        14661,
+        11,
+        52457,
+        262,
+        16389,
+        13
+      ],
+      "engine_config_sha256": "2c556131a5eed6449f7b391726fff0eb614b9f68acae24450349b5991b1d83af",
+      "shared_engine_config_sha256": "7383a63eb2208dde8f85204ea8cb835e000e54c68c88d59bec10d8733e398446",
+      "correct_answer": true,
+      "below_cap": true,
+      "descriptive_length_target_met": true
+    },
+    {
+      "id": "02-short-stream-r1",
+      "length": "short",
+      "method": "stream",
+      "repeat": 1,
+      "issues": [],
+      "timing_issues": [],
+      "attempts": 1,
+      "receipt_status": "complete",
+      "boot_instance": "/tmp/guest8-bckisndx/guest.cpio",
+      "guest_memory_kib": {
+        "MemTotal": 8223380,
+        "MemFree": 8133040,
+        "MemAvailable": 8105992,
+        "Cached": 56360,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "guest_boot_id": "714cbee0-dc91-4d63-ae45-3b6808ea6337",
+      "host_cache_advisory": {
+        "ok": true,
+        "error": null
+      },
+      "host_start": "2026-12-04T10:22:14.040340+00:00",
+      "host_end": "2026-12-04T10:22:48.119025+00:00",
+      "boot_exit": 0,
+      "measurement_exit": 0,
+      "guest_wait4_maxrss_kib": 2776868,
+      "guest_failure": null,
+      "kernel_resource_messages": [],
+      "input_tokens": 85,
+      "load_s": 7.276,
+      "prefill_s": 19.485,
+      "first_event_s": 27.0906,
+      "first_visible_s": 27.0906,
+      "last_visible_update_s": 30.5943,
+      "process_wall_s": 31.0623,
+      "decode_tokens_s": 3.172,
+      "peak_rss_kib": 2776868,
+      "decode_expert_read_mib": 10221.8,
+      "answer": "Friday, 4:30 pm, Alder Room.",
+      "output_token_ids": [
+        64466,
+        11,
+        220,
+        19,
+        25,
+        1341,
+        14661,
+        11,
+        52457,
+        262,
+        16389,
+        13
+      ],
+      "engine_config_sha256": "9f05a4f153c5bfbe5e489c2ec9959656d9e9c122419be5e4450d4b976286e518",
+      "shared_engine_config_sha256": "7383a63eb2208dde8f85204ea8cb835e000e54c68c88d59bec10d8733e398446",
+      "correct_answer": true,
+      "below_cap": true,
+      "descriptive_length_target_met": true
+    },
+    {
+      "id": "03-long-stream-r1",
+      "length": "long",
+      "method": "stream",
+      "repeat": 1,
+      "issues": [],
+      "timing_issues": [],
+      "attempts": 1,
+      "receipt_status": "complete",
+      "boot_instance": "/tmp/guest8-v_5thhjc/guest.cpio",
+      "guest_memory_kib": {
+        "MemTotal": 8226068,
+        "MemFree": 8133896,
+        "MemAvailable": 8106848,
+        "Cached": 56360,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "guest_boot_id": "9ba42ca9-f836-421d-a3a7-57aa4e286afc",
+      "host_cache_advisory": {
+        "ok": true,
+        "error": null
+      },
+      "host_start": "2026-12-04T10:22:48.126569+00:00",
+      "host_end": "2026-12-04T10:24:00.589941+00:00",
+      "boot_exit": 0,
+      "measurement_exit": 0,
+      "guest_wait4_maxrss_kib": 2776320,
+      "guest_failure": null,
+      "kernel_resource_messages": [],
+      "input_tokens": 311,
+      "load_s": 8.473,
+      "prefill_s": 55.87,
+      "first_event_s": 64.7221,
+      "first_visible_s": 64.7221,
+      "last_visible_update_s": 68.2438,
+      "process_wall_s": 68.9178,
+      "decode_tokens_s": 3.131,
+      "peak_rss_kib": 2776320,
+      "decode_expert_read_mib": 10221.8,
+      "answer": "Friday, 4:30 pm, Alder Room.",
+      "output_token_ids": [
+        64466,
+        11,
+        220,
+        19,
+        25,
+        1341,
+        14661,
+        11,
+        52457,
+        262,
+        16389,
+        13
+      ],
+      "engine_config_sha256": "9f05a4f153c5bfbe5e489c2ec9959656d9e9c122419be5e4450d4b976286e518",
+      "shared_engine_config_sha256": "7383a63eb2208dde8f85204ea8cb835e000e54c68c88d59bec10d8733e398446",
+      "correct_answer": true,
+      "below_cap": true,
+      "descriptive_length_target_met": true
+    },
+    {
+      "id": "04-long-mmap-r1",
+      "length": "long",
+      "method": "mmap",
+      "repeat": 1,
+      "issues": [
+        "Unsuccessful guest or inference exit",
+        "Boot log lacks a successful guest exit",
+        "No successful model measurement export; endpoint unavailable"
+      ],
+      "timing_issues": [],
+      "attempts": 1,
+      "receipt_status": "failed",
+      "boot_instance": "/tmp/guest8-d8hn1i5_/guest.cpio",
+      "guest_memory_kib": {
+        "MemTotal": 8218836,
+        "MemFree": 8126660,
+        "MemAvailable": 8099632,
+        "Cached": 56360,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "guest_boot_id": "4d3d2e92-a293-4324-8fdb-aa774a05bf8e",
+      "host_cache_advisory": {
+        "ok": true,
+        "error": null
+      },
+      "host_start": "2026-12-04T10:24:00.591363+00:00",
+      "host_end": "2026-12-04T10:24:50.042180+00:00",
+      "boot_exit": 1,
+      "measurement_exit": 1,
+      "guest_wait4_maxrss_kib": 8044188,
+      "guest_failure": "measurement failed with exit 1",
+      "kernel_resource_messages": [
+        "UML ran out of memory on the host side! This can happen due to a memory limitation or vm.max_map_count has been reached."
+      ]
+    },
+    {
+      "id": "05-long-mmap-r2",
+      "length": "long",
+      "method": "mmap",
+      "repeat": 2,
+      "issues": [
+        "Unsuccessful guest or inference exit",
+        "Boot log lacks a successful guest exit",
+        "No successful model measurement export; endpoint unavailable"
+      ],
+      "timing_issues": [],
+      "attempts": 1,
+      "receipt_status": "failed",
+      "boot_instance": "/tmp/guest8-1tgxmjg4/guest.cpio",
+      "guest_memory_kib": {
+        "MemTotal": 8222420,
+        "MemFree": 8131748,
+        "MemAvailable": 8104704,
+        "Cached": 56360,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "guest_boot_id": "5c6ed5c7-f590-4302-9d1b-aa1e21bc2788",
+      "host_cache_advisory": {
+        "ok": true,
+        "error": null
+      },
+      "host_start": "2026-12-04T10:24:50.043341+00:00",
+      "host_end": "2026-12-04T10:25:40.094637+00:00",
+      "boot_exit": 1,
+      "measurement_exit": 1,
+      "guest_wait4_maxrss_kib": 8048868,
+      "guest_failure": "measurement failed with exit 1",
+      "kernel_resource_messages": [
+        "UML ran out of memory on the host side! This can happen due to a memory limitation or vm.max_map_count has been reached."
+      ]
+    },
+    {
+      "id": "06-long-stream-r2",
+      "length": "long",
+      "method": "stream",
+      "repeat": 2,
+      "issues": [],
+      "timing_issues": [],
+      "attempts": 1,
+      "receipt_status": "complete",
+      "boot_instance": "/tmp/guest8-sxrzyygn/guest.cpio",
+      "guest_memory_kib": {
+        "MemTotal": 8232660,
+        "MemFree": 8140276,
+        "MemAvailable": 8113196,
+        "Cached": 56360,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "guest_boot_id": "a7f7868b-2558-4db2-a349-c91d6e53c986",
+      "host_cache_advisory": {
+        "ok": true,
+        "error": null
+      },
+      "host_start": "2026-12-04T10:25:40.096070+00:00",
+      "host_end": "2026-12-04T10:26:45.924534+00:00",
+      "boot_exit": 0,
+      "measurement_exit": 0,
+      "guest_wait4_maxrss_kib": 2776320,
+      "guest_failure": null,
+      "kernel_resource_messages": [],
+      "input_tokens": 311,
+      "load_s": 7.376,
+      "prefill_s": 51.512,
+      "first_event_s": 59.2436,
+      "first_visible_s": 59.2436,
+      "last_visible_update_s": 62.543,
+      "process_wall_s": 62.9317,
+      "decode_tokens_s": 3.327,
+      "peak_rss_kib": 2776320,
+      "decode_expert_read_mib": 10221.8,
+      "answer": "Friday, 4:30 pm, Alder Room.",
+      "output_token_ids": [
+        64466,
+        11,
+        220,
+        19,
+        25,
+        1341,
+        14661,
+        11,
+        52457,
+        262,
+        16389,
+        13
+      ],
+      "engine_config_sha256": "9f05a4f153c5bfbe5e489c2ec9959656d9e9c122419be5e4450d4b976286e518",
+      "shared_engine_config_sha256": "7383a63eb2208dde8f85204ea8cb835e000e54c68c88d59bec10d8733e398446",
+      "correct_answer": true,
+      "below_cap": true,
+      "descriptive_length_target_met": true
+    },
+    {
+      "id": "07-short-stream-r2",
+      "length": "short",
+      "method": "stream",
+      "repeat": 2,
+      "issues": [],
+      "timing_issues": [],
+      "attempts": 1,
+      "receipt_status": "complete",
+      "boot_instance": "/tmp/guest8-iqxrfga3/guest.cpio",
+      "guest_memory_kib": {
+        "MemTotal": 8231124,
+        "MemFree": 8140488,
+        "MemAvailable": 8113412,
+        "Cached": 56360,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "guest_boot_id": "642b9d5a-e315-4d94-bde1-b9c6e13e6a57",
+      "host_cache_advisory": {
+        "ok": true,
+        "error": null
+      },
+      "host_start": "2026-12-04T10:26:45.925483+00:00",
+      "host_end": "2026-12-04T10:27:18.665285+00:00",
+      "boot_exit": 0,
+      "measurement_exit": 0,
+      "guest_wait4_maxrss_kib": 2776868,
+      "guest_failure": null,
+      "kernel_resource_messages": [],
+      "input_tokens": 85,
+      "load_s": 7.34,
+      "prefill_s": 18.451,
+      "first_event_s": 26.1098,
+      "first_visible_s": 26.1098,
+      "last_visible_update_s": 29.4302,
+      "process_wall_s": 29.8906,
+      "decode_tokens_s": 3.343,
+      "peak_rss_kib": 2776868,
+      "decode_expert_read_mib": 10221.8,
+      "answer": "Friday, 4:30 pm, Alder Room.",
+      "output_token_ids": [
+        64466,
+        11,
+        220,
+        19,
+        25,
+        1341,
+        14661,
+        11,
+        52457,
+        262,
+        16389,
+        13
+      ],
+      "engine_config_sha256": "9f05a4f153c5bfbe5e489c2ec9959656d9e9c122419be5e4450d4b976286e518",
+      "shared_engine_config_sha256": "7383a63eb2208dde8f85204ea8cb835e000e54c68c88d59bec10d8733e398446",
+      "correct_answer": true,
+      "below_cap": true,
+      "descriptive_length_target_met": true
+    },
+    {
+      "id": "08-short-mmap-r2",
+      "length": "short",
+      "method": "mmap",
+      "repeat": 2,
+      "issues": [],
+      "timing_issues": [],
+      "attempts": 1,
+      "receipt_status": "complete",
+      "boot_instance": "/tmp/guest8-v05j4wtw/guest.cpio",
+      "guest_memory_kib": {
+        "MemTotal": 8232404,
+        "MemFree": 8141200,
+        "MemAvailable": 8114108,
+        "Cached": 56360,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "guest_boot_id": "68e96fd2-de62-40b0-a005-dc4d551320f6",
+      "host_cache_advisory": {
+        "ok": true,
+        "error": null
+      },
+      "host_start": "2026-12-04T10:27:18.666507+00:00",
+      "host_end": "2026-12-04T10:27:53.506192+00:00",
+      "boot_exit": 0,
+      "measurement_exit": 0,
+      "guest_wait4_maxrss_kib": 8064508,
+      "guest_failure": null,
+      "kernel_resource_messages": [],
+      "input_tokens": 85,
+      "load_s": 2.009,
+      "prefill_s": 25.886,
+      "first_event_s": 28.4311,
+      "first_visible_s": 28.4311,
+      "last_visible_update_s": 31.3719,
+      "process_wall_s": 31.9369,
+      "decode_tokens_s": 3.501,
+      "peak_rss_kib": 8064508,
+      "decode_expert_read_mib": 0.0,
+      "answer": "Friday, 4:30 pm, Alder Room.",
+      "output_token_ids": [
+        64466,
+        11,
+        220,
+        19,
+        25,
+        1341,
+        14661,
+        11,
+        52457,
+        262,
+        16389,
+        13
+      ],
+      "engine_config_sha256": "2c556131a5eed6449f7b391726fff0eb614b9f68acae24450349b5991b1d83af",
+      "shared_engine_config_sha256": "7383a63eb2208dde8f85204ea8cb835e000e54c68c88d59bec10d8733e398446",
+      "correct_answer": true,
+      "below_cap": true,
+      "descriptive_length_target_met": true
+    }
+  ],
+  "cells": {
+    "mmap": {
+      "short": {
+        "run_ids": [
+          "01-short-mmap-r1",
+          "08-short-mmap-r2"
+        ],
+        "valid_runs": 2,
+        "valid_first_visible_runs": 2,
+        "first_visible_observations_s": [
+          47.5726,
+          28.4311
+        ],
+        "valid_correct_answers": 2,
+        "valid_below_cap": 2,
+        "terminal_receipts": {
+          "complete": 2
+        },
+        "max_guest_wait4_rss_kib_all_terminal_runs": 8064508,
+        "median_input_tokens": 85.0,
+        "median_load_s": 2.216,
+        "median_prefill_s": 35.246,
+        "median_first_event_s": 38.00185,
+        "median_first_visible_s": 38.00185,
+        "median_last_visible_update_s": 40.97005,
+        "median_process_wall_s": 41.52085,
+        "median_decode_tokens_s": 3.469,
+        "median_peak_rss_kib": 8063578.0,
+        "median_decode_expert_read_mib": 0.0,
+        "max_peak_rss_kib": 8064508
+      },
+      "long": {
+        "run_ids": [
+          "04-long-mmap-r1",
+          "05-long-mmap-r2"
+        ],
+        "valid_runs": 0,
+        "valid_first_visible_runs": 0,
+        "first_visible_observations_s": [
+          null,
+          null
+        ],
+        "valid_correct_answers": 0,
+        "valid_below_cap": 0,
+        "terminal_receipts": {
+          "failed": 2
+        },
+        "max_guest_wait4_rss_kib_all_terminal_runs": 8048868,
+        "median_input_tokens": null,
+        "median_load_s": null,
+        "median_prefill_s": null,
+        "median_first_event_s": null,
+        "median_first_visible_s": null,
+        "median_last_visible_update_s": null,
+        "median_process_wall_s": null,
+        "median_decode_tokens_s": null,
+        "median_peak_rss_kib": null,
+        "median_decode_expert_read_mib": null,
+        "max_peak_rss_kib": null
+      }
+    },
+    "stream": {
+      "short": {
+        "run_ids": [
+          "02-short-stream-r1",
+          "07-short-stream-r2"
+        ],
+        "valid_runs": 2,
+        "valid_first_visible_runs": 2,
+        "first_visible_observations_s": [
+          27.0906,
+          26.1098
+        ],
+        "valid_correct_answers": 2,
+        "valid_below_cap": 2,
+        "terminal_receipts": {
+          "complete": 2
+        },
+        "max_guest_wait4_rss_kib_all_terminal_runs": 2776868,
+        "median_input_tokens": 85.0,
+        "median_load_s": 7.308,
+        "median_prefill_s": 18.968,
+        "median_first_event_s": 26.6002,
+        "median_first_visible_s": 26.6002,
+        "median_last_visible_update_s": 30.01225,
+        "median_process_wall_s": 30.47645,
+        "median_decode_tokens_s": 3.2575,
+        "median_peak_rss_kib": 2776868.0,
+        "median_decode_expert_read_mib": 10221.8,
+        "max_peak_rss_kib": 2776868
+      },
+      "long": {
+        "run_ids": [
+          "03-long-stream-r1",
+          "06-long-stream-r2"
+        ],
+        "valid_runs": 2,
+        "valid_first_visible_runs": 2,
+        "first_visible_observations_s": [
+          64.7221,
+          59.2436
+        ],
+        "valid_correct_answers": 2,
+        "valid_below_cap": 2,
+        "terminal_receipts": {
+          "complete": 2
+        },
+        "max_guest_wait4_rss_kib_all_terminal_runs": 2776320,
+        "median_input_tokens": 311.0,
+        "median_load_s": 7.9245,
+        "median_prefill_s": 53.691,
+        "median_first_event_s": 61.98285,
+        "median_first_visible_s": 61.98285,
+        "median_last_visible_update_s": 65.3934,
+        "median_process_wall_s": 65.92475,
+        "median_decode_tokens_s": 3.229,
+        "median_peak_rss_kib": 2776320.0,
+        "median_decode_expert_read_mib": 10221.8,
+        "max_peak_rss_kib": 2776320
+      }
+    }
+  },
+  "integrity": {
+    "short": {
+      "all_four_token_sequences_equal": true,
+      "all_four_completed_matching_correct_answers": true
+    },
+    "long": {
+      "all_four_token_sequences_equal": null,
+      "all_four_completed_matching_correct_answers": null
+    }
+  },
+  "primary_by_method": {
+    "mmap": {
+      "long_minus_short_s": null,
+      "exceeds_10_seconds": null
+    },
+    "stream": {
+      "long_minus_short_s": 35.38265,
+      "exceeds_10_seconds": true
+    }
+  },
+  "joint_primary_met": null,
+  "secondary_long": {
+    "mmap_median_s": null,
+    "stream_median_s": 61.98285,
+    "mmap_minus_stream_s": null,
+    "stream_reduction_percent": null,
+    "at_least_20_percent": null
+  },
+  "notes": [
+    "Two repetitions per method-length cell, one topic and one pair of near-identical instructions. Report observed timings without generalizing to a population.",
+    "This comparison changes the size of the unrelated prefix. Position and absolute prompt length also change together.",
+    "Single-vCPU User-Mode Linux with hostfs and no desktop. CPU and storage performance can differ from a physical 8 GiB PC.",
+    "POSIX_FADV_DONTNEED is an advisory request on the host model file. Fresh guest boots reset guest state. Lower host, device and virtualized-storage caches are uncontrolled. Guest buffered reads may hit host caches; expert-read counters measure requested bytes.",
+    "First-visible latency is from a fresh model process after guest boot. Guest boot time is excluded.",
+    "All cell medians require both valid repetitions. Timings are independent of answer correctness.",
+    "Earliest token event, first visible text, final visible update and process exit are separate clocks from process launch.",
+    "Successful termination below the cap is the EOG inference for this noninteractive run. EOG is tested before emission, so there is no EOS ID in the progress stream.",
+    "Guest init wait4 reports a maximum individual child/descendant RSS, including failed runs. It does not sum processes. Model-process peak RSS comes from successful model exports.",
+    "expert_read_mib_decode counts requested expert bytes. The mmap counter does not measure page-fault I/O.",
+    "Only complete receipts count toward endpoints. Full raw attempts and boot logs follow."
+  ],
+  "raw_attempts": {
+    "01-short-mmap-r1": [
+      {
+        "name": "attempt-01",
+        "sha256": {
+          "guest.json": "af9056f673557d98a3bae987bbac05cfecd44008f59d8cfa4fb178be065ef34c",
+          "receipt.json": "7e00805fbdc9a3f8a4971bc9a0903500c2d788b2d589dc94748936d27a2196c5",
+          "boot.log": "aad412d7c3a96552f931c33dd3004ab0be292fc9a53ff03591f9fb4ff0202643"
+        },
+        "guest": {
+          "cell": {
+            "id": "01-short-mmap-r1",
+            "length": "short",
+            "method": "mmap",
+            "repeat": 1
+          },
+          "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+          "guest_before": {
+            "utc": "2026-12-04T10:21:21.992171+00:00",
+            "memory_kib": {
+              "MemTotal": 8231700,
+              "MemFree": 8141012,
+              "MemAvailable": 8113928,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "5581c712-a258-4932-b9f0-a10e8c85badc"
+          },
+          "command": [
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/measure_stream.py",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "resident",
+            "Neighborhood repair café bulletin.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "--threads",
+            "1",
+            "--generate",
+            "40"
+          ],
+          "measurement_exit": 0,
+          "measurement_stderr": "",
+          "measurement": {
+            "mode": "resident",
+            "model": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "message": "Neighborhood repair café bulletin.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "n_predict": 40,
+            "threads": 1,
+            "context_tokens": 512,
+            "ubatch": 16,
+            "prompt_tokens": 85,
+            "output_token_ids": [
+              64466,
+              11,
+              220,
+              19,
+              25,
+              1341,
+              14661,
+              11,
+              52457,
+              262,
+              16389,
+              13
+            ],
+            "visible_answer": "Friday, 4:30 pm, Alder Room.",
+            "load_s": 2.423,
+            "prefill_s": 44.606,
+            "engine_decode_tok_s": 3.437,
+            "wall_to_first_token_event_s": 47.5726,
+            "wall_process_s": 51.1048,
+            "wall_to_first_visible_text_s": 47.5726,
+            "first_visible_event_number": 1,
+            "wall_to_last_visible_text_update_s": 50.5682,
+            "peak_process_rss_kib": 8062648,
+            "major_page_faults": 41875,
+            "minor_page_faults": 171655,
+            "filesystem_input_blocks_512b": 0,
+            "max_observed_process_swap_kib_at_token_event": 0,
+            "host_swap_devices": 0,
+            "expert_read_mib_decode": 0.0,
+            "expert_cache_hit_pct": -1.0,
+            "experts_dropped": 0,
+            "expert_opened_direct_io": null,
+            "expert_cache_mib": null,
+            "expert_cache_policy": null,
+            "expert_cache_final_resident_mib": 0.0,
+            "expert_evictions_whole_process": 0,
+            "expert_rereads_whole_process": 0,
+            "requested_drop_model_file_cache": false,
+            "cgroup_root_memory_max": null,
+            "cgroup_root_cpu_max": null,
+            "engine_config": [
+              "bmoe_metrics v2",
+              "engine=0.19.0",
+              "model=Kimi-VL-A3B-Instruct.Q4_K_M.gguf arch=deepseek2 n_layer=27 n_expert=64 n_expert_used=6 threads=1 n_ctx=512 n_ubatch=16 chatml=1",
+              "moe_stream=0 cache_mb=0 cache_auto=0 cache_floor_mb=1536 cache_ceil_mb=0 force_cache=0 load_all=0 io_threads=0 o_direct=0 overlap=0 io_two_wave=0 prefetch=0 route_ahead=0 predict_prefetch=0 predict_log=0 predict_spec_max=0 prefetch_sync=0 dense_weights=anon drop_cold_frac=0 drop_renorm=1 drop_prefill=0",
+              "temp=0 top_k=40 top_p=0.95 seed=4294967295 compute_trace_layers=0 spec=off spec_draft_max=0 mtp_p_min=0 ngram_min_match=0"
+            ]
+          },
+          "guest_after": {
+            "utc": "2026-12-04T10:22:13.591533+00:00",
+            "memory_kib": {
+              "MemTotal": 8231700,
+              "MemFree": 8125556,
+              "MemAvailable": 8098488,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "5581c712-a258-4932-b9f0-a10e8c85badc"
+          }
+        },
+        "receipt": {
+          "cell": {
+            "id": "01-short-mmap-r1",
+            "length": "short",
+            "method": "mmap",
+            "repeat": 1
+          },
+          "identity": {
+            "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+            "model_sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e",
+            "engine_sha256": "ac88535e2231a502220f8f0c0c4f115d83a8b3affd18a17d8172b4e3d11e85bb",
+            "measure_sha256": "205fe39dd8abb68ef1bfbe3497ade8f85600fb21e1fb1019d17311f06ddca621",
+            "runner_sha256": "cb2af0c3179bd60af26cac481e5b587d64858f23cbd0242fb962ddea56775297",
+            "boot_wrapper_sha256": "01d2f5b9e953937f495cb8f4c33e97ae73f2bc7cdf9a8ed6ba68993400cc8793",
+            "initramfs_sha256": "0217694368598c1f76ef5374b749f45a5a4ec286e21c127adb8c85b97f8840d9",
+            "kernel_sha256": "88ed7411716d21f0a426fb3f42fe263ec08a573350d334f95ea36fb48c4a4014"
+          },
+          "host_before": {
+            "utc": "2026-12-04T10:21:20.105838+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 17772624,
+              "MemAvailable": 17715900,
+              "Cached": 217828,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "attempt": "attempt-01",
+          "host_io_scope": "Host child-process-tree rusage over the entire guest boot and shutdown, including initramfs. Guest hostfs, host block caches and backing device caches make physical cold I/O uncertain.",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "/workspace/local-model-lab/experiments/guest8/guest8.py",
+            "run",
+            "--build",
+            "/workspace/scratch/uml/kit-check",
+            "--share",
+            "/workspace",
+            "--output-dir",
+            "/workspace/scratch/kimi-guest-length/01-short-mmap-r1/attempt-01",
+            "--",
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/guest8/length_trial.py",
+            "run-cell",
+            "--plan",
+            "/host/local-model-lab/results/kimi-guest-length-plan.json",
+            "--model",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "--engine",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "--cell",
+            "01-short-mmap-r1"
+          ],
+          "host_model_fadvise": {
+            "ok": true,
+            "error": null
+          },
+          "boot_exit": 0,
+          "status": "complete",
+          "host_boot_and_cell_wall_s": 53.93083987199998,
+          "host_child_usage_delta": {
+            "input_blocks_512b": 23329800,
+            "output_blocks_512b": 110008,
+            "major_faults": 0,
+            "minor_faults": 2458994
+          },
+          "host_after": {
+            "utc": "2026-12-04T10:22:14.038920+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9721976,
+              "MemAvailable": 17694192,
+              "Cached": 8239252,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "artifacts_sha256": {
+            "boot.log": "aad412d7c3a96552f931c33dd3004ab0be292fc9a53ff03591f9fb4ff0202643",
+            "guest.json": "af9056f673557d98a3bae987bbac05cfecd44008f59d8cfa4fb178be065ef34c"
+          }
+        },
+        "boot_log": "Core dump limits :\n\tsoft - 0\n\thard - NONE\nChecking that ptrace can change system call numbers...OK\nChecking syscall emulation for ptrace...OK\nChecking environment variables for a tempdir...none found\nChecking if /dev/shm is on tmpfs...OK\nChecking PROT_EXEC mmap in /dev/shm...OK\nAdding 121376768 bytes to physical memory to account for exec-shield gap\nLinux version 6.12.113 (sbuild@sbuild) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Nov  5 17:06:45 UTC 2026\nZone ranges:\n  Normal   [mem 0x0000000000000000-0x00000002673c0fff]\nMovable zone start for each node\nEarly memory node ranges\n  node   0: [mem 0x0000000000000000-0x00000002073c0fff]\nInitmem setup node 0 [mem 0x0000000000000000-0x00000002073c0fff]\nrandom: crng init done\nKernel command line: mem=8192M uml_dir=/tmp/guest8-6to0xqq9 initrd=/tmp/guest8-6to0xqq9/guest.cpio hostfs=/workspace con=null con0=fd:0,fd:1 ssl=null root=98:0 console=tty0\nUnknown kernel command line parameters \"mem=8192M uml_dir=/tmp/guest8-6to0xqq9 hostfs=/workspace\", will be passed to user space.\nDentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)\nInode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)\nSorting __ex_table...\nBuilt 1 zonelists, mobility grouping on.  Total pages: 2126785\nmem auto-init: stack:off, heap alloc:off, heap free:off\nSLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1\nRCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.\nNR_IRQS: 64\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\nclocksource: timer: mask: 0xffffffffffffffff max_cycles: 0x1cd42e205, max_idle_ns: 881590404426 ns\nCalibrating delay loop... 6638.79 BogoMIPS (lpj=33193984)\nChecking that host ptys support output SIGIO...Yes\npid_max: default: 32768 minimum: 301\nLSM: initializing lsm=capability,yama,selinux,tomoyo\nYama: disabled by default; enable with sysctl kernel.yama.*\nSELinux:  Initializing.\nSELinux:  virtual memory is executable by default\nTOMOYO Linux initialized\nMount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMemory: 8174464K/8507140K available (7175K kernel code, 1567K rwdata, 2304K rodata, 230K init, 336K bss, 330372K reserved, 0K cma-reserved)\ndevtmpfs: initialized\nfutex hash table entries: 256 (order: 1, 6144 bytes, linear)\nNET: Registered PF_NETLINK/PF_ROUTE protocol family\naudit: initializing netlink subsys (disabled)\naudit: type=2000 audit(1796379680.359:1): state=initialized audit_enabled=0 res=1\nraid6: int64x8  gen()  5618 MB/s\nraid6: int64x4  gen()  4226 MB/s\nraid6: int64x2  gen()  6262 MB/s\nraid6: int64x1  gen()  7122 MB/s\nraid6: using algorithm int64x1 gen() 7122 MB/s\nraid6: .... xor() 3572 MB/s, rmw enabled\nraid6: using intx1 recovery algorithm\nNetLabel: Initializing\nNetLabel:  domain hash size = 128\nNetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO\nNetLabel:  unlabeled traffic allowed by default\nclocksource: Switched to clocksource timer\nVFS: Disk quotas dquot_6.6.0\nVFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)\nNET: Registered PF_INET protocol family\nIP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)\ntcp_listen_portaddr_hash hash table entries: 4096 (order: 3, 32768 bytes, linear)\nTable-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)\nTCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)\nTCP bind hash table entries: 65536 (order: 8, 1048576 bytes, linear)\nTCP: Hash tables configured (established 65536 bind 65536)\nUDP hash table entries: 4096 (order: 5, 131072 bytes, linear)\nUDP-Lite hash table entries: 4096 (order: 5, 131072 bytes, linear)\nNET: Registered PF_UNIX/PF_LOCAL protocol family\nprintk: legacy console [stderr0] disabled\nmconsole (version 2) initialized on /tmp/guest8-6to0xqq9/3af3f538ac/mconsole\nChecking host MADV_REMOVE support...OK\nMapper v0.1\nmmapper_init - find_iomem failed\nTrying to unpack rootfs image as initramfs...\nworkingset: timestamp_bits=46 max_order=21 bucket_order=0\nzbud: loaded\nJFS: nTxBlock = 8192, nTxLock = 65536\nSGI XFS with ACLs, security attributes, realtime, quota, no debug enabled\nxor: measuring software checksum speed\n   prefetch64-sse  : 27740 MB/sec\n   generic_sse     : 32527 MB/sec\nxor: using function: generic_sse (32527 MB/sec)\nBlock layer SCSI generic (bsg) driver version 0.4 loaded (major 253)\nio scheduler mq-deadline registered\nio scheduler kyber registered\nNET: Registered PF_PACKET protocol family\nInitialized stdio console driver\nConsole initialized on /dev/tty0\nprintk: legacy console [tty0] enabled\nInitializing software serial port version 1\nprintk: legacy console [mc-1] enabled\nFailed to initialize ubd device 0 :Couldn't determine size of device's file\nregistered taskstats version 1\nBtrfs loaded, zoned=no, fsverity=no\nFreeing initrd memory: 54932K\nepollctl add err fd 0, Operation not permitted\nThis architecture does not have kernel memory protection.\nRun /init as init process\nGUEST_MEMINFO_START\r\nMemTotal:        8231700 kB\r\nMemFree:         8132752 kB\r\nMemAvailable:    8105668 kB\r\nSwapTotal:             0 kB\r\nGUEST_MEMINFO_END\r\nGUEST_PROCESS_EXIT=0 GUEST_CHILD_RUSAGE_MAXRSS_KIB=8062648\r\nreboot: Power down\n\n"
+      }
+    ],
+    "02-short-stream-r1": [
+      {
+        "name": "attempt-01",
+        "sha256": {
+          "guest.json": "72963c8d60242720ea2421c61e731ea8003b4c8304434cee91feae0dd1d92f68",
+          "receipt.json": "4715d0f51c0049304cd4ae6a064d65848e08b6bcf0c174be153b55ce5c5a778b",
+          "boot.log": "06cf6a3c3e51dbffe5331f78b6108255db461820f0accc424e4989262694900d"
+        },
+        "guest": {
+          "cell": {
+            "id": "02-short-stream-r1",
+            "length": "short",
+            "method": "stream",
+            "repeat": 1
+          },
+          "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+          "guest_before": {
+            "utc": "2026-12-04T10:22:15.956205+00:00",
+            "memory_kib": {
+              "MemTotal": 8223380,
+              "MemFree": 8133040,
+              "MemAvailable": 8105992,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "714cbee0-dc91-4d63-ae45-3b6808ea6337"
+          },
+          "command": [
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/measure_stream.py",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "stream",
+            "Neighborhood repair café bulletin.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "--threads",
+            "1",
+            "--generate",
+            "40",
+            "--buffered-experts",
+            "--cache-mib",
+            "0"
+          ],
+          "measurement_exit": 0,
+          "measurement_stderr": "",
+          "measurement": {
+            "mode": "stream",
+            "model": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "message": "Neighborhood repair café bulletin.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "n_predict": 40,
+            "threads": 1,
+            "context_tokens": 512,
+            "ubatch": 16,
+            "prompt_tokens": 85,
+            "output_token_ids": [
+              64466,
+              11,
+              220,
+              19,
+              25,
+              1341,
+              14661,
+              11,
+              52457,
+              262,
+              16389,
+              13
+            ],
+            "visible_answer": "Friday, 4:30 pm, Alder Room.",
+            "load_s": 7.276,
+            "prefill_s": 19.485,
+            "engine_decode_tok_s": 3.172,
+            "wall_to_first_token_event_s": 27.0906,
+            "wall_process_s": 31.0623,
+            "wall_to_first_visible_text_s": 27.0906,
+            "first_visible_event_number": 1,
+            "wall_to_last_visible_text_update_s": 30.5943,
+            "peak_process_rss_kib": 2776868,
+            "major_page_faults": 7911,
+            "minor_page_faults": 397230,
+            "filesystem_input_blocks_512b": 0,
+            "max_observed_process_swap_kib_at_token_event": 0,
+            "host_swap_devices": 0,
+            "expert_read_mib_decode": 10221.8,
+            "expert_cache_hit_pct": -1.0,
+            "experts_dropped": 0,
+            "expert_opened_direct_io": false,
+            "expert_cache_mib": 0,
+            "expert_cache_policy": null,
+            "expert_cache_final_resident_mib": 0.0,
+            "expert_evictions_whole_process": 0,
+            "expert_rereads_whole_process": 0,
+            "requested_drop_model_file_cache": false,
+            "cgroup_root_memory_max": null,
+            "cgroup_root_cpu_max": null,
+            "engine_config": [
+              "bmoe_metrics v2",
+              "engine=0.19.0",
+              "model=Kimi-VL-A3B-Instruct.Q4_K_M.gguf arch=deepseek2 n_layer=27 n_expert=64 n_expert_used=6 threads=1 n_ctx=512 n_ubatch=16 chatml=1",
+              "moe_stream=1 cache_mb=0 cache_auto=0 cache_floor_mb=1536 cache_ceil_mb=0 force_cache=0 load_all=0 io_threads=4 o_direct=0 overlap=0 io_two_wave=0 prefetch=0 route_ahead=0 predict_prefetch=0 predict_log=0 predict_spec_max=2 prefetch_sync=0 dense_weights=anon drop_cold_frac=0 drop_renorm=1 drop_prefill=0",
+              "temp=0 top_k=40 top_p=0.95 seed=4294967295 compute_trace_layers=0 spec=off spec_draft_max=0 mtp_p_min=0 ngram_min_match=0"
+            ]
+          },
+          "guest_after": {
+            "utc": "2026-12-04T10:22:47.524071+00:00",
+            "memory_kib": {
+              "MemTotal": 8223380,
+              "MemFree": 8114016,
+              "MemAvailable": 8086992,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "714cbee0-dc91-4d63-ae45-3b6808ea6337"
+          }
+        },
+        "receipt": {
+          "cell": {
+            "id": "02-short-stream-r1",
+            "length": "short",
+            "method": "stream",
+            "repeat": 1
+          },
+          "identity": {
+            "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+            "model_sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e",
+            "engine_sha256": "ac88535e2231a502220f8f0c0c4f115d83a8b3affd18a17d8172b4e3d11e85bb",
+            "measure_sha256": "205fe39dd8abb68ef1bfbe3497ade8f85600fb21e1fb1019d17311f06ddca621",
+            "runner_sha256": "cb2af0c3179bd60af26cac481e5b587d64858f23cbd0242fb962ddea56775297",
+            "boot_wrapper_sha256": "01d2f5b9e953937f495cb8f4c33e97ae73f2bc7cdf9a8ed6ba68993400cc8793",
+            "initramfs_sha256": "0217694368598c1f76ef5374b749f45a5a4ec286e21c127adb8c85b97f8840d9",
+            "kernel_sha256": "88ed7411716d21f0a426fb3f42fe263ec08a573350d334f95ea36fb48c4a4014"
+          },
+          "host_before": {
+            "utc": "2026-12-04T10:22:14.040340+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9721976,
+              "MemAvailable": 17694192,
+              "Cached": 8239252,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "attempt": "attempt-01",
+          "host_io_scope": "Host child-process-tree rusage over the entire guest boot and shutdown, including initramfs. Guest hostfs, host block caches and backing device caches make physical cold I/O uncertain.",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "/workspace/local-model-lab/experiments/guest8/guest8.py",
+            "run",
+            "--build",
+            "/workspace/scratch/uml/kit-check",
+            "--share",
+            "/workspace",
+            "--output-dir",
+            "/workspace/scratch/kimi-guest-length/02-short-stream-r1/attempt-01",
+            "--",
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/guest8/length_trial.py",
+            "run-cell",
+            "--plan",
+            "/host/local-model-lab/results/kimi-guest-length-plan.json",
+            "--model",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "--engine",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "--cell",
+            "02-short-stream-r1"
+          ],
+          "host_model_fadvise": {
+            "ok": true,
+            "error": null
+          },
+          "boot_exit": 0,
+          "status": "complete",
+          "host_boot_and_cell_wall_s": 34.07685584800038,
+          "host_child_usage_delta": {
+            "input_blocks_512b": 24969728,
+            "output_blocks_512b": 110048,
+            "major_faults": 1,
+            "minor_faults": 2195645
+          },
+          "host_after": {
+            "utc": "2026-12-04T10:22:48.119025+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9722192,
+              "MemAvailable": 17726284,
+              "Cached": 8268476,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "artifacts_sha256": {
+            "boot.log": "06cf6a3c3e51dbffe5331f78b6108255db461820f0accc424e4989262694900d",
+            "guest.json": "72963c8d60242720ea2421c61e731ea8003b4c8304434cee91feae0dd1d92f68"
+          }
+        },
+        "boot_log": "Core dump limits :\n\tsoft - 0\n\thard - NONE\nChecking that ptrace can change system call numbers...OK\nChecking syscall emulation for ptrace...OK\nChecking environment variables for a tempdir...none found\nChecking if /dev/shm is on tmpfs...OK\nChecking PROT_EXEC mmap in /dev/shm...OK\nAdding 663883776 bytes to physical memory to account for exec-shield gap\nLinux version 6.12.113 (sbuild@sbuild) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Nov  5 17:06:45 UTC 2026\nZone ranges:\n  Normal   [mem 0x0000000000000000-0x0000000287920fff]\nMovable zone start for each node\nEarly memory node ranges\n  node   0: [mem 0x0000000000000000-0x0000000227920fff]\nInitmem setup node 0 [mem 0x0000000000000000-0x0000000227920fff]\nrandom: crng init done\nKernel command line: mem=8192M uml_dir=/tmp/guest8-bckisndx initrd=/tmp/guest8-bckisndx/guest.cpio hostfs=/workspace con=null con0=fd:0,fd:1 ssl=null root=98:0 console=tty0\nUnknown kernel command line parameters \"mem=8192M uml_dir=/tmp/guest8-bckisndx hostfs=/workspace\", will be passed to user space.\nDentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)\nInode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)\nSorting __ex_table...\nBuilt 1 zonelists, mobility grouping on.  Total pages: 2259233\nmem auto-init: stack:off, heap alloc:off, heap free:off\nSLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1\nRCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.\nNR_IRQS: 64\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\nclocksource: timer: mask: 0xffffffffffffffff max_cycles: 0x1cd42e205, max_idle_ns: 881590404426 ns\nCalibrating delay loop... 6616.67 BogoMIPS (lpj=33083392)\nChecking that host ptys support output SIGIO...Yes\npid_max: default: 32768 minimum: 301\nLSM: initializing lsm=capability,yama,selinux,tomoyo\nYama: disabled by default; enable with sysctl kernel.yama.*\nSELinux:  Initializing.\nSELinux:  virtual memory is executable by default\nTOMOYO Linux initialized\nMount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMemory: 8166144K/9036932K available (7175K kernel code, 1567K rwdata, 2304K rodata, 230K init, 336K bss, 868484K reserved, 0K cma-reserved)\ndevtmpfs: initialized\nfutex hash table entries: 256 (order: 1, 6144 bytes, linear)\nNET: Registered PF_NETLINK/PF_ROUTE protocol family\naudit: initializing netlink subsys (disabled)\naudit: type=2000 audit(1796379734.346:1): state=initialized audit_enabled=0 res=1\nraid6: int64x8  gen()  5633 MB/s\nraid6: int64x4  gen()  4847 MB/s\nraid6: int64x2  gen()  6881 MB/s\nraid6: int64x1  gen()  7441 MB/s\nraid6: using algorithm int64x1 gen() 7441 MB/s\nraid6: .... xor() 3721 MB/s, rmw enabled\nraid6: using intx1 recovery algorithm\nNetLabel: Initializing\nNetLabel:  domain hash size = 128\nNetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO\nNetLabel:  unlabeled traffic allowed by default\nclocksource: Switched to clocksource timer\nVFS: Disk quotas dquot_6.6.0\nVFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)\nNET: Registered PF_INET protocol family\nIP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)\ntcp_listen_portaddr_hash hash table entries: 4096 (order: 3, 32768 bytes, linear)\nTable-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)\nTCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)\nTCP bind hash table entries: 65536 (order: 8, 1048576 bytes, linear)\nTCP: Hash tables configured (established 65536 bind 65536)\nUDP hash table entries: 4096 (order: 5, 131072 bytes, linear)\nUDP-Lite hash table entries: 4096 (order: 5, 131072 bytes, linear)\nNET: Registered PF_UNIX/PF_LOCAL protocol family\nprintk: legacy console [stderr0] disabled\nmconsole (version 2) initialized on /tmp/guest8-bckisndx/092a316ad8/mconsole\nChecking host MADV_REMOVE support...OK\nMapper v0.1\nmmapper_init - find_iomem failed\nTrying to unpack rootfs image as initramfs...\nworkingset: timestamp_bits=46 max_order=21 bucket_order=0\nzbud: loaded\nJFS: nTxBlock = 8192, nTxLock = 65536\nSGI XFS with ACLs, security attributes, realtime, quota, no debug enabled\nxor: measuring software checksum speed\n   prefetch64-sse  : 33116 MB/sec\n   generic_sse     : 32363 MB/sec\nxor: using function: prefetch64-sse (33116 MB/sec)\nBlock layer SCSI generic (bsg) driver version 0.4 loaded (major 253)\nio scheduler mq-deadline registered\nio scheduler kyber registered\nNET: Registered PF_PACKET protocol family\nInitialized stdio console driver\nConsole initialized on /dev/tty0\nprintk: legacy console [tty0] enabled\nInitializing software serial port version 1\nprintk: legacy console [mc-1] enabled\nFailed to initialize ubd device 0 :Couldn't determine size of device's file\nregistered taskstats version 1\nFreeing initrd memory: 54932K\nBtrfs loaded, zoned=no, fsverity=no\nepollctl add err fd 0, Operation not permitted\nThis architecture does not have kernel memory protection.\nRun /init as init process\nGUEST_MEMINFO_START\r\nMemTotal:        8223380 kB\r\nMemFree:         8144884 kB\r\nMemAvailable:    8117836 kB\r\nSwapTotal:             0 kB\r\nGUEST_MEMINFO_END\r\nGUEST_PROCESS_EXIT=0 GUEST_CHILD_RUSAGE_MAXRSS_KIB=2776868\r\nreboot: Power down\n\n"
+      }
+    ],
+    "03-long-stream-r1": [
+      {
+        "name": "attempt-01",
+        "sha256": {
+          "guest.json": "f7fcf9ea2f833cd35c5483c02302b5492cf789b65c68159252672037e3ef0bf7",
+          "receipt.json": "6d707e492ee3b9a01c94b509219b821601e40f59272e8eb5e337b18e070d1bd5",
+          "boot.log": "9eba15e0a076ccd948ba026103b8b6ce06588434cfe3d28bef9981c54648272a"
+        },
+        "guest": {
+          "cell": {
+            "id": "03-long-stream-r1",
+            "length": "long",
+            "method": "stream",
+            "repeat": 1
+          },
+          "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+          "guest_before": {
+            "utc": "2026-12-04T10:22:50.679892+00:00",
+            "memory_kib": {
+              "MemTotal": 8226068,
+              "MemFree": 8133896,
+              "MemAvailable": 8106848,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "9ba42ca9-f836-421d-a3a7-57aa4e286afc"
+          },
+          "command": [
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/measure_stream.py",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "stream",
+            "Neighborhood repair café bulletin.\n\nEveryone in the neighborhood is welcome. Volunteers can help visitors find the right table when they arrive. Please leave the entrance clear for people using wheelchairs or walkers. The side gate by the garden is closed while the path is resurfaced. The main entrance on Market Street is open as usual.\n\nPeople bringing small appliances should put the power cable and any removable parts in a clearly marked bag. A volunteer will attach a paper label so that loose pieces can be returned to the right owner. If you have the instruction booklet, bring it along. A photograph of the model label can also help the volunteer identify an appliance.\n\nThe sewing table is for loose hems, missing buttons and small tears. If you have matching thread, bring it with the garment. Helpers can show you a simple stitch if you would like to make the repair yourself. Spare reading glasses and a magnifier are available at the welcome table.\n\nVisitors may watch a demonstration while waiting. Please ask before taking photographs of anyone or their belongings. At the end of your visit, put borrowed pencils back in the jar and give your paper ticket to the person at the exit.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "--threads",
+            "1",
+            "--generate",
+            "40",
+            "--buffered-experts",
+            "--cache-mib",
+            "0"
+          ],
+          "measurement_exit": 0,
+          "measurement_stderr": "",
+          "measurement": {
+            "mode": "stream",
+            "model": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "message": "Neighborhood repair café bulletin.\n\nEveryone in the neighborhood is welcome. Volunteers can help visitors find the right table when they arrive. Please leave the entrance clear for people using wheelchairs or walkers. The side gate by the garden is closed while the path is resurfaced. The main entrance on Market Street is open as usual.\n\nPeople bringing small appliances should put the power cable and any removable parts in a clearly marked bag. A volunteer will attach a paper label so that loose pieces can be returned to the right owner. If you have the instruction booklet, bring it along. A photograph of the model label can also help the volunteer identify an appliance.\n\nThe sewing table is for loose hems, missing buttons and small tears. If you have matching thread, bring it with the garment. Helpers can show you a simple stitch if you would like to make the repair yourself. Spare reading glasses and a magnifier are available at the welcome table.\n\nVisitors may watch a demonstration while waiting. Please ask before taking photographs of anyone or their belongings. At the end of your visit, put borrowed pencils back in the jar and give your paper ticket to the person at the exit.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "n_predict": 40,
+            "threads": 1,
+            "context_tokens": 512,
+            "ubatch": 16,
+            "prompt_tokens": 311,
+            "output_token_ids": [
+              64466,
+              11,
+              220,
+              19,
+              25,
+              1341,
+              14661,
+              11,
+              52457,
+              262,
+              16389,
+              13
+            ],
+            "visible_answer": "Friday, 4:30 pm, Alder Room.",
+            "load_s": 8.473,
+            "prefill_s": 55.87,
+            "engine_decode_tok_s": 3.131,
+            "wall_to_first_token_event_s": 64.7221,
+            "wall_process_s": 68.9178,
+            "wall_to_first_visible_text_s": 64.7221,
+            "first_visible_event_number": 1,
+            "wall_to_last_visible_text_update_s": 68.2438,
+            "peak_process_rss_kib": 2776320,
+            "major_page_faults": 7924,
+            "minor_page_faults": 399803,
+            "filesystem_input_blocks_512b": 0,
+            "max_observed_process_swap_kib_at_token_event": 0,
+            "host_swap_devices": 0,
+            "expert_read_mib_decode": 10221.8,
+            "expert_cache_hit_pct": -1.0,
+            "experts_dropped": 0,
+            "expert_opened_direct_io": false,
+            "expert_cache_mib": 0,
+            "expert_cache_policy": null,
+            "expert_cache_final_resident_mib": 0.0,
+            "expert_evictions_whole_process": 0,
+            "expert_rereads_whole_process": 0,
+            "requested_drop_model_file_cache": false,
+            "cgroup_root_memory_max": null,
+            "cgroup_root_cpu_max": null,
+            "engine_config": [
+              "bmoe_metrics v2",
+              "engine=0.19.0",
+              "model=Kimi-VL-A3B-Instruct.Q4_K_M.gguf arch=deepseek2 n_layer=27 n_expert=64 n_expert_used=6 threads=1 n_ctx=512 n_ubatch=16 chatml=1",
+              "moe_stream=1 cache_mb=0 cache_auto=0 cache_floor_mb=1536 cache_ceil_mb=0 force_cache=0 load_all=0 io_threads=4 o_direct=0 overlap=0 io_two_wave=0 prefetch=0 route_ahead=0 predict_prefetch=0 predict_log=0 predict_spec_max=2 prefetch_sync=0 dense_weights=anon drop_cold_frac=0 drop_renorm=1 drop_prefill=0",
+              "temp=0 top_k=40 top_p=0.95 seed=4294967295 compute_trace_layers=0 spec=off spec_draft_max=0 mtp_p_min=0 ngram_min_match=0"
+            ]
+          },
+          "guest_after": {
+            "utc": "2026-12-04T10:24:00.119957+00:00",
+            "memory_kib": {
+              "MemTotal": 8226068,
+              "MemFree": 8118420,
+              "MemAvailable": 8091396,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "9ba42ca9-f836-421d-a3a7-57aa4e286afc"
+          }
+        },
+        "receipt": {
+          "cell": {
+            "id": "03-long-stream-r1",
+            "length": "long",
+            "method": "stream",
+            "repeat": 1
+          },
+          "identity": {
+            "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+            "model_sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e",
+            "engine_sha256": "ac88535e2231a502220f8f0c0c4f115d83a8b3affd18a17d8172b4e3d11e85bb",
+            "measure_sha256": "205fe39dd8abb68ef1bfbe3497ade8f85600fb21e1fb1019d17311f06ddca621",
+            "runner_sha256": "cb2af0c3179bd60af26cac481e5b587d64858f23cbd0242fb962ddea56775297",
+            "boot_wrapper_sha256": "01d2f5b9e953937f495cb8f4c33e97ae73f2bc7cdf9a8ed6ba68993400cc8793",
+            "initramfs_sha256": "0217694368598c1f76ef5374b749f45a5a4ec286e21c127adb8c85b97f8840d9",
+            "kernel_sha256": "88ed7411716d21f0a426fb3f42fe263ec08a573350d334f95ea36fb48c4a4014"
+          },
+          "host_before": {
+            "utc": "2026-12-04T10:22:48.126569+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9721984,
+              "MemAvailable": 17726076,
+              "Cached": 8268476,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "attempt": "attempt-01",
+          "host_io_scope": "Host child-process-tree rusage over the entire guest boot and shutdown, including initramfs. Guest hostfs, host block caches and backing device caches make physical cold I/O uncertain.",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "/workspace/local-model-lab/experiments/guest8/guest8.py",
+            "run",
+            "--build",
+            "/workspace/scratch/uml/kit-check",
+            "--share",
+            "/workspace",
+            "--output-dir",
+            "/workspace/scratch/kimi-guest-length/03-long-stream-r1/attempt-01",
+            "--",
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/guest8/length_trial.py",
+            "run-cell",
+            "--plan",
+            "/host/local-model-lab/results/kimi-guest-length-plan.json",
+            "--model",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "--engine",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "--cell",
+            "03-long-stream-r1"
+          ],
+          "host_model_fadvise": {
+            "ok": true,
+            "error": null
+          },
+          "boot_exit": 0,
+          "status": "complete",
+          "host_boot_and_cell_wall_s": 72.462393153,
+          "host_child_usage_delta": {
+            "input_blocks_512b": 26671336,
+            "output_blocks_512b": 110000,
+            "major_faults": 1,
+            "minor_faults": 2202129
+          },
+          "host_after": {
+            "utc": "2026-12-04T10:24:00.589941+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9708624,
+              "MemAvailable": 17715900,
+              "Cached": 8277952,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "artifacts_sha256": {
+            "boot.log": "9eba15e0a076ccd948ba026103b8b6ce06588434cfe3d28bef9981c54648272a",
+            "guest.json": "f7fcf9ea2f833cd35c5483c02302b5492cf789b65c68159252672037e3ef0bf7"
+          }
+        },
+        "boot_log": "Core dump limits :\n\tsoft - 0\n\thard - NONE\nChecking that ptrace can change system call numbers...OK\nChecking syscall emulation for ptrace...OK\nChecking environment variables for a tempdir...none found\nChecking if /dev/shm is on tmpfs...OK\nChecking PROT_EXEC mmap in /dev/shm...OK\nAdding 488964096 bytes to physical memory to account for exec-shield gap\nLinux version 6.12.113 (sbuild@sbuild) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Nov  5 17:06:45 UTC 2026\nZone ranges:\n  Normal   [mem 0x0000000000000000-0x000000027d24ffff]\nMovable zone start for each node\nEarly memory node ranges\n  node   0: [mem 0x0000000000000000-0x000000021d24ffff]\nInitmem setup node 0 [mem 0x0000000000000000-0x000000021d24ffff]\nrandom: crng init done\nKernel command line: mem=8192M uml_dir=/tmp/guest8-v_5thhjc initrd=/tmp/guest8-v_5thhjc/guest.cpio hostfs=/workspace con=null con0=fd:0,fd:1 ssl=null root=98:0 console=tty0\nUnknown kernel command line parameters \"mem=8192M uml_dir=/tmp/guest8-v_5thhjc hostfs=/workspace\", will be passed to user space.\nDentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)\nInode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)\nSorting __ex_table...\nBuilt 1 zonelists, mobility grouping on.  Total pages: 2216528\nmem auto-init: stack:off, heap alloc:off, heap free:off\nSLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1\nRCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.\nNR_IRQS: 64\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\nclocksource: timer: mask: 0xffffffffffffffff max_cycles: 0x1cd42e205, max_idle_ns: 881590404426 ns\nCalibrating delay loop... 5997.36 BogoMIPS (lpj=29986816)\nChecking that host ptys support output SIGIO...Yes\npid_max: default: 32768 minimum: 301\nLSM: initializing lsm=capability,yama,selinux,tomoyo\nYama: disabled by default; enable with sysctl kernel.yama.*\nSELinux:  Initializing.\nSELinux:  virtual memory is executable by default\nTOMOYO Linux initialized\nMount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMemory: 8168832K/8866112K available (7175K kernel code, 1567K rwdata, 2304K rodata, 230K init, 336K bss, 694976K reserved, 0K cma-reserved)\ndevtmpfs: initialized\nfutex hash table entries: 256 (order: 1, 6144 bytes, linear)\nNET: Registered PF_NETLINK/PF_ROUTE protocol family\naudit: initializing netlink subsys (disabled)\naudit: type=2000 audit(1796379768.776:1): state=initialized audit_enabled=0 res=1\nraid6: int64x8  gen()  4941 MB/s\nraid6: int64x4  gen()  4548 MB/s\nraid6: int64x2  gen()  6365 MB/s\nraid6: int64x1  gen()  6592 MB/s\nraid6: using algorithm int64x1 gen() 6592 MB/s\nraid6: .... xor() 3335 MB/s, rmw enabled\nraid6: using intx1 recovery algorithm\nNetLabel: Initializing\nNetLabel:  domain hash size = 128\nNetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO\nNetLabel:  unlabeled traffic allowed by default\nclocksource: Switched to clocksource timer\nVFS: Disk quotas dquot_6.6.0\nVFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)\nNET: Registered PF_INET protocol family\nIP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)\ntcp_listen_portaddr_hash hash table entries: 4096 (order: 3, 32768 bytes, linear)\nTable-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)\nTCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)\nTCP bind hash table entries: 65536 (order: 8, 1048576 bytes, linear)\nTCP: Hash tables configured (established 65536 bind 65536)\nUDP hash table entries: 4096 (order: 5, 131072 bytes, linear)\nUDP-Lite hash table entries: 4096 (order: 5, 131072 bytes, linear)\nNET: Registered PF_UNIX/PF_LOCAL protocol family\nprintk: legacy console [stderr0] disabled\nmconsole (version 2) initialized on /tmp/guest8-v_5thhjc/2c10e3203e/mconsole\nChecking host MADV_REMOVE support...OK\nMapper v0.1\nmmapper_init - find_iomem failed\nTrying to unpack rootfs image as initramfs...\nworkingset: timestamp_bits=46 max_order=21 bucket_order=0\nzbud: loaded\nJFS: nTxBlock = 8192, nTxLock = 65536\nSGI XFS with ACLs, security attributes, realtime, quota, no debug enabled\nxor: measuring software checksum speed\n   prefetch64-sse  : 33116 MB/sec\n   generic_sse     : 13825 MB/sec\nxor: using function: prefetch64-sse (33116 MB/sec)\nBlock layer SCSI generic (bsg) driver version 0.4 loaded (major 253)\nio scheduler mq-deadline registered\nio scheduler kyber registered\nNET: Registered PF_PACKET protocol family\nInitialized stdio console driver\nConsole initialized on /dev/tty0\nprintk: legacy console [tty0] enabled\nInitializing software serial port version 1\nprintk: legacy console [mc-1] enabled\nFailed to initialize ubd device 0 :Couldn't determine size of device's file\nregistered taskstats version 1\nBtrfs loaded, zoned=no, fsverity=no\nFreeing initrd memory: 54932K\nepollctl add err fd 0, Operation not permitted\nThis architecture does not have kernel memory protection.\nRun /init as init process\nGUEST_MEMINFO_START\r\nMemTotal:        8226068 kB\r\nMemFree:         8148244 kB\r\nMemAvailable:    8121196 kB\r\nSwapTotal:             0 kB\r\nGUEST_MEMINFO_END\r\nGUEST_PROCESS_EXIT=0 GUEST_CHILD_RUSAGE_MAXRSS_KIB=2776320\r\nreboot: Power down\n\n"
+      }
+    ],
+    "04-long-mmap-r1": [
+      {
+        "name": "attempt-01",
+        "sha256": {
+          "guest.json": "92cbcda928d2a890d1167ba8ce4598c1829ba0bcff0deaf6b9efb3b358ede6e8",
+          "receipt.json": "e3242fae52d6d5bc60c3458994510ca29e6fc78e3ce2a1f3f832214e91936ec3",
+          "boot.log": "6bf781f3031260a7b9419e57d26fc2b09495d65ea9aced5517d2415dd6ef38e5"
+        },
+        "guest": {
+          "cell": {
+            "id": "04-long-mmap-r1",
+            "length": "long",
+            "method": "mmap",
+            "repeat": 1
+          },
+          "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+          "guest_before": {
+            "utc": "2026-12-04T10:24:02.534934+00:00",
+            "memory_kib": {
+              "MemTotal": 8218836,
+              "MemFree": 8126660,
+              "MemAvailable": 8099632,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "4d3d2e92-a293-4324-8fdb-aa774a05bf8e"
+          },
+          "command": [
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/measure_stream.py",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "resident",
+            "Neighborhood repair café bulletin.\n\nEveryone in the neighborhood is welcome. Volunteers can help visitors find the right table when they arrive. Please leave the entrance clear for people using wheelchairs or walkers. The side gate by the garden is closed while the path is resurfaced. The main entrance on Market Street is open as usual.\n\nPeople bringing small appliances should put the power cable and any removable parts in a clearly marked bag. A volunteer will attach a paper label so that loose pieces can be returned to the right owner. If you have the instruction booklet, bring it along. A photograph of the model label can also help the volunteer identify an appliance.\n\nThe sewing table is for loose hems, missing buttons and small tears. If you have matching thread, bring it with the garment. Helpers can show you a simple stitch if you would like to make the repair yourself. Spare reading glasses and a magnifier are available at the welcome table.\n\nVisitors may watch a demonstration while waiting. Please ask before taking photographs of anyone or their belongings. At the end of your visit, put borrowed pencils back in the jar and give your paper ticket to the person at the exit.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "--threads",
+            "1",
+            "--generate",
+            "40"
+          ],
+          "measurement_exit": 1,
+          "measurement_stderr": "bmoe-cli exited -11\nensor blk.25.attn_kv_a_mqa.weight\ncreate_tensor: loading tensor blk.25.attn_k_b.weight\ncreate_tensor: loading tensor blk.25.attn_v_b.weight\ncreate_tensor: loading tensor blk.25.attn_output.weight\ncreate_tensor: loading tensor blk.25.ffn_norm.weight\ncreate_tensor: loading tensor blk.25.ffn_gate_inp.weight\ncreate_tensor: loading tensor blk.25.exp_probs_b.bias\ncreate_tensor: loading tensor blk.25.ffn_down_exps.weight\ncreate_tensor: loading tensor blk.25.ffn_gate_exps.weight\ncreate_tensor: loading tensor blk.25.ffn_up_exps.weight\ncreate_tensor: loading tensor blk.25.ffn_gate_shexp.weight\ncreate_tensor: loading tensor blk.25.ffn_down_shexp.weight\ncreate_tensor: loading tensor blk.25.ffn_up_shexp.weight\ncreate_tensor: loading tensor blk.26.attn_norm.weight\ncreate_tensor: loading tensor blk.26.attn_kv_a_norm.weight\ncreate_tensor: loading tensor blk.26.attn_q.weight\ncreate_tensor: loading tensor blk.26.attn_kv_a_mqa.weight\ncreate_tensor: loading tensor blk.26.attn_k_b.weight\ncreate_tensor: loading tensor blk.26.attn_v_b.weight\ncreate_tensor: loading tensor blk.26.attn_output.weight\ncreate_tensor: loading tensor blk.26.ffn_norm.weight\ncreate_tensor: loading tensor blk.26.ffn_gate_inp.weight\ncreate_tensor: loading tensor blk.26.exp_probs_b.bias\ncreate_tensor: loading tensor blk.26.ffn_down_exps.weight\ncreate_tensor: loading tensor blk.26.ffn_gate_exps.weight\ncreate_tensor: loading tensor blk.26.ffn_up_exps.weight\ncreate_tensor: loading tensor blk.26.ffn_gate_shexp.weight\ncreate_tensor: loading tensor blk.26.ffn_down_shexp.weight\ncreate_tensor: loading tensor blk.26.ffn_up_shexp.weight\nload_tensors:   CPU_Mapped model buffer size = 10045.82 MiB\n........................................................................................\nllama_context: constructing llama_context\nllama_context: n_seq_max     = 1\nllama_context: n_ctx         = 512\nllama_context: n_ctx_seq     = 512\nllama_context: n_batch       = 512\nllama_context: n_ubatch      = 16\nllama_context: causal_attn   = 1\nllama_context: flash_attn    = auto\nllama_context: kv_unified    = false\nllama_context: freq_base     = 800000.0\nllama_context: freq_scale    = 1\nllama_context: n_rs_seq      = 0\nllama_context: n_outputs_max = 512\nllama_context: n_ctx_seq (512) < n_ctx_train (131072) -- the full capacity of the model will not be utilized\nset_abort_callback: call\nllama_context:        CPU  output buffer size =     0.62 MiB\nllama_kv_cache: layer   0: dev = CPU\nllama_kv_cache: layer   1: dev = CPU\nllama_kv_cache: layer   2: dev = CPU\nllama_kv_cache: layer   3: dev = CPU\nllama_kv_cache: layer   4: dev = CPU\nllama_kv_cache: layer   5: dev = CPU\nllama_kv_cache: layer   6: dev = CPU\nllama_kv_cache: layer   7: dev = CPU\nllama_kv_cache: layer   8: dev = CPU\nllama_kv_cache: layer   9: dev = CPU\nllama_kv_cache: layer  10: dev = CPU\nllama_kv_cache: layer  11: dev = CPU\nllama_kv_cache: layer  12: dev = CPU\nllama_kv_cache: layer  13: dev = CPU\nllama_kv_cache: layer  14: dev = CPU\nllama_kv_cache: layer  15: dev = CPU\nllama_kv_cache: layer  16: dev = CPU\nllama_kv_cache: layer  17: dev = CPU\nllama_kv_cache: layer  18: dev = CPU\nllama_kv_cache: layer  19: dev = CPU\nllama_kv_cache: layer  20: dev = CPU\nllama_kv_cache: layer  21: dev = CPU\nllama_kv_cache: layer  22: dev = CPU\nllama_kv_cache: layer  23: dev = CPU\nllama_kv_cache: layer  24: dev = CPU\nllama_kv_cache: layer  25: dev = CPU\nllama_kv_cache: layer  26: dev = CPU\nllama_kv_cache:        CPU KV buffer size =    15.19 MiB\nllama_kv_cache: size =   15.19 MiB (   512 cells,  27 layers,  1/1 seqs), K (f16):   15.19 MiB, V (f16):    0.00 MiB\nllama_kv_cache: attn_rot_k = 0, n_embd_head_k_all = 576\nllama_kv_cache: attn_rot_v = 0, n_embd_head_k_all = 0\nllama_context: enumerating backends\nllama_context: backend_ptrs.size() = 1\nsched_reserve: reserving ...\nsched_reserve: max_nodes = 3440\nsched_reserve: reserving full memory module\nsched_reserve: worst-case: n_tokens = 16, n_seqs = 1, n_outputs = 1\ngraph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1\nresolve_fused_ops: Flash Attention enabled\nresolve_fused_ops: resolving fused Gated Delta Net support:\ngraph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1\nresolve_fused_ops: fused Gated Delta Net (autoregressive) enabled\ngraph_reserve: reserving a graph for ubatch with n_tokens =   16, n_seqs =  1, n_outputs =   16\nresolve_fused_ops: fused Gated Delta Net (chunked) enabled\ngraph_reserve: reserving a graph for ubatch with n_tokens =   16, n_seqs =  1, n_outputs =   16\ngraph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1\ngraph_reserve: reserving a graph for ubatch with n_tokens =   16, n_seqs =  1, n_outputs =   16\nsched_reserve:        CPU compute buffer size =    10.38 MiB\nsched_reserve: graph nodes  = 1919\nsched_reserve: graph splits = 1\nsched_reserve: reserve took 15.75 ms, sched copies = 1\nset_n_threads: n_threads = 1, n_threads_batch = 1\nset_abort_callback: call\n\n",
+          "error": "measurement failed with exit 1",
+          "guest_after": {
+            "utc": "2026-12-04T10:24:49.650361+00:00",
+            "memory_kib": {
+              "MemTotal": 8218836,
+              "MemFree": 8117352,
+              "MemAvailable": 8090336,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "4d3d2e92-a293-4324-8fdb-aa774a05bf8e"
+          }
+        },
+        "receipt": {
+          "cell": {
+            "id": "04-long-mmap-r1",
+            "length": "long",
+            "method": "mmap",
+            "repeat": 1
+          },
+          "identity": {
+            "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+            "model_sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e",
+            "engine_sha256": "ac88535e2231a502220f8f0c0c4f115d83a8b3affd18a17d8172b4e3d11e85bb",
+            "measure_sha256": "205fe39dd8abb68ef1bfbe3497ade8f85600fb21e1fb1019d17311f06ddca621",
+            "runner_sha256": "cb2af0c3179bd60af26cac481e5b587d64858f23cbd0242fb962ddea56775297",
+            "boot_wrapper_sha256": "01d2f5b9e953937f495cb8f4c33e97ae73f2bc7cdf9a8ed6ba68993400cc8793",
+            "initramfs_sha256": "0217694368598c1f76ef5374b749f45a5a4ec286e21c127adb8c85b97f8840d9",
+            "kernel_sha256": "88ed7411716d21f0a426fb3f42fe263ec08a573350d334f95ea36fb48c4a4014"
+          },
+          "host_before": {
+            "utc": "2026-12-04T10:24:00.591363+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9708232,
+              "MemAvailable": 17715508,
+              "Cached": 8277952,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "attempt": "attempt-01",
+          "host_io_scope": "Host child-process-tree rusage over the entire guest boot and shutdown, including initramfs. Guest hostfs, host block caches and backing device caches make physical cold I/O uncertain.",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "/workspace/local-model-lab/experiments/guest8/guest8.py",
+            "run",
+            "--build",
+            "/workspace/scratch/uml/kit-check",
+            "--share",
+            "/workspace",
+            "--output-dir",
+            "/workspace/scratch/kimi-guest-length/04-long-mmap-r1/attempt-01",
+            "--",
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/guest8/length_trial.py",
+            "run-cell",
+            "--plan",
+            "/host/local-model-lab/results/kimi-guest-length-plan.json",
+            "--model",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "--engine",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "--cell",
+            "04-long-mmap-r1"
+          ],
+          "host_model_fadvise": {
+            "ok": true,
+            "error": null
+          },
+          "boot_exit": 1,
+          "status": "failed",
+          "error": "guest or measurement failed, or result identity mismatch",
+          "host_boot_and_cell_wall_s": 49.45010018499988,
+          "host_child_usage_delta": {
+            "input_blocks_512b": 23955136,
+            "output_blocks_512b": 109976,
+            "major_faults": 1,
+            "minor_faults": 2499586
+          },
+          "host_after": {
+            "utc": "2026-12-04T10:24:50.042180+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9709820,
+              "MemAvailable": 17704588,
+              "Cached": 8270524,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "artifacts_sha256": {
+            "boot.log": "6bf781f3031260a7b9419e57d26fc2b09495d65ea9aced5517d2415dd6ef38e5",
+            "guest.json": "92cbcda928d2a890d1167ba8ce4598c1829ba0bcff0deaf6b9efb3b358ede6e8"
+          }
+        },
+        "boot_log": "Core dump limits :\n\tsoft - 0\n\thard - NONE\nChecking that ptrace can change system call numbers...OK\nChecking syscall emulation for ptrace...OK\nChecking environment variables for a tempdir...none found\nChecking if /dev/shm is on tmpfs...OK\nChecking PROT_EXEC mmap in /dev/shm...OK\nAdding 963825664 bytes to physical memory to account for exec-shield gap\nLinux version 6.12.113 (sbuild@sbuild) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Nov  5 17:06:45 UTC 2026\nZone ranges:\n  Normal   [mem 0x0000000000000000-0x000000029972cfff]\nMovable zone start for each node\nEarly memory node ranges\n  node   0: [mem 0x0000000000000000-0x000000023972cfff]\nInitmem setup node 0 [mem 0x0000000000000000-0x000000023972cfff]\nrandom: crng init done\nKernel command line: mem=8192M uml_dir=/tmp/guest8-d8hn1i5_ initrd=/tmp/guest8-d8hn1i5_/guest.cpio hostfs=/workspace con=null con0=fd:0,fd:1 ssl=null root=98:0 console=tty0\nUnknown kernel command line parameters \"mem=8192M uml_dir=/tmp/guest8-d8hn1i5_ hostfs=/workspace\", will be passed to user space.\nDentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)\nInode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)\nSorting __ex_table...\nBuilt 1 zonelists, mobility grouping on.  Total pages: 2332461\nmem auto-init: stack:off, heap alloc:off, heap free:off\nSLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1\nRCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.\nNR_IRQS: 64\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\nclocksource: timer: mask: 0xffffffffffffffff max_cycles: 0x1cd42e205, max_idle_ns: 881590404426 ns\nCalibrating delay loop... 6085.83 BogoMIPS (lpj=30429184)\nChecking that host ptys support output SIGIO...Yes\npid_max: default: 32768 minimum: 301\nLSM: initializing lsm=capability,yama,selinux,tomoyo\nYama: disabled by default; enable with sysctl kernel.yama.*\nSELinux:  Initializing.\nSELinux:  virtual memory is executable by default\nTOMOYO Linux initialized\nMount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMemory: 8161600K/9329844K available (7175K kernel code, 1567K rwdata, 2304K rodata, 230K init, 336K bss, 1165940K reserved, 0K cma-reserved)\ndevtmpfs: initialized\nfutex hash table entries: 256 (order: 1, 6144 bytes, linear)\nNET: Registered PF_NETLINK/PF_ROUTE protocol family\naudit: initializing netlink subsys (disabled)\naudit: type=2000 audit(1796379840.870:1): state=initialized audit_enabled=0 res=1\nraid6: int64x8  gen()  5607 MB/s\nraid6: int64x4  gen()  4610 MB/s\nraid6: int64x2  gen()  6742 MB/s\nraid6: int64x1  gen()  7057 MB/s\nraid6: using algorithm int64x1 gen() 7057 MB/s\nraid6: .... xor() 3340 MB/s, rmw enabled\nraid6: using intx1 recovery algorithm\nNetLabel: Initializing\nNetLabel:  domain hash size = 128\nNetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO\nNetLabel:  unlabeled traffic allowed by default\nclocksource: Switched to clocksource timer\nVFS: Disk quotas dquot_6.6.0\nVFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)\nNET: Registered PF_INET protocol family\nIP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)\ntcp_listen_portaddr_hash hash table entries: 4096 (order: 3, 32768 bytes, linear)\nTable-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)\nTCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)\nTCP bind hash table entries: 65536 (order: 8, 1048576 bytes, linear)\nTCP: Hash tables configured (established 65536 bind 65536)\nUDP hash table entries: 4096 (order: 5, 131072 bytes, linear)\nUDP-Lite hash table entries: 4096 (order: 5, 131072 bytes, linear)\nNET: Registered PF_UNIX/PF_LOCAL protocol family\nprintk: legacy console [stderr0] disabled\nmconsole (version 2) initialized on /tmp/guest8-d8hn1i5_/adc04569a6/mconsole\nChecking host MADV_REMOVE support...OK\nMapper v0.1\nmmapper_init - find_iomem failed\nTrying to unpack rootfs image as initramfs...\nworkingset: timestamp_bits=46 max_order=21 bucket_order=0\nzbud: loaded\nJFS: nTxBlock = 8192, nTxLock = 65536\nSGI XFS with ACLs, security attributes, realtime, quota, no debug enabled\nxor: measuring software checksum speed\n   prefetch64-sse  : 28105 MB/sec\n   generic_sse     : 16243 MB/sec\nxor: using function: prefetch64-sse (28105 MB/sec)\nBlock layer SCSI generic (bsg) driver version 0.4 loaded (major 253)\nio scheduler mq-deadline registered\nio scheduler kyber registered\nNET: Registered PF_PACKET protocol family\nInitialized stdio console driver\nConsole initialized on /dev/tty0\nprintk: legacy console [tty0] enabled\nInitializing software serial port version 1\nprintk: legacy console [mc-1] enabled\nFailed to initialize ubd device 0 :Couldn't determine size of device's file\nregistered taskstats version 1\nBtrfs loaded, zoned=no, fsverity=no\nFreeing initrd memory: 54932K\nepollctl add err fd 0, Operation not permitted\nThis architecture does not have kernel memory protection.\nRun /init as init process\nGUEST_MEMINFO_START\r\nMemTotal:        8218836 kB\r\nMemFree:         8140264 kB\r\nMemAvailable:    8113236 kB\r\nSwapTotal:             0 kB\r\nGUEST_MEMINFO_END\r\nsyscall_stub_dump_error : length = 16, last offset = 5\nsyscall_stub_dump_error : stub syscall type 1 failed, return value = 0xfffffffffffffff4\n    syscall data: 4ac95000 00000001 00001000 00000000\n    syscall data: e1721000 00000000 00000003 00000005\n    syscall data: 00000001 00000000\nUML ran out of memory on the host side! This can happen due to a memory limitation or vm.max_map_count has been reached.\nGUEST_PROCESS_EXIT=1 GUEST_CHILD_RUSAGE_MAXRSS_KIB=8044188\r\nuserspace - Error flushing stub syscalls: 12\nreboot: Power down\n\n"
+      }
+    ],
+    "05-long-mmap-r2": [
+      {
+        "name": "attempt-01",
+        "sha256": {
+          "guest.json": "edab5f46d5c2b8a1f1f877014617660047a9628f0f18f12088cdf6e613f9fe00",
+          "receipt.json": "bc2aa49fdc591d2c4babda7db3a17e964721b35b0798b84f3bafc0aef9fcde35",
+          "boot.log": "56ea3a8aa09e2b9d7c155da362cd6cb3dabd956e7bd7e690a93a92dbd8758236"
+        },
+        "guest": {
+          "cell": {
+            "id": "05-long-mmap-r2",
+            "length": "long",
+            "method": "mmap",
+            "repeat": 2
+          },
+          "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+          "guest_before": {
+            "utc": "2026-12-04T10:24:51.932037+00:00",
+            "memory_kib": {
+              "MemTotal": 8222420,
+              "MemFree": 8131748,
+              "MemAvailable": 8104704,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "5c6ed5c7-f590-4302-9d1b-aa1e21bc2788"
+          },
+          "command": [
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/measure_stream.py",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "resident",
+            "Neighborhood repair café bulletin.\n\nEveryone in the neighborhood is welcome. Volunteers can help visitors find the right table when they arrive. Please leave the entrance clear for people using wheelchairs or walkers. The side gate by the garden is closed while the path is resurfaced. The main entrance on Market Street is open as usual.\n\nPeople bringing small appliances should put the power cable and any removable parts in a clearly marked bag. A volunteer will attach a paper label so that loose pieces can be returned to the right owner. If you have the instruction booklet, bring it along. A photograph of the model label can also help the volunteer identify an appliance.\n\nThe sewing table is for loose hems, missing buttons and small tears. If you have matching thread, bring it with the garment. Helpers can show you a simple stitch if you would like to make the repair yourself. Spare reading glasses and a magnifier are available at the welcome table.\n\nVisitors may watch a demonstration while waiting. Please ask before taking photographs of anyone or their belongings. At the end of your visit, put borrowed pencils back in the jar and give your paper ticket to the person at the exit.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "--threads",
+            "1",
+            "--generate",
+            "40"
+          ],
+          "measurement_exit": 1,
+          "measurement_stderr": "bmoe-cli exited -11\nensor blk.25.attn_kv_a_mqa.weight\ncreate_tensor: loading tensor blk.25.attn_k_b.weight\ncreate_tensor: loading tensor blk.25.attn_v_b.weight\ncreate_tensor: loading tensor blk.25.attn_output.weight\ncreate_tensor: loading tensor blk.25.ffn_norm.weight\ncreate_tensor: loading tensor blk.25.ffn_gate_inp.weight\ncreate_tensor: loading tensor blk.25.exp_probs_b.bias\ncreate_tensor: loading tensor blk.25.ffn_down_exps.weight\ncreate_tensor: loading tensor blk.25.ffn_gate_exps.weight\ncreate_tensor: loading tensor blk.25.ffn_up_exps.weight\ncreate_tensor: loading tensor blk.25.ffn_gate_shexp.weight\ncreate_tensor: loading tensor blk.25.ffn_down_shexp.weight\ncreate_tensor: loading tensor blk.25.ffn_up_shexp.weight\ncreate_tensor: loading tensor blk.26.attn_norm.weight\ncreate_tensor: loading tensor blk.26.attn_kv_a_norm.weight\ncreate_tensor: loading tensor blk.26.attn_q.weight\ncreate_tensor: loading tensor blk.26.attn_kv_a_mqa.weight\ncreate_tensor: loading tensor blk.26.attn_k_b.weight\ncreate_tensor: loading tensor blk.26.attn_v_b.weight\ncreate_tensor: loading tensor blk.26.attn_output.weight\ncreate_tensor: loading tensor blk.26.ffn_norm.weight\ncreate_tensor: loading tensor blk.26.ffn_gate_inp.weight\ncreate_tensor: loading tensor blk.26.exp_probs_b.bias\ncreate_tensor: loading tensor blk.26.ffn_down_exps.weight\ncreate_tensor: loading tensor blk.26.ffn_gate_exps.weight\ncreate_tensor: loading tensor blk.26.ffn_up_exps.weight\ncreate_tensor: loading tensor blk.26.ffn_gate_shexp.weight\ncreate_tensor: loading tensor blk.26.ffn_down_shexp.weight\ncreate_tensor: loading tensor blk.26.ffn_up_shexp.weight\nload_tensors:   CPU_Mapped model buffer size = 10045.82 MiB\n........................................................................................\nllama_context: constructing llama_context\nllama_context: n_seq_max     = 1\nllama_context: n_ctx         = 512\nllama_context: n_ctx_seq     = 512\nllama_context: n_batch       = 512\nllama_context: n_ubatch      = 16\nllama_context: causal_attn   = 1\nllama_context: flash_attn    = auto\nllama_context: kv_unified    = false\nllama_context: freq_base     = 800000.0\nllama_context: freq_scale    = 1\nllama_context: n_rs_seq      = 0\nllama_context: n_outputs_max = 512\nllama_context: n_ctx_seq (512) < n_ctx_train (131072) -- the full capacity of the model will not be utilized\nset_abort_callback: call\nllama_context:        CPU  output buffer size =     0.62 MiB\nllama_kv_cache: layer   0: dev = CPU\nllama_kv_cache: layer   1: dev = CPU\nllama_kv_cache: layer   2: dev = CPU\nllama_kv_cache: layer   3: dev = CPU\nllama_kv_cache: layer   4: dev = CPU\nllama_kv_cache: layer   5: dev = CPU\nllama_kv_cache: layer   6: dev = CPU\nllama_kv_cache: layer   7: dev = CPU\nllama_kv_cache: layer   8: dev = CPU\nllama_kv_cache: layer   9: dev = CPU\nllama_kv_cache: layer  10: dev = CPU\nllama_kv_cache: layer  11: dev = CPU\nllama_kv_cache: layer  12: dev = CPU\nllama_kv_cache: layer  13: dev = CPU\nllama_kv_cache: layer  14: dev = CPU\nllama_kv_cache: layer  15: dev = CPU\nllama_kv_cache: layer  16: dev = CPU\nllama_kv_cache: layer  17: dev = CPU\nllama_kv_cache: layer  18: dev = CPU\nllama_kv_cache: layer  19: dev = CPU\nllama_kv_cache: layer  20: dev = CPU\nllama_kv_cache: layer  21: dev = CPU\nllama_kv_cache: layer  22: dev = CPU\nllama_kv_cache: layer  23: dev = CPU\nllama_kv_cache: layer  24: dev = CPU\nllama_kv_cache: layer  25: dev = CPU\nllama_kv_cache: layer  26: dev = CPU\nllama_kv_cache:        CPU KV buffer size =    15.19 MiB\nllama_kv_cache: size =   15.19 MiB (   512 cells,  27 layers,  1/1 seqs), K (f16):   15.19 MiB, V (f16):    0.00 MiB\nllama_kv_cache: attn_rot_k = 0, n_embd_head_k_all = 576\nllama_kv_cache: attn_rot_v = 0, n_embd_head_k_all = 0\nllama_context: enumerating backends\nllama_context: backend_ptrs.size() = 1\nsched_reserve: reserving ...\nsched_reserve: max_nodes = 3440\nsched_reserve: reserving full memory module\nsched_reserve: worst-case: n_tokens = 16, n_seqs = 1, n_outputs = 1\ngraph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1\nresolve_fused_ops: Flash Attention enabled\nresolve_fused_ops: resolving fused Gated Delta Net support:\ngraph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1\nresolve_fused_ops: fused Gated Delta Net (autoregressive) enabled\ngraph_reserve: reserving a graph for ubatch with n_tokens =   16, n_seqs =  1, n_outputs =   16\nresolve_fused_ops: fused Gated Delta Net (chunked) enabled\ngraph_reserve: reserving a graph for ubatch with n_tokens =   16, n_seqs =  1, n_outputs =   16\ngraph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1\ngraph_reserve: reserving a graph for ubatch with n_tokens =   16, n_seqs =  1, n_outputs =   16\nsched_reserve:        CPU compute buffer size =    10.38 MiB\nsched_reserve: graph nodes  = 1919\nsched_reserve: graph splits = 1\nsched_reserve: reserve took 19.32 ms, sched copies = 1\nset_n_threads: n_threads = 1, n_threads_batch = 1\nset_abort_callback: call\n\n",
+          "error": "measurement failed with exit 1",
+          "guest_after": {
+            "utc": "2026-12-04T10:25:39.697127+00:00",
+            "memory_kib": {
+              "MemTotal": 8222420,
+              "MemFree": 8121164,
+              "MemAvailable": 8094132,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "5c6ed5c7-f590-4302-9d1b-aa1e21bc2788"
+          }
+        },
+        "receipt": {
+          "cell": {
+            "id": "05-long-mmap-r2",
+            "length": "long",
+            "method": "mmap",
+            "repeat": 2
+          },
+          "identity": {
+            "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+            "model_sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e",
+            "engine_sha256": "ac88535e2231a502220f8f0c0c4f115d83a8b3affd18a17d8172b4e3d11e85bb",
+            "measure_sha256": "205fe39dd8abb68ef1bfbe3497ade8f85600fb21e1fb1019d17311f06ddca621",
+            "runner_sha256": "cb2af0c3179bd60af26cac481e5b587d64858f23cbd0242fb962ddea56775297",
+            "boot_wrapper_sha256": "01d2f5b9e953937f495cb8f4c33e97ae73f2bc7cdf9a8ed6ba68993400cc8793",
+            "initramfs_sha256": "0217694368598c1f76ef5374b749f45a5a4ec286e21c127adb8c85b97f8840d9",
+            "kernel_sha256": "88ed7411716d21f0a426fb3f42fe263ec08a573350d334f95ea36fb48c4a4014"
+          },
+          "host_before": {
+            "utc": "2026-12-04T10:24:50.043341+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9709612,
+              "MemAvailable": 17704380,
+              "Cached": 8270524,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "attempt": "attempt-01",
+          "host_io_scope": "Host child-process-tree rusage over the entire guest boot and shutdown, including initramfs. Guest hostfs, host block caches and backing device caches make physical cold I/O uncertain.",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "/workspace/local-model-lab/experiments/guest8/guest8.py",
+            "run",
+            "--build",
+            "/workspace/scratch/uml/kit-check",
+            "--share",
+            "/workspace",
+            "--output-dir",
+            "/workspace/scratch/kimi-guest-length/05-long-mmap-r2/attempt-01",
+            "--",
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/guest8/length_trial.py",
+            "run-cell",
+            "--plan",
+            "/host/local-model-lab/results/kimi-guest-length-plan.json",
+            "--model",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "--engine",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "--cell",
+            "05-long-mmap-r2"
+          ],
+          "host_model_fadvise": {
+            "ok": true,
+            "error": null
+          },
+          "boot_exit": 1,
+          "status": "failed",
+          "error": "guest or measurement failed, or result identity mismatch",
+          "host_boot_and_cell_wall_s": 50.05070944399995,
+          "host_child_usage_delta": {
+            "input_blocks_512b": 24356616,
+            "output_blocks_512b": 110016,
+            "major_faults": 1,
+            "minor_faults": 2502988
+          },
+          "host_after": {
+            "utc": "2026-12-04T10:25:40.094637+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9720148,
+              "MemAvailable": 17708848,
+              "Cached": 8266492,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "artifacts_sha256": {
+            "boot.log": "56ea3a8aa09e2b9d7c155da362cd6cb3dabd956e7bd7e690a93a92dbd8758236",
+            "guest.json": "edab5f46d5c2b8a1f1f877014617660047a9628f0f18f12088cdf6e613f9fe00"
+          }
+        },
+        "boot_log": "Core dump limits :\n\tsoft - 0\n\thard - NONE\nChecking that ptrace can change system call numbers...OK\nChecking syscall emulation for ptrace...OK\nChecking environment variables for a tempdir...none found\nChecking if /dev/shm is on tmpfs...OK\nChecking PROT_EXEC mmap in /dev/shm...OK\nAdding 728375296 bytes to physical memory to account for exec-shield gap\nLinux version 6.12.113 (sbuild@sbuild) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Nov  5 17:06:45 UTC 2026\nZone ranges:\n  Normal   [mem 0x0000000000000000-0x000000028b6a1fff]\nMovable zone start for each node\nEarly memory node ranges\n  node   0: [mem 0x0000000000000000-0x000000022b6a1fff]\nInitmem setup node 0 [mem 0x0000000000000000-0x000000022b6a1fff]\nrandom: crng init done\nKernel command line: mem=8192M uml_dir=/tmp/guest8-1tgxmjg4 initrd=/tmp/guest8-1tgxmjg4/guest.cpio hostfs=/workspace con=null con0=fd:0,fd:1 ssl=null root=98:0 console=tty0\nUnknown kernel command line parameters \"mem=8192M uml_dir=/tmp/guest8-1tgxmjg4 hostfs=/workspace\", will be passed to user space.\nDentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)\nInode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)\nSorting __ex_table...\nBuilt 1 zonelists, mobility grouping on.  Total pages: 2274978\nmem auto-init: stack:off, heap alloc:off, heap free:off\nSLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1\nRCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.\nNR_IRQS: 64\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\nclocksource: timer: mask: 0xffffffffffffffff max_cycles: 0x1cd42e205, max_idle_ns: 881590404426 ns\nCalibrating delay loop... 6917.32 BogoMIPS (lpj=34586624)\nChecking that host ptys support output SIGIO...Yes\npid_max: default: 32768 minimum: 301\nLSM: initializing lsm=capability,yama,selinux,tomoyo\nYama: disabled by default; enable with sysctl kernel.yama.*\nSELinux:  Initializing.\nSELinux:  virtual memory is executable by default\nTOMOYO Linux initialized\nMount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMemory: 8165184K/9099912K available (7175K kernel code, 1567K rwdata, 2304K rodata, 230K init, 336K bss, 932424K reserved, 0K cma-reserved)\ndevtmpfs: initialized\nfutex hash table entries: 256 (order: 1, 6144 bytes, linear)\nNET: Registered PF_NETLINK/PF_ROUTE protocol family\naudit: initializing netlink subsys (disabled)\naudit: type=2000 audit(1796379890.345:1): state=initialized audit_enabled=0 res=1\nraid6: int64x8  gen()  5613 MB/s\nraid6: int64x4  gen()  4792 MB/s\nraid6: int64x2  gen()  7324 MB/s\nraid6: int64x1  gen()  7649 MB/s\nraid6: using algorithm int64x1 gen() 7649 MB/s\nraid6: .... xor() 3823 MB/s, rmw enabled\nraid6: using intx1 recovery algorithm\nNetLabel: Initializing\nNetLabel:  domain hash size = 128\nNetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO\nNetLabel:  unlabeled traffic allowed by default\nclocksource: Switched to clocksource timer\nVFS: Disk quotas dquot_6.6.0\nVFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)\nNET: Registered PF_INET protocol family\nIP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)\ntcp_listen_portaddr_hash hash table entries: 4096 (order: 3, 32768 bytes, linear)\nTable-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)\nTCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)\nTCP bind hash table entries: 65536 (order: 8, 1048576 bytes, linear)\nTCP: Hash tables configured (established 65536 bind 65536)\nUDP hash table entries: 4096 (order: 5, 131072 bytes, linear)\nUDP-Lite hash table entries: 4096 (order: 5, 131072 bytes, linear)\nNET: Registered PF_UNIX/PF_LOCAL protocol family\nprintk: legacy console [stderr0] disabled\nmconsole (version 2) initialized on /tmp/guest8-1tgxmjg4/2ee6e37f8e/mconsole\nChecking host MADV_REMOVE support...OK\nMapper v0.1\nmmapper_init - find_iomem failed\nTrying to unpack rootfs image as initramfs...\nworkingset: timestamp_bits=46 max_order=21 bucket_order=0\nzbud: loaded\nJFS: nTxBlock = 8192, nTxLock = 65536\nSGI XFS with ACLs, security attributes, realtime, quota, no debug enabled\nxor: measuring software checksum speed\n   prefetch64-sse  : 32693 MB/sec\n   generic_sse     : 32527 MB/sec\nxor: using function: prefetch64-sse (32693 MB/sec)\nBlock layer SCSI generic (bsg) driver version 0.4 loaded (major 253)\nio scheduler mq-deadline registered\nio scheduler kyber registered\nNET: Registered PF_PACKET protocol family\nInitialized stdio console driver\nConsole initialized on /dev/tty0\nprintk: legacy console [tty0] enabled\nInitializing software serial port version 1\nprintk: legacy console [mc-1] enabled\nFailed to initialize ubd device 0 :Couldn't determine size of device's file\nregistered taskstats version 1\nBtrfs loaded, zoned=no, fsverity=no\nFreeing initrd memory: 54932K\nepollctl add err fd 0, Operation not permitted\nThis architecture does not have kernel memory protection.\nRun /init as init process\nGUEST_MEMINFO_START\r\nMemTotal:        8222420 kB\r\nMemFree:         8123488 kB\r\nMemAvailable:    8096444 kB\r\nSwapTotal:             0 kB\r\nGUEST_MEMINFO_END\r\nsyscall_stub_dump_error : length = 11, last offset = 9\nsyscall_stub_dump_error : stub syscall type 1 failed, return value = 0xfffffffffffffff4\n    syscall data: 912ba000 00000001 00002000 00000000\n    syscall data: ddae2000 00000000 00000003 00000005\n    syscall data: 00000001 00000000\nUML ran out of memory on the host side! This can happen due to a memory limitation or vm.max_map_count has been reached.\nGUEST_PROCESS_EXIT=1 GUEST_CHILD_RUSAGE_MAXRSS_KIB=8048868\r\nuserspace - Error flushing stub syscalls: 12\nreboot: Power down\n\n"
+      }
+    ],
+    "06-long-stream-r2": [
+      {
+        "name": "attempt-01",
+        "sha256": {
+          "guest.json": "6df50326076cf29fceeb9e818b590aa9dd7e681a0c1ea080ada152d87ba66498",
+          "receipt.json": "e8434774ac8aeecbdf5a909bea6098970d183787720deba0f4f48822bbe45056",
+          "boot.log": "fa8d8bdbba1781ef188230d2298b96b429b15782ef4201ac6ca8707f4788a86b"
+        },
+        "guest": {
+          "cell": {
+            "id": "06-long-stream-r2",
+            "length": "long",
+            "method": "stream",
+            "repeat": 2
+          },
+          "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+          "guest_before": {
+            "utc": "2026-12-04T10:25:42.061614+00:00",
+            "memory_kib": {
+              "MemTotal": 8232660,
+              "MemFree": 8140276,
+              "MemAvailable": 8113196,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "a7f7868b-2558-4db2-a349-c91d6e53c986"
+          },
+          "command": [
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/measure_stream.py",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "stream",
+            "Neighborhood repair café bulletin.\n\nEveryone in the neighborhood is welcome. Volunteers can help visitors find the right table when they arrive. Please leave the entrance clear for people using wheelchairs or walkers. The side gate by the garden is closed while the path is resurfaced. The main entrance on Market Street is open as usual.\n\nPeople bringing small appliances should put the power cable and any removable parts in a clearly marked bag. A volunteer will attach a paper label so that loose pieces can be returned to the right owner. If you have the instruction booklet, bring it along. A photograph of the model label can also help the volunteer identify an appliance.\n\nThe sewing table is for loose hems, missing buttons and small tears. If you have matching thread, bring it with the garment. Helpers can show you a simple stitch if you would like to make the repair yourself. Spare reading glasses and a magnifier are available at the welcome table.\n\nVisitors may watch a demonstration while waiting. Please ask before taking photographs of anyone or their belongings. At the end of your visit, put borrowed pencils back in the jar and give your paper ticket to the person at the exit.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "--threads",
+            "1",
+            "--generate",
+            "40",
+            "--buffered-experts",
+            "--cache-mib",
+            "0"
+          ],
+          "measurement_exit": 0,
+          "measurement_stderr": "",
+          "measurement": {
+            "mode": "stream",
+            "model": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "message": "Neighborhood repair café bulletin.\n\nEveryone in the neighborhood is welcome. Volunteers can help visitors find the right table when they arrive. Please leave the entrance clear for people using wheelchairs or walkers. The side gate by the garden is closed while the path is resurfaced. The main entrance on Market Street is open as usual.\n\nPeople bringing small appliances should put the power cable and any removable parts in a clearly marked bag. A volunteer will attach a paper label so that loose pieces can be returned to the right owner. If you have the instruction booklet, bring it along. A photograph of the model label can also help the volunteer identify an appliance.\n\nThe sewing table is for loose hems, missing buttons and small tears. If you have matching thread, bring it with the garment. Helpers can show you a simple stitch if you would like to make the repair yourself. Spare reading glasses and a magnifier are available at the welcome table.\n\nVisitors may watch a demonstration while waiting. Please ask before taking photographs of anyone or their belongings. At the end of your visit, put borrowed pencils back in the jar and give your paper ticket to the person at the exit.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "n_predict": 40,
+            "threads": 1,
+            "context_tokens": 512,
+            "ubatch": 16,
+            "prompt_tokens": 311,
+            "output_token_ids": [
+              64466,
+              11,
+              220,
+              19,
+              25,
+              1341,
+              14661,
+              11,
+              52457,
+              262,
+              16389,
+              13
+            ],
+            "visible_answer": "Friday, 4:30 pm, Alder Room.",
+            "load_s": 7.376,
+            "prefill_s": 51.512,
+            "engine_decode_tok_s": 3.327,
+            "wall_to_first_token_event_s": 59.2436,
+            "wall_process_s": 62.9317,
+            "wall_to_first_visible_text_s": 59.2436,
+            "first_visible_event_number": 1,
+            "wall_to_last_visible_text_update_s": 62.543,
+            "peak_process_rss_kib": 2776320,
+            "major_page_faults": 7924,
+            "minor_page_faults": 396292,
+            "filesystem_input_blocks_512b": 0,
+            "max_observed_process_swap_kib_at_token_event": 0,
+            "host_swap_devices": 0,
+            "expert_read_mib_decode": 10221.8,
+            "expert_cache_hit_pct": -1.0,
+            "experts_dropped": 0,
+            "expert_opened_direct_io": false,
+            "expert_cache_mib": 0,
+            "expert_cache_policy": null,
+            "expert_cache_final_resident_mib": 0.0,
+            "expert_evictions_whole_process": 0,
+            "expert_rereads_whole_process": 0,
+            "requested_drop_model_file_cache": false,
+            "cgroup_root_memory_max": null,
+            "cgroup_root_cpu_max": null,
+            "engine_config": [
+              "bmoe_metrics v2",
+              "engine=0.19.0",
+              "model=Kimi-VL-A3B-Instruct.Q4_K_M.gguf arch=deepseek2 n_layer=27 n_expert=64 n_expert_used=6 threads=1 n_ctx=512 n_ubatch=16 chatml=1",
+              "moe_stream=1 cache_mb=0 cache_auto=0 cache_floor_mb=1536 cache_ceil_mb=0 force_cache=0 load_all=0 io_threads=4 o_direct=0 overlap=0 io_two_wave=0 prefetch=0 route_ahead=0 predict_prefetch=0 predict_log=0 predict_spec_max=2 prefetch_sync=0 dense_weights=anon drop_cold_frac=0 drop_renorm=1 drop_prefill=0",
+              "temp=0 top_k=40 top_p=0.95 seed=4294967295 compute_trace_layers=0 spec=off spec_draft_max=0 mtp_p_min=0 ngram_min_match=0"
+            ]
+          },
+          "guest_after": {
+            "utc": "2026-12-04T10:26:45.421784+00:00",
+            "memory_kib": {
+              "MemTotal": 8232660,
+              "MemFree": 8131176,
+              "MemAvailable": 8104120,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "a7f7868b-2558-4db2-a349-c91d6e53c986"
+          }
+        },
+        "receipt": {
+          "cell": {
+            "id": "06-long-stream-r2",
+            "length": "long",
+            "method": "stream",
+            "repeat": 2
+          },
+          "identity": {
+            "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+            "model_sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e",
+            "engine_sha256": "ac88535e2231a502220f8f0c0c4f115d83a8b3affd18a17d8172b4e3d11e85bb",
+            "measure_sha256": "205fe39dd8abb68ef1bfbe3497ade8f85600fb21e1fb1019d17311f06ddca621",
+            "runner_sha256": "cb2af0c3179bd60af26cac481e5b587d64858f23cbd0242fb962ddea56775297",
+            "boot_wrapper_sha256": "01d2f5b9e953937f495cb8f4c33e97ae73f2bc7cdf9a8ed6ba68993400cc8793",
+            "initramfs_sha256": "0217694368598c1f76ef5374b749f45a5a4ec286e21c127adb8c85b97f8840d9",
+            "kernel_sha256": "88ed7411716d21f0a426fb3f42fe263ec08a573350d334f95ea36fb48c4a4014"
+          },
+          "host_before": {
+            "utc": "2026-12-04T10:25:40.096070+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9719940,
+              "MemAvailable": 17708640,
+              "Cached": 8266492,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "attempt": "attempt-01",
+          "host_io_scope": "Host child-process-tree rusage over the entire guest boot and shutdown, including initramfs. Guest hostfs, host block caches and backing device caches make physical cold I/O uncertain.",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "/workspace/local-model-lab/experiments/guest8/guest8.py",
+            "run",
+            "--build",
+            "/workspace/scratch/uml/kit-check",
+            "--share",
+            "/workspace",
+            "--output-dir",
+            "/workspace/scratch/kimi-guest-length/06-long-stream-r2/attempt-01",
+            "--",
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/guest8/length_trial.py",
+            "run-cell",
+            "--plan",
+            "/host/local-model-lab/results/kimi-guest-length-plan.json",
+            "--model",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "--engine",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "--cell",
+            "06-long-stream-r2"
+          ],
+          "host_model_fadvise": {
+            "ok": true,
+            "error": null
+          },
+          "boot_exit": 0,
+          "status": "complete",
+          "host_boot_and_cell_wall_s": 65.82781998099972,
+          "host_child_usage_delta": {
+            "input_blocks_512b": 26663648,
+            "output_blocks_512b": 110000,
+            "major_faults": 1,
+            "minor_faults": 2194592
+          },
+          "host_after": {
+            "utc": "2026-12-04T10:26:45.924534+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9695832,
+              "MemAvailable": 17699680,
+              "Cached": 8278696,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "artifacts_sha256": {
+            "boot.log": "fa8d8bdbba1781ef188230d2298b96b429b15782ef4201ac6ca8707f4788a86b",
+            "guest.json": "6df50326076cf29fceeb9e818b590aa9dd7e681a0c1ea080ada152d87ba66498"
+          }
+        },
+        "boot_log": "Core dump limits :\n\tsoft - 0\n\thard - NONE\nChecking that ptrace can change system call numbers...OK\nChecking syscall emulation for ptrace...OK\nChecking environment variables for a tempdir...none found\nChecking if /dev/shm is on tmpfs...OK\nChecking PROT_EXEC mmap in /dev/shm...OK\nAdding 55238656 bytes to physical memory to account for exec-shield gap\nLinux version 6.12.113 (sbuild@sbuild) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Nov  5 17:06:45 UTC 2026\nZone ranges:\n  Normal   [mem 0x0000000000000000-0x00000002634adfff]\nMovable zone start for each node\nEarly memory node ranges\n  node   0: [mem 0x0000000000000000-0x00000002034adfff]\nInitmem setup node 0 [mem 0x0000000000000000-0x00000002034adfff]\nrandom: crng init done\nKernel command line: mem=8192M uml_dir=/tmp/guest8-sxrzyygn initrd=/tmp/guest8-sxrzyygn/guest.cpio hostfs=/workspace con=null con0=fd:0,fd:1 ssl=null root=98:0 console=tty0\nUnknown kernel command line parameters \"mem=8192M uml_dir=/tmp/guest8-sxrzyygn hostfs=/workspace\", will be passed to user space.\nDentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)\nInode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)\nSorting __ex_table...\nBuilt 1 zonelists, mobility grouping on.  Total pages: 2110638\nmem auto-init: stack:off, heap alloc:off, heap free:off\nSLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1\nRCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.\nNR_IRQS: 64\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\nclocksource: timer: mask: 0xffffffffffffffff max_cycles: 0x1cd42e205, max_idle_ns: 881590404426 ns\nCalibrating delay loop... 7097.54 BogoMIPS (lpj=35487744)\nChecking that host ptys support output SIGIO...Yes\npid_max: default: 32768 minimum: 301\nLSM: initializing lsm=capability,yama,selinux,tomoyo\nYama: disabled by default; enable with sysctl kernel.yama.*\nSELinux:  Initializing.\nSELinux:  virtual memory is executable by default\nTOMOYO Linux initialized\nMount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMemory: 8175424K/8442552K available (7175K kernel code, 1567K rwdata, 2304K rodata, 230K init, 336K bss, 264824K reserved, 0K cma-reserved)\ndevtmpfs: initialized\nfutex hash table entries: 256 (order: 1, 6144 bytes, linear)\nNET: Registered PF_NETLINK/PF_ROUTE protocol family\naudit: initializing netlink subsys (disabled)\naudit: type=2000 audit(1796379940.341:1): state=initialized audit_enabled=0 res=1\nraid6: int64x8  gen()  5833 MB/s\nraid6: int64x4  gen()  5059 MB/s\nraid6: int64x2  gen()  7381 MB/s\nraid6: int64x1  gen()  7822 MB/s\nraid6: using algorithm int64x1 gen() 7822 MB/s\nraid6: .... xor() 3677 MB/s, rmw enabled\nraid6: using intx1 recovery algorithm\nNetLabel: Initializing\nNetLabel:  domain hash size = 128\nNetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO\nNetLabel:  unlabeled traffic allowed by default\nclocksource: Switched to clocksource timer\nVFS: Disk quotas dquot_6.6.0\nVFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)\nNET: Registered PF_INET protocol family\nIP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)\ntcp_listen_portaddr_hash hash table entries: 4096 (order: 3, 32768 bytes, linear)\nTable-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)\nTCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)\nTCP bind hash table entries: 65536 (order: 8, 1048576 bytes, linear)\nTCP: Hash tables configured (established 65536 bind 65536)\nUDP hash table entries: 4096 (order: 5, 131072 bytes, linear)\nUDP-Lite hash table entries: 4096 (order: 5, 131072 bytes, linear)\nNET: Registered PF_UNIX/PF_LOCAL protocol family\nprintk: legacy console [stderr0] disabled\nmconsole (version 2) initialized on /tmp/guest8-sxrzyygn/6b383a6780/mconsole\nChecking host MADV_REMOVE support...OK\nMapper v0.1\nmmapper_init - find_iomem failed\nTrying to unpack rootfs image as initramfs...\nworkingset: timestamp_bits=46 max_order=21 bucket_order=0\nzbud: loaded\nJFS: nTxBlock = 8192, nTxLock = 65536\nSGI XFS with ACLs, security attributes, realtime, quota, no debug enabled\nxor: measuring software checksum speed\n   prefetch64-sse  : 26424 MB/sec\n   generic_sse     : 32610 MB/sec\nxor: using function: generic_sse (32610 MB/sec)\nBlock layer SCSI generic (bsg) driver version 0.4 loaded (major 253)\nio scheduler mq-deadline registered\nio scheduler kyber registered\nNET: Registered PF_PACKET protocol family\nInitialized stdio console driver\nConsole initialized on /dev/tty0\nprintk: legacy console [tty0] enabled\nInitializing software serial port version 1\nprintk: legacy console [mc-1] enabled\nFailed to initialize ubd device 0 :Couldn't determine size of device's file\nregistered taskstats version 1\nBtrfs loaded, zoned=no, fsverity=no\nFreeing initrd memory: 54932K\nepollctl add err fd 0, Operation not permitted\nThis architecture does not have kernel memory protection.\nRun /init as init process\nGUEST_MEMINFO_START\r\nMemTotal:        8232660 kB\r\nMemFree:         8154132 kB\r\nMemAvailable:    8127052 kB\r\nSwapTotal:             0 kB\r\nGUEST_MEMINFO_END\r\nGUEST_PROCESS_EXIT=0 GUEST_CHILD_RUSAGE_MAXRSS_KIB=2776320\r\nreboot: Power down\n\n"
+      }
+    ],
+    "07-short-stream-r2": [
+      {
+        "name": "attempt-01",
+        "sha256": {
+          "guest.json": "afd384f1c7c125067476d074b19beaf41e02999a5b012ca0cfaf5db1c17d2a50",
+          "receipt.json": "264944690f898168c51482d5800f74a2b57e1447ff110f672c6f587d53dc2c1f",
+          "boot.log": "d4027dd29f8523f14dd2ae1cbcdeaa767be8a5ae27181cc5e761e0f4ad397872"
+        },
+        "guest": {
+          "cell": {
+            "id": "07-short-stream-r2",
+            "length": "short",
+            "method": "stream",
+            "repeat": 2
+          },
+          "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+          "guest_before": {
+            "utc": "2026-12-04T10:26:47.859503+00:00",
+            "memory_kib": {
+              "MemTotal": 8231124,
+              "MemFree": 8140488,
+              "MemAvailable": 8113412,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "642b9d5a-e315-4d94-bde1-b9c6e13e6a57"
+          },
+          "command": [
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/measure_stream.py",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "stream",
+            "Neighborhood repair café bulletin.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "--threads",
+            "1",
+            "--generate",
+            "40",
+            "--buffered-experts",
+            "--cache-mib",
+            "0"
+          ],
+          "measurement_exit": 0,
+          "measurement_stderr": "",
+          "measurement": {
+            "mode": "stream",
+            "model": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "message": "Neighborhood repair café bulletin.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "n_predict": 40,
+            "threads": 1,
+            "context_tokens": 512,
+            "ubatch": 16,
+            "prompt_tokens": 85,
+            "output_token_ids": [
+              64466,
+              11,
+              220,
+              19,
+              25,
+              1341,
+              14661,
+              11,
+              52457,
+              262,
+              16389,
+              13
+            ],
+            "visible_answer": "Friday, 4:30 pm, Alder Room.",
+            "load_s": 7.34,
+            "prefill_s": 18.451,
+            "engine_decode_tok_s": 3.343,
+            "wall_to_first_token_event_s": 26.1098,
+            "wall_process_s": 29.8906,
+            "wall_to_first_visible_text_s": 26.1098,
+            "first_visible_event_number": 1,
+            "wall_to_last_visible_text_update_s": 29.4302,
+            "peak_process_rss_kib": 2776868,
+            "major_page_faults": 7911,
+            "minor_page_faults": 398125,
+            "filesystem_input_blocks_512b": 0,
+            "max_observed_process_swap_kib_at_token_event": 0,
+            "host_swap_devices": 0,
+            "expert_read_mib_decode": 10221.8,
+            "expert_cache_hit_pct": -1.0,
+            "experts_dropped": 0,
+            "expert_opened_direct_io": false,
+            "expert_cache_mib": 0,
+            "expert_cache_policy": null,
+            "expert_cache_final_resident_mib": 0.0,
+            "expert_evictions_whole_process": 0,
+            "expert_rereads_whole_process": 0,
+            "requested_drop_model_file_cache": false,
+            "cgroup_root_memory_max": null,
+            "cgroup_root_cpu_max": null,
+            "engine_config": [
+              "bmoe_metrics v2",
+              "engine=0.19.0",
+              "model=Kimi-VL-A3B-Instruct.Q4_K_M.gguf arch=deepseek2 n_layer=27 n_expert=64 n_expert_used=6 threads=1 n_ctx=512 n_ubatch=16 chatml=1",
+              "moe_stream=1 cache_mb=0 cache_auto=0 cache_floor_mb=1536 cache_ceil_mb=0 force_cache=0 load_all=0 io_threads=4 o_direct=0 overlap=0 io_two_wave=0 prefetch=0 route_ahead=0 predict_prefetch=0 predict_log=0 predict_spec_max=2 prefetch_sync=0 dense_weights=anon drop_cold_frac=0 drop_renorm=1 drop_prefill=0",
+              "temp=0 top_k=40 top_p=0.95 seed=4294967295 compute_trace_layers=0 spec=off spec_draft_max=0 mtp_p_min=0 ngram_min_match=0"
+            ]
+          },
+          "guest_after": {
+            "utc": "2026-12-04T10:27:18.183003+00:00",
+            "memory_kib": {
+              "MemTotal": 8231124,
+              "MemFree": 8129668,
+              "MemAvailable": 8102616,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "642b9d5a-e315-4d94-bde1-b9c6e13e6a57"
+          }
+        },
+        "receipt": {
+          "cell": {
+            "id": "07-short-stream-r2",
+            "length": "short",
+            "method": "stream",
+            "repeat": 2
+          },
+          "identity": {
+            "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+            "model_sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e",
+            "engine_sha256": "ac88535e2231a502220f8f0c0c4f115d83a8b3affd18a17d8172b4e3d11e85bb",
+            "measure_sha256": "205fe39dd8abb68ef1bfbe3497ade8f85600fb21e1fb1019d17311f06ddca621",
+            "runner_sha256": "cb2af0c3179bd60af26cac481e5b587d64858f23cbd0242fb962ddea56775297",
+            "boot_wrapper_sha256": "01d2f5b9e953937f495cb8f4c33e97ae73f2bc7cdf9a8ed6ba68993400cc8793",
+            "initramfs_sha256": "0217694368598c1f76ef5374b749f45a5a4ec286e21c127adb8c85b97f8840d9",
+            "kernel_sha256": "88ed7411716d21f0a426fb3f42fe263ec08a573350d334f95ea36fb48c4a4014"
+          },
+          "host_before": {
+            "utc": "2026-12-04T10:26:45.925483+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9695624,
+              "MemAvailable": 17699472,
+              "Cached": 8278696,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "attempt": "attempt-01",
+          "host_io_scope": "Host child-process-tree rusage over the entire guest boot and shutdown, including initramfs. Guest hostfs, host block caches and backing device caches make physical cold I/O uncertain.",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "/workspace/local-model-lab/experiments/guest8/guest8.py",
+            "run",
+            "--build",
+            "/workspace/scratch/uml/kit-check",
+            "--share",
+            "/workspace",
+            "--output-dir",
+            "/workspace/scratch/kimi-guest-length/07-short-stream-r2/attempt-01",
+            "--",
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/guest8/length_trial.py",
+            "run-cell",
+            "--plan",
+            "/host/local-model-lab/results/kimi-guest-length-plan.json",
+            "--model",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "--engine",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "--cell",
+            "07-short-stream-r2"
+          ],
+          "host_model_fadvise": {
+            "ok": true,
+            "error": null
+          },
+          "boot_exit": 0,
+          "status": "complete",
+          "host_boot_and_cell_wall_s": 32.739237153999966,
+          "host_child_usage_delta": {
+            "input_blocks_512b": 25089624,
+            "output_blocks_512b": 110000,
+            "major_faults": 1,
+            "minor_faults": 2197739
+          },
+          "host_after": {
+            "utc": "2026-12-04T10:27:18.665285+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9699988,
+              "MemAvailable": 17702172,
+              "Cached": 8277328,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "artifacts_sha256": {
+            "boot.log": "d4027dd29f8523f14dd2ae1cbcdeaa767be8a5ae27181cc5e761e0f4ad397872",
+            "guest.json": "afd384f1c7c125067476d074b19beaf41e02999a5b012ca0cfaf5db1c17d2a50"
+          }
+        },
+        "boot_log": "Core dump limits :\n\tsoft - 0\n\thard - NONE\nChecking that ptrace can change system call numbers...OK\nChecking syscall emulation for ptrace...OK\nChecking environment variables for a tempdir...none found\nChecking if /dev/shm is on tmpfs...OK\nChecking PROT_EXEC mmap in /dev/shm...OK\nAdding 158806016 bytes to physical memory to account for exec-shield gap\nLinux version 6.12.113 (sbuild@sbuild) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Nov  5 17:06:45 UTC 2026\nZone ranges:\n  Normal   [mem 0x0000000000000000-0x0000000269772fff]\nMovable zone start for each node\nEarly memory node ranges\n  node   0: [mem 0x0000000000000000-0x0000000209772fff]\nInitmem setup node 0 [mem 0x0000000000000000-0x0000000209772fff]\nrandom: crng init done\nKernel command line: mem=8192M uml_dir=/tmp/guest8-iqxrfga3 initrd=/tmp/guest8-iqxrfga3/guest.cpio hostfs=/workspace con=null con0=fd:0,fd:1 ssl=null root=98:0 console=tty0\nUnknown kernel command line parameters \"mem=8192M uml_dir=/tmp/guest8-iqxrfga3 hostfs=/workspace\", will be passed to user space.\nDentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)\nInode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)\nSorting __ex_table...\nBuilt 1 zonelists, mobility grouping on.  Total pages: 2135923\nmem auto-init: stack:off, heap alloc:off, heap free:off\nSLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1\nRCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.\nNR_IRQS: 64\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\nclocksource: timer: mask: 0xffffffffffffffff max_cycles: 0x1cd42e205, max_idle_ns: 881590404426 ns\nCalibrating delay loop... 7089.35 BogoMIPS (lpj=35446784)\nChecking that host ptys support output SIGIO...Yes\npid_max: default: 32768 minimum: 301\nLSM: initializing lsm=capability,yama,selinux,tomoyo\nYama: disabled by default; enable with sysctl kernel.yama.*\nSELinux:  Initializing.\nSELinux:  virtual memory is executable by default\nTOMOYO Linux initialized\nMount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMemory: 8173888K/8543692K available (7175K kernel code, 1567K rwdata, 2304K rodata, 230K init, 336K bss, 367500K reserved, 0K cma-reserved)\ndevtmpfs: initialized\nfutex hash table entries: 256 (order: 1, 6144 bytes, linear)\nNET: Registered PF_NETLINK/PF_ROUTE protocol family\naudit: initializing netlink subsys (disabled)\naudit: type=2000 audit(1796380006.171:1): state=initialized audit_enabled=0 res=1\nraid6: int64x8  gen()  5513 MB/s\nraid6: int64x4  gen()  4704 MB/s\nraid6: int64x2  gen()  6904 MB/s\nraid6: int64x1  gen()  5740 MB/s\nraid6: using algorithm int64x2 gen() 6904 MB/s\nraid6: .... xor() 4062 MB/s, rmw enabled\nraid6: using intx1 recovery algorithm\nNetLabel: Initializing\nNetLabel:  domain hash size = 128\nNetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO\nNetLabel:  unlabeled traffic allowed by default\nclocksource: Switched to clocksource timer\nVFS: Disk quotas dquot_6.6.0\nVFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)\nNET: Registered PF_INET protocol family\nIP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)\ntcp_listen_portaddr_hash hash table entries: 4096 (order: 3, 32768 bytes, linear)\nTable-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)\nTCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)\nTCP bind hash table entries: 65536 (order: 8, 1048576 bytes, linear)\nTCP: Hash tables configured (established 65536 bind 65536)\nUDP hash table entries: 4096 (order: 5, 131072 bytes, linear)\nUDP-Lite hash table entries: 4096 (order: 5, 131072 bytes, linear)\nNET: Registered PF_UNIX/PF_LOCAL protocol family\nprintk: legacy console [stderr0] disabled\nmconsole (version 2) initialized on /tmp/guest8-iqxrfga3/2fa28807c3/mconsole\nChecking host MADV_REMOVE support...OK\nMapper v0.1\nmmapper_init - find_iomem failed\nTrying to unpack rootfs image as initramfs...\nworkingset: timestamp_bits=46 max_order=21 bucket_order=0\nzbud: loaded\nJFS: nTxBlock = 8192, nTxLock = 65536\nSGI XFS with ACLs, security attributes, realtime, quota, no debug enabled\nxor: measuring software checksum speed\n   prefetch64-sse  : 32946 MB/sec\n   generic_sse     : 32282 MB/sec\nxor: using function: prefetch64-sse (32946 MB/sec)\nBlock layer SCSI generic (bsg) driver version 0.4 loaded (major 253)\nio scheduler mq-deadline registered\nio scheduler kyber registered\nNET: Registered PF_PACKET protocol family\nInitialized stdio console driver\nConsole initialized on /dev/tty0\nprintk: legacy console [tty0] enabled\nInitializing software serial port version 1\nprintk: legacy console [mc-1] enabled\nFailed to initialize ubd device 0 :Couldn't determine size of device's file\nregistered taskstats version 1\nBtrfs loaded, zoned=no, fsverity=no\nFreeing initrd memory: 54932K\nepollctl add err fd 0, Operation not permitted\nThis architecture does not have kernel memory protection.\nRun /init as init process\nGUEST_MEMINFO_START\r\nMemTotal:        8231124 kB\r\nMemFree:         8152580 kB\r\nMemAvailable:    8125504 kB\r\nSwapTotal:             0 kB\r\nGUEST_MEMINFO_END\r\nGUEST_PROCESS_EXIT=0 GUEST_CHILD_RUSAGE_MAXRSS_KIB=2776868\r\nreboot: Power down\n\n"
+      }
+    ],
+    "08-short-mmap-r2": [
+      {
+        "name": "attempt-01",
+        "sha256": {
+          "guest.json": "8c622ab0a86d3c5dec42eb95e81362629ce88a73b274b26bc5a58b29722874d9",
+          "receipt.json": "04ca15805dd529c16f149c03526bfed866ae4a8eeee0a5dd4dac5087bdadc28e",
+          "boot.log": "f15d9806860b0eb06289ae56e2430932304bc1225ebe88d96952f9b68142dfb4"
+        },
+        "guest": {
+          "cell": {
+            "id": "08-short-mmap-r2",
+            "length": "short",
+            "method": "mmap",
+            "repeat": 2
+          },
+          "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+          "guest_before": {
+            "utc": "2026-12-04T10:27:20.699677+00:00",
+            "memory_kib": {
+              "MemTotal": 8232404,
+              "MemFree": 8141200,
+              "MemAvailable": 8114108,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "68e96fd2-de62-40b0-a005-dc4d551320f6"
+          },
+          "command": [
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/measure_stream.py",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "resident",
+            "Neighborhood repair café bulletin.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "--threads",
+            "1",
+            "--generate",
+            "40"
+          ],
+          "measurement_exit": 0,
+          "measurement_stderr": "",
+          "measurement": {
+            "mode": "resident",
+            "model": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "message": "Neighborhood repair café bulletin.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+            "n_predict": 40,
+            "threads": 1,
+            "context_tokens": 512,
+            "ubatch": 16,
+            "prompt_tokens": 85,
+            "output_token_ids": [
+              64466,
+              11,
+              220,
+              19,
+              25,
+              1341,
+              14661,
+              11,
+              52457,
+              262,
+              16389,
+              13
+            ],
+            "visible_answer": "Friday, 4:30 pm, Alder Room.",
+            "load_s": 2.009,
+            "prefill_s": 25.886,
+            "engine_decode_tok_s": 3.501,
+            "wall_to_first_token_event_s": 28.4311,
+            "wall_process_s": 31.9369,
+            "wall_to_first_visible_text_s": 28.4311,
+            "first_visible_event_number": 1,
+            "wall_to_last_visible_text_update_s": 31.3719,
+            "peak_process_rss_kib": 8064508,
+            "major_page_faults": 41872,
+            "minor_page_faults": 171644,
+            "filesystem_input_blocks_512b": 0,
+            "max_observed_process_swap_kib_at_token_event": 0,
+            "host_swap_devices": 0,
+            "expert_read_mib_decode": 0.0,
+            "expert_cache_hit_pct": -1.0,
+            "experts_dropped": 0,
+            "expert_opened_direct_io": null,
+            "expert_cache_mib": null,
+            "expert_cache_policy": null,
+            "expert_cache_final_resident_mib": 0.0,
+            "expert_evictions_whole_process": 0,
+            "expert_rereads_whole_process": 0,
+            "requested_drop_model_file_cache": false,
+            "cgroup_root_memory_max": null,
+            "cgroup_root_cpu_max": null,
+            "engine_config": [
+              "bmoe_metrics v2",
+              "engine=0.19.0",
+              "model=Kimi-VL-A3B-Instruct.Q4_K_M.gguf arch=deepseek2 n_layer=27 n_expert=64 n_expert_used=6 threads=1 n_ctx=512 n_ubatch=16 chatml=1",
+              "moe_stream=0 cache_mb=0 cache_auto=0 cache_floor_mb=1536 cache_ceil_mb=0 force_cache=0 load_all=0 io_threads=0 o_direct=0 overlap=0 io_two_wave=0 prefetch=0 route_ahead=0 predict_prefetch=0 predict_log=0 predict_spec_max=0 prefetch_sync=0 dense_weights=anon drop_cold_frac=0 drop_renorm=1 drop_prefill=0",
+              "temp=0 top_k=40 top_p=0.95 seed=4294967295 compute_trace_layers=0 spec=off spec_draft_max=0 mtp_p_min=0 ngram_min_match=0"
+            ]
+          },
+          "guest_after": {
+            "utc": "2026-12-04T10:27:53.051839+00:00",
+            "memory_kib": {
+              "MemTotal": 8232404,
+              "MemFree": 8130860,
+              "MemAvailable": 8103784,
+              "Cached": 56360,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.12.113",
+            "machine": "x86_64",
+            "cpu_model": "UML",
+            "logical_cpus": 1,
+            "affinity_cpus": [
+              0
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "timer",
+            "cgroup_cpu_max": null,
+            "cgroup_memory_max": null,
+            "kernel_boot_id": "68e96fd2-de62-40b0-a005-dc4d551320f6"
+          }
+        },
+        "receipt": {
+          "cell": {
+            "id": "08-short-mmap-r2",
+            "length": "short",
+            "method": "mmap",
+            "repeat": 2
+          },
+          "identity": {
+            "plan_sha256": "234081b32f85af71ebcf50b55a537b9c60da6bccd963443cf76b6d528f3027ec",
+            "model_sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e",
+            "engine_sha256": "ac88535e2231a502220f8f0c0c4f115d83a8b3affd18a17d8172b4e3d11e85bb",
+            "measure_sha256": "205fe39dd8abb68ef1bfbe3497ade8f85600fb21e1fb1019d17311f06ddca621",
+            "runner_sha256": "cb2af0c3179bd60af26cac481e5b587d64858f23cbd0242fb962ddea56775297",
+            "boot_wrapper_sha256": "01d2f5b9e953937f495cb8f4c33e97ae73f2bc7cdf9a8ed6ba68993400cc8793",
+            "initramfs_sha256": "0217694368598c1f76ef5374b749f45a5a4ec286e21c127adb8c85b97f8840d9",
+            "kernel_sha256": "88ed7411716d21f0a426fb3f42fe263ec08a573350d334f95ea36fb48c4a4014"
+          },
+          "host_before": {
+            "utc": "2026-12-04T10:27:18.666507+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9699988,
+              "MemAvailable": 17702172,
+              "Cached": 8277328,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "attempt": "attempt-01",
+          "host_io_scope": "Host child-process-tree rusage over the entire guest boot and shutdown, including initramfs. Guest hostfs, host block caches and backing device caches make physical cold I/O uncertain.",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "/workspace/local-model-lab/experiments/guest8/guest8.py",
+            "run",
+            "--build",
+            "/workspace/scratch/uml/kit-check",
+            "--share",
+            "/workspace",
+            "--output-dir",
+            "/workspace/scratch/kimi-guest-length/08-short-mmap-r2/attempt-01",
+            "--",
+            "/usr/bin/python3",
+            "/host/local-model-lab/experiments/guest8/length_trial.py",
+            "run-cell",
+            "--plan",
+            "/host/local-model-lab/results/kimi-guest-length-plan.json",
+            "--model",
+            "/host/scratch/local-weights/Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+            "--engine",
+            "/host/scratch/kimi-stream/build/cli/bmoe-cli",
+            "--cell",
+            "08-short-mmap-r2"
+          ],
+          "host_model_fadvise": {
+            "ok": true,
+            "error": null
+          },
+          "boot_exit": 0,
+          "status": "complete",
+          "host_boot_and_cell_wall_s": 34.83900754000024,
+          "host_child_usage_delta": {
+            "input_blocks_512b": 23288208,
+            "output_blocks_512b": 110088,
+            "major_faults": 1,
+            "minor_faults": 2457406
+          },
+          "host_after": {
+            "utc": "2026-12-04T10:27:53.506192+00:00",
+            "memory_kib": {
+              "MemTotal": 18440076,
+              "MemFree": 9713472,
+              "MemAvailable": 17700640,
+              "Cached": 8265428,
+              "SwapTotal": 0,
+              "SwapFree": 0
+            },
+            "swap_devices": [],
+            "kernel": "6.18.64",
+            "machine": "x86_64",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "logical_cpus": 5,
+            "affinity_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "perf_counter": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+            "clocksource": "tsc",
+            "cgroup_cpu_max": "400000 100000",
+            "cgroup_memory_max": "17179869184",
+            "kernel_boot_id": "2df31d74-5bc6-4867-b0d3-0e3e88d0c841"
+          },
+          "artifacts_sha256": {
+            "boot.log": "f15d9806860b0eb06289ae56e2430932304bc1225ebe88d96952f9b68142dfb4",
+            "guest.json": "8c622ab0a86d3c5dec42eb95e81362629ce88a73b274b26bc5a58b29722874d9"
+          }
+        },
+        "boot_log": "Core dump limits :\n\tsoft - 0\n\thard - NONE\nChecking that ptrace can change system call numbers...OK\nChecking syscall emulation for ptrace...OK\nChecking environment variables for a tempdir...none found\nChecking if /dev/shm is on tmpfs...OK\nChecking PROT_EXEC mmap in /dev/shm...OK\nAdding 72601600 bytes to physical memory to account for exec-shield gap\nLinux version 6.12.113 (sbuild@sbuild) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Nov  5 17:06:45 UTC 2026\nZone ranges:\n  Normal   [mem 0x0000000000000000-0x000000026453cfff]\nMovable zone start for each node\nEarly memory node ranges\n  node   0: [mem 0x0000000000000000-0x000000020453cfff]\nInitmem setup node 0 [mem 0x0000000000000000-0x000000020453cfff]\nrandom: crng init done\nKernel command line: mem=8192M uml_dir=/tmp/guest8-v05j4wtw initrd=/tmp/guest8-v05j4wtw/guest.cpio hostfs=/workspace con=null con0=fd:0,fd:1 ssl=null root=98:0 console=tty0\nUnknown kernel command line parameters \"mem=8192M uml_dir=/tmp/guest8-v05j4wtw hostfs=/workspace\", will be passed to user space.\nDentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)\nInode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)\nSorting __ex_table...\nBuilt 1 zonelists, mobility grouping on.  Total pages: 2114877\nmem auto-init: stack:off, heap alloc:off, heap free:off\nSLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1\nRCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.\nNR_IRQS: 64\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\nclocksource: timer: mask: 0xffffffffffffffff max_cycles: 0x1cd42e205, max_idle_ns: 881590404426 ns\nCalibrating delay loop... 6786.25 BogoMIPS (lpj=33931264)\nChecking that host ptys support output SIGIO...Yes\npid_max: default: 32768 minimum: 301\nLSM: initializing lsm=capability,yama,selinux,tomoyo\nYama: disabled by default; enable with sysctl kernel.yama.*\nSELinux:  Initializing.\nSELinux:  virtual memory is executable by default\nTOMOYO Linux initialized\nMount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\nMemory: 8175168K/8459508K available (7175K kernel code, 1567K rwdata, 2304K rodata, 230K init, 336K bss, 282036K reserved, 0K cma-reserved)\ndevtmpfs: initialized\nfutex hash table entries: 256 (order: 1, 6144 bytes, linear)\nNET: Registered PF_NETLINK/PF_ROUTE protocol family\naudit: initializing netlink subsys (disabled)\naudit: type=2000 audit(1796380038.919:1): state=initialized audit_enabled=0 res=1\nraid6: int64x8  gen()  5525 MB/s\nraid6: int64x4  gen()  4733 MB/s\nraid6: int64x2  gen()  6522 MB/s\nraid6: int64x1  gen()  7273 MB/s\nraid6: using algorithm int64x1 gen() 7273 MB/s\nraid6: .... xor() 3753 MB/s, rmw enabled\nraid6: using intx1 recovery algorithm\nNetLabel: Initializing\nNetLabel:  domain hash size = 128\nNetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO\nNetLabel:  unlabeled traffic allowed by default\nclocksource: Switched to clocksource timer\nVFS: Disk quotas dquot_6.6.0\nVFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)\nNET: Registered PF_INET protocol family\nIP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)\ntcp_listen_portaddr_hash hash table entries: 4096 (order: 3, 32768 bytes, linear)\nTable-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)\nTCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)\nTCP bind hash table entries: 65536 (order: 8, 1048576 bytes, linear)\nTCP: Hash tables configured (established 65536 bind 65536)\nUDP hash table entries: 4096 (order: 5, 131072 bytes, linear)\nUDP-Lite hash table entries: 4096 (order: 5, 131072 bytes, linear)\nNET: Registered PF_UNIX/PF_LOCAL protocol family\nprintk: legacy console [stderr0] disabled\nmconsole (version 2) initialized on /tmp/guest8-v05j4wtw/c0f3219e86/mconsole\nChecking host MADV_REMOVE support...OK\nMapper v0.1\nmmapper_init - find_iomem failed\nTrying to unpack rootfs image as initramfs...\nworkingset: timestamp_bits=46 max_order=21 bucket_order=0\nzbud: loaded\nJFS: nTxBlock = 8192, nTxLock = 65536\nSGI XFS with ACLs, security attributes, realtime, quota, no debug enabled\nxor: measuring software checksum speed\n   prefetch64-sse  : 22926 MB/sec\n   generic_sse     : 32527 MB/sec\nxor: using function: generic_sse (32527 MB/sec)\nBlock layer SCSI generic (bsg) driver version 0.4 loaded (major 253)\nio scheduler mq-deadline registered\nio scheduler kyber registered\nNET: Registered PF_PACKET protocol family\nInitialized stdio console driver\nConsole initialized on /dev/tty0\nprintk: legacy console [tty0] enabled\nInitializing software serial port version 1\nprintk: legacy console [mc-1] enabled\nFailed to initialize ubd device 0 :Couldn't determine size of device's file\nregistered taskstats version 1\nBtrfs loaded, zoned=no, fsverity=no\nFreeing initrd memory: 54932K\nepollctl add err fd 0, Operation not permitted\nThis architecture does not have kernel memory protection.\nRun /init as init process\nGUEST_MEMINFO_START\r\nMemTotal:        8232404 kB\r\nMemFree:         8153796 kB\r\nMemAvailable:    8126704 kB\r\nSwapTotal:             0 kB\r\nGUEST_MEMINFO_END\r\nGUEST_PROCESS_EXIT=0 GUEST_CHILD_RUSAGE_MAXRSS_KIB=8064508\r\nreboot: Power down\n\n"
+      }
+    ]
+  }
+}
