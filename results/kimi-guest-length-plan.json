@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "frozen_utc": "2026-12-04T10:19:13.622160+00:00",
+  "title": "Guest memory-constrained Kimi prompt length and time to first visible answer text",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "ac88535e2231a502220f8f0c0c4f115d83a8b3affd18a17d8172b4e3d11e85bb",
+    "build": "The same lazy-mmap CPU bmoe-cli binary with token-ID instrumentation for all eight cells, from experiments/KIMI-STREAM.md."
+  },
+  "settings": {
+    "guest_memory_mib": 8192,
+    "guest_kernel": "Linux UML 6.12.113, no swap",
+    "guest_vcpus": 1,
+    "compute_threads": 1,
+    "stream_io_workers": 4,
+    "context_tokens": 512,
+    "ubatch_tokens": 16,
+    "output_cap_tokens": 40,
+    "temperature": 0,
+    "template": "model chat template, single user message",
+    "stream_cache_mib": 0,
+    "stream_expert_io": "buffered, explicit --no-odirect",
+    "methods": {
+      "mmap": "measure_stream.py resident, demand-mapped GGUF",
+      "stream": "measure_stream.py stream --buffered --cache-mib 0, anonymous dense weights and a shared workspace for the selected experts"
+    }
+  },
+  "prompts": {
+    "short": "Neighborhood repair café bulletin.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place].",
+    "long": "Neighborhood repair café bulletin.\n\nEveryone in the neighborhood is welcome. Volunteers can help visitors find the right table when they arrive. Please leave the entrance clear for people using wheelchairs or walkers. The side gate by the garden is closed while the path is resurfaced. The main entrance on Market Street is open as usual.\n\nPeople bringing small appliances should put the power cable and any removable parts in a clearly marked bag. A volunteer will attach a paper label so that loose pieces can be returned to the right owner. If you have the instruction booklet, bring it along. A photograph of the model label can also help the volunteer identify an appliance.\n\nThe sewing table is for loose hems, missing buttons and small tears. If you have matching thread, bring it with the garment. Helpers can show you a simple stitch if you would like to make the repair yourself. Spare reading glasses and a magnifier are available at the welcome table.\n\nVisitors may watch a demonstration while waiting. Please ask before taking photographs of anyone or their belongings. At the end of your visit, put borrowed pencils back in the jar and give your paper ticket to the person at the exit.\n\nEarlier notice: Friday's laptop drop-off is at 3 pm at the South Desk. Correction: Friday's laptop drop-off is at 4:30 pm in Alder Room. Where and when should I drop off my laptop? Reply on one line in this format: Friday, [time], [place]."
+  },
+  "expected": "Friday, 4:30 pm, Alder Room.",
+  "order": [
+    {
+      "id": "01-short-mmap-r1",
+      "length": "short",
+      "method": "mmap",
+      "repeat": 1
+    },
+    {
+      "id": "02-short-stream-r1",
+      "length": "short",
+      "method": "stream",
+      "repeat": 1
+    },
+    {
+      "id": "03-long-stream-r1",
+      "length": "long",
+      "method": "stream",
+      "repeat": 1
+    },
+    {
+      "id": "04-long-mmap-r1",
+      "length": "long",
+      "method": "mmap",
+      "repeat": 1
+    },
+    {
+      "id": "05-long-mmap-r2",
+      "length": "long",
+      "method": "mmap",
+      "repeat": 2
+    },
+    {
+      "id": "06-long-stream-r2",
+      "length": "long",
+      "method": "stream",
+      "repeat": 2
+    },
+    {
+      "id": "07-short-stream-r2",
+      "length": "short",
+      "method": "stream",
+      "repeat": 2
+    },
+    {
+      "id": "08-short-mmap-r2",
+      "length": "short",
+      "method": "mmap",
+      "repeat": 2
+    }
+  ],
+  "procedure": {
+    "before_each_run": "Start from a stopped guest. From the host open only the model GGUF, call os.posix_fadvise(fd,0,0,os.POSIX_FADV_DONTNEED), close the fd, and record success or failure. Boot one fresh 8192 MiB guest for the one cell, run exactly one new inference process, export its result, and shut down. Do not run another heavy benchmark concurrently.",
+    "input_lengths": "Obtain actual rendered input tokens including chat/system markers from engine prompt_tokens. Descriptive input target is below 100 for short and 260 through 425 inclusive for long. Keep and report any target miss without editing prompts. Abort any cell if rendered prompt tokens plus the 40-token output cap exceed 512 or the engine rejects its context guard.",
+    "guest_command_template": [
+      "/usr/bin/python3",
+      "/host/experiments/measure_stream.py",
+      "<same bmoe-cli>",
+      "<same GGUF>",
+      "<resident for mmap or stream>",
+      "<exact prompts[length]>",
+      "--generate",
+      "40",
+      "--threads",
+      "1",
+      "<for stream only: --cache-mib 0 --buffered>",
+      "--out",
+      "/out/<run-id>.json"
+    ],
+    "engine_common_flags": [
+      "--chatml",
+      "--temp",
+      "0",
+      "--progress",
+      "--csv",
+      "<temporary CSV>",
+      "-t",
+      "1",
+      "-c",
+      "512",
+      "--ubatch",
+      "16",
+      "-n",
+      "40"
+    ],
+    "engine_stream_flags": [
+      "--moe-stream",
+      "--cache-mb",
+      "0",
+      "--io-threads",
+      "4",
+      "--dense-weights",
+      "anon",
+      "--no-odirect"
+    ],
+    "host_boot": "experiments/guest8/guest8.py run --build <prepared guest> --share <share> --output-dir <output> -- <guest command>; persist guest MemTotal, MemAvailable, SwapTotal, exit status and log for each case."
+  },
+  "metrics": {
+    "primary": "Monotonic wall time in seconds from model process launch inside the booted guest until the first progress event that makes non-whitespace visible answer text available after delta/reset handling. Exclude pure reasoning/control/empty progress events. Record missing as null; do not substitute the time of any first token event.",
+    "additional": [
+      "actual rendered input tokens",
+      "time to any first token event",
+      "model load and prefill seconds",
+      "total process wall through exit",
+      "decode tokens/s",
+      "peak process RSS",
+      "observed swap",
+      "expert read MiB during generation",
+      "output token IDs",
+      "visible answer",
+      "termination below output cap",
+      "guest memory and exit",
+      "host advisory status"
+    ]
+  },
+  "hypotheses": {
+    "primary": "For each method independently take the median first-visible seconds of the two trials per length. Long minus short must exceed 10.0 seconds. Report both differences and both per-method outcomes; the joint hypothesis requires both strict inequalities.",
+    "secondary": "For the long prompt, stream median first-visible time is at least 20 percent lower than mmap median. Compute 100*(mmap_median-stream_median)/mmap_median; threshold >=20.0. Report both medians, their difference in seconds, and all single-run observations.",
+    "missing_or_failed": "Only compute an endpoint with both valid first-visible observations in each required cell. Retain failed cells, attempts and logs. Mark the relevant test unassessed when missing. Separate timing comparisons from correctness and reproducibility findings."
+  },
+  "rubric": {
+    "answer": "Require a single nonempty visible line after trimming exterior whitespace. Apply Unicode NFKC and casefold, collapse in-line whitespace and remove at most one terminal full stop. The result must equal exactly \"friday, 4:30 pm, alder room\". No extra text, obsolete details, hidden-reasoning substitutions or partial-credit scoring.",
+    "integrity": "At each length compare the complete generated token-ID sequence across all four runs (both methods and both repetitions), with no requirement that different prompt lengths emit the same sequence. Require verified zero cache, buffered expert reads and zero dropped routed experts on streaming runs. Require sane process exit and no guest swap.",
+    "complete": "To claim a complete matched answer, require nonempty output strictly shorter than 40 tokens, valid visible answer and exact per-length token-ID match. A response at the cap is a prefix; do not count it as complete."
+  },
+  "limits": [
+    "Two repetitions per method-length cell, one topic and one pair of near-identical instructions. Report observed timings without generalizing to a population.",
+    "This comparison changes the size of the unrelated prefix. Position and absolute prompt length also change together.",
+    "Single-vCPU User-Mode Linux with hostfs and no desktop. CPU and storage performance can differ from a physical 8 GiB PC.",
+    "POSIX_FADV_DONTNEED is an advisory request on the host model file. Fresh guest boots reset guest state. Lower host, device and virtualized-storage caches are uncontrolled. Guest buffered reads may hit host caches; expert-read counters measure requested bytes.",
+    "First-visible latency is from a fresh model process after guest boot. Guest boot time is excluded."
+  ]
+}
