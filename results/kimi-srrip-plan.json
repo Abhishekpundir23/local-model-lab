@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "frozen_utc": "2026-12-05T10:20:30.385346+00:00",
+  "title": "Two-bit static RRIP versus LRU at a fixed 2048 MiB Kimi expert cache",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "bigmoe_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "candidate": "Same CPU executable in every arm, including usual resident mmap reference; new two-bit SRRIP opt-in engine. Hash the actual binary at trial launch. Record recipe/source patch digests when present."
+  },
+  "settings": {
+    "threads": 4,
+    "io_threads": 4,
+    "cache_mib": 2048,
+    "context": 512,
+    "ubatch": 16,
+    "generate": 64,
+    "temperature": 0,
+    "chat": "model text chat template, one standalone user turn",
+    "stream_io": "direct, four I/O workers; verify actual direct expert open, policy in stderr, full routing, no dropped experts",
+    "stream_dense_weights": "anonymous",
+    "cgroup_memory_bytes": 17179869184,
+    "cgroup_cpu_quota_cores": 4,
+    "swap_devices": 0,
+    "sequence": "One new process per cell, one at a time, no GPU. Request POSIX_FADV_DONTNEED on the target GGUF before every run. Host and virtual storage may retain caches."
+  },
+  "prompts": {
+    "water_meter": {
+      "message": "Water log for meter W-204: the 8 am reading is 031742 litres and the 8 pm reading is 031759 litres. Fill in this single line. Keep the leading zeros in the readings and use digits for the difference. Meter: [ID] | Morning: [reading] L | Evening: [reading] L | Used: [difference] L",
+      "expected": "Meter: W-204 | Morning: 031742 L | Evening: 031759 L | Used: 17 L"
+    },
+    "theatre": {
+      "message": "My theatre booking for Lantern Walk has seats 7 and 8 in row F. Doors open at 18:20 and the performance starts at 19:00. Return exactly one line in this format using both seat numbers: Show: [title] | Seats: [row+number], [row+number] | Doors: [time] | Start: [time]",
+      "expected": "Show: Lantern Walk | Seats: F7, F8 | Doors: 18:20 | Start: 19:00"
+    },
+    "scorecard": {
+      "message": "At Brookfield Park the Herons scored 2 goals and the Falcons scored 3. Write one final scorecard line, with the winning team first and the scores in that same order. Use the format Venue: [place] | Winner: [team] | Runner-up: [team] | Score: [higher]-[lower]",
+      "expected": "Venue: Brookfield Park | Winner: Falcons | Runner-up: Herons | Score: 3-2"
+    },
+    "seed_label": {
+      "message": "A dwarf bean seed packet says to plant 2 cm deep with 12 cm between plants and 30 cm between rows. For a label on bed B-03, fill in exactly this one line and keep the units shown: Bed: [ID] | Crop: [name] | Depth: [number] cm | Spacing: [number] x [number] cm",
+      "expected": "Bed: B-03 | Crop: dwarf bean | Depth: 2 cm | Spacing: 12 x 30 cm"
+    }
+  },
+  "order": [
+    {
+      "id": "01-water_meter-resident-r0",
+      "prompt": "water_meter",
+      "arm": "resident",
+      "repeat": 0,
+      "cache_mib": null
+    },
+    {
+      "id": "02-theatre-resident-r0",
+      "prompt": "theatre",
+      "arm": "resident",
+      "repeat": 0,
+      "cache_mib": null
+    },
+    {
+      "id": "03-scorecard-resident-r0",
+      "prompt": "scorecard",
+      "arm": "resident",
+      "repeat": 0,
+      "cache_mib": null
+    },
+    {
+      "id": "04-seed_label-resident-r0",
+      "prompt": "seed_label",
+      "arm": "resident",
+      "repeat": 0,
+      "cache_mib": null
+    },
+    {
+      "id": "05-water_meter-lru-r1",
+      "prompt": "water_meter",
+      "arm": "lru",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "06-water_meter-srrip-r1",
+      "prompt": "water_meter",
+      "arm": "srrip",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "07-theatre-srrip-r1",
+      "prompt": "theatre",
+      "arm": "srrip",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "08-theatre-lru-r1",
+      "prompt": "theatre",
+      "arm": "lru",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "09-scorecard-lru-r1",
+      "prompt": "scorecard",
+      "arm": "lru",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "10-scorecard-srrip-r1",
+      "prompt": "scorecard",
+      "arm": "srrip",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "11-seed_label-srrip-r1",
+      "prompt": "seed_label",
+      "arm": "srrip",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "12-seed_label-lru-r1",
+      "prompt": "seed_label",
+      "arm": "lru",
+      "repeat": 1,
+      "cache_mib": 2048
+    },
+    {
+      "id": "13-seed_label-lru-r2",
+      "prompt": "seed_label",
+      "arm": "lru",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "14-seed_label-srrip-r2",
+      "prompt": "seed_label",
+      "arm": "srrip",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "15-scorecard-srrip-r2",
+      "prompt": "scorecard",
+      "arm": "srrip",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "16-scorecard-lru-r2",
+      "prompt": "scorecard",
+      "arm": "lru",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "17-theatre-lru-r2",
+      "prompt": "theatre",
+      "arm": "lru",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "18-theatre-srrip-r2",
+      "prompt": "theatre",
+      "arm": "srrip",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "19-water_meter-srrip-r2",
+      "prompt": "water_meter",
+      "arm": "srrip",
+      "repeat": 2,
+      "cache_mib": 2048
+    },
+    {
+      "id": "20-water_meter-lru-r2",
+      "prompt": "water_meter",
+      "arm": "lru",
+      "repeat": 2,
+      "cache_mib": 2048
+    }
+  ],
+  "criteria": {
+    "identity": "Every one of the 16 complete generated token-ID arrays must match its per-prompt native (same binary) resident reference, including any capped prefix. A correct storage-policy implementation may reproduce a wrong resident answer.",
+    "answer": "Require exactly one nonempty output line after trimming exterior whitespace, then normalize Unicode NFKC, casefold, collapse internal whitespace and remove at most one final period before comparison to the one-line gold. Preserve all other field names, units, values and punctuation. Do not grade or discard storage results based on factual or format success.",
+    "primary": "Within each prompt and repetition, require matched token IDs, observed direct I/O, no dropped routes and the explicit policy. For each stream compute decode MiB per emitted token from sum(expert_read_bytes_by_output_token)/(2^20 * len(output_token_ids)). Exclude prefill. For each pair compute 100*(LRU-SRRIP)/LRU and take the median of the two percentage reductions for its prompt. Success requires median reduction >=5.0% on at least three of the four prompts AND all 16 streamed ID sequences matching their native controls. Include capped, matched prefixes here and mark them. Keep all four prompts in the denominator; a zero baseline or missing matched pair cannot contribute a win.",
+    "secondary": "Within each prompt/repetition compute 100*(LRU-SRRIP)/LRU using complete process wall time from launch to exit (wall_process_s). Eligible pairs must match resident IDs, have nonempty visible output and naturally finish below 64 tokens. Use both paired repetitions and report the median percentage change. Success requires a strictly positive median reduction on at least three of the four prompts and exact IDs throughout. Report last-visible update wall separately. Do not substitute capped-prefix times for full-answer times.",
+    "cap": "len(output_token_ids) < 64 indicates a natural stop; exactly 64 is a capped prefix. A question that fails its gold still qualifies as a naturally stopped response for runtime analysis when comparable. Retain failure logs and each attempt; do not silently replace a prompt, policy or observation.",
+    "timing": "TTFT means wall_to_first_visible_text_s, the first non-whitespace visible answer, measured monotonically from process start. Report first arbitrary token event separately. Report prefill, load, decode tok/s, whole-process wall, RSS high-water, sampled swap, decode expert bytes, filesystem input blocks and prefill expert bytes if instrumented.",
+    "description": "Four held-out synthetic everyday questions, two balanced paired repetitions each. Tiny descriptive experiment on one machine; task accuracy, correctness of cache contents and portability are different questions."
+  }
+}
