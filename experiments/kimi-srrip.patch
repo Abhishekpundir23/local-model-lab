@@ -1,0 +1,441 @@
+diff --git a/cli/main.cpp b/cli/main.cpp
+--- a/cli/main.cpp
++++ b/cli/main.cpp
+@@ -417,6 +417,7 @@
+         "  MoE expert streaming:\n"
+         "      --moe-stream        stream only the routed experts per token (MoE models)\n"
+         "      --cache-mb N|auto   LRU expert cache budget in MiB (0=off, or >=%d); auto=size to device\n"
++        "      --cache-policy P    expert eviction policy: lru (default) or srrip\n"
+         "      --cache-floor-mb N  with --cache-mb auto: RAM to leave free (default 1536)\n"
+         "      --cache-ceil-mb N   with --cache-mb auto: upper bound on the budget (0 = no cap)\n"
+         "      --io-threads N      parallel expert-read lanes [1..%d] (default 4)\n"
+@@ -617,6 +618,13 @@
+                 cfg.moe.cache_auto = true;
+             else
+                 cfg.moe.cache_mb = std::atoi(v.c_str());
++        } else if (a == "--cache-policy") {
++            const std::string policy = next("--cache-policy");
++            if (policy != "lru" && policy != "srrip") {
++                std::fprintf(stderr, "bmoe: --cache-policy expects lru|srrip, got '%s'\n", policy.c_str());
++                return 2;
++            }
++            cfg.moe.srrip = policy == "srrip";
+         } else if (a == "--cache-floor-mb")
+             cfg.moe.cache_floor_mb = std::atoi(next("--cache-floor-mb"));
+         else if (a == "--cache-ceil-mb")
+diff --git a/core/include/bmoe/config.h b/core/include/bmoe/config.h
+--- a/core/include/bmoe/config.h
++++ b/core/include/bmoe/config.h
+@@ -45,6 +45,7 @@
+     // token's working set thrashes (evict + re-read, zero hits) and is SLOWER than off,
+     // so validate() rejects the 1..cache_min_mb-1 band unless force_cache is set.
+     int cache_mb = 0;
++    bool srrip = false; // 2-bit static re-reference interval prediction, demand-only serial staging
+ 
+     // Size the cache from the device instead of a fixed cache_mb: once at init the budget is set to
+     // (available RAM − cache_floor_mb), clamped to [cache_min_mb, total expert bytes], and then held
+@@ -348,6 +349,9 @@
+     explicit operator bool() const { return ok; }
+ };
+ 
++// Shared by one-shot validation and the direct Session::open entry point.
++const char * srrip_config_error(const MoeStreamConfig & moe, const SpecConfig & spec);
++
+ // Check a RunConfig for internal consistency. Enforces, among others: MoE streaming
+ // requires a model path; cache_mb is 0 or >= cache_min_mb (unless force_cache);
+ // io_threads in range; n_predict/n_threads positive. Pure function — no I/O.
+diff --git a/core/src/config.cpp b/core/src/config.cpp
+--- a/core/src/config.cpp
++++ b/core/src/config.cpp
+@@ -3,6 +3,16 @@
+ #include <utility>
+ 
+ namespace bmoe {
++
++const char * srrip_config_error(const MoeStreamConfig & m, const SpecConfig & spec) {
++    if (m.srrip && (!m.enabled || m.cache_mb <= 0 || m.cache_auto || m.overlap || m.io_two_wave ||
++                    m.prefetch_layers || m.prefetch_sync || m.predict_prefetch || m.route_ahead ||
++                    m.load_all || m.drop_cold_frac != 0.0f || spec.enabled())) {
++        return "srrip requires demand-only streaming with a positive fixed cache and no overlap, prefetch, "
++               "route-ahead, load-all, expert dropping or speculative decoding";
++    }
++    return nullptr;
++}
+ 
+ ValidationResult validate(const RunConfig & cfg) {
+     ValidationResult r;
+@@ -104,6 +114,7 @@
+ 
+     // overlap is meaningless without streaming (it gates the streamer's own reads). The
+     // hook-availability check is deferred to run(): validate() stays pure (no native).
++    if (const char * error = srrip_config_error(cfg.moe, cfg.spec)) return fail(error);
+     if (cfg.moe.overlap && !cfg.moe.enabled) {
+         return fail("moe.overlap requires moe.enabled");
+     }
+diff --git a/core/src/engine/session.cpp b/core/src/engine/session.cpp
+--- a/core/src/engine/session.cpp
++++ b/core/src/engine/session.cpp
+@@ -371,6 +371,8 @@
+         error = std::move(msg);
+         return nullptr;
+     };
++
++    if (const char * reason = srrip_config_error(cfg.moe, cfg.spec)) return fail(reason);
+ 
+     // Create the session first so its Impl destructor owns backend teardown from this point
+     // on: any failure below returns nullptr, destroying `self`, which frees the backend once.
+@@ -1058,6 +1060,7 @@
+     };
+ 
+     // ── prefill (chunked by n_batch; positions auto-continue from the reused prefix) ──
++    const uint64_t prefill_start_bytes = moe.enabled ? im.source.stats().read_bytes : 0;
+     const auto t_prefill0 = clock_t_::now();
+     // Two predicates, deliberately distinct. spec_on is "the verify loop runs" — a wide batch, an
+     // accept pass, a rollback — and both sources need all of it. mtp_on is "the draft comes from the
+@@ -1119,6 +1122,8 @@
+     tally.n_threads = im.cfg.n_threads;
+     if (moe.enabled) {
+         const IExpertSource::Stats st0 = im.source.stats();
++        std::fprintf(stderr, "bmoe: expert prefill read_bytes=%llu\n",
++                     static_cast<unsigned long long>(st0.read_bytes - prefill_start_bytes));
+         tally.prev_bytes = (long long) st0.read_bytes;
+         tally.prev_io_s = st0.read_seconds;
+         tally.prev_mgmt_s = st0.mgmt_seconds;
+diff --git a/core/src/moe/expert_stream_source.h b/core/src/moe/expert_stream_source.h
+--- a/core/src/moe/expert_stream_source.h
++++ b/core/src/moe/expert_stream_source.h
+@@ -184,7 +184,8 @@
+     void lru_push_front(int32_t id);
+     void lru_push_back(int32_t id);
+     size_t entry_bytes(int il) const;
+-    void evict_tail();
++    void evict_entry(int32_t id);
++    void evict_to_budget(bool keep_current);
+ 
+     // I/O trace buffer. Its own leaf mutex, never held across a read: the lanes append
+     // concurrently, and the eval thread swaps the buffer out between decodes.
+@@ -273,6 +274,8 @@
+     std::vector<uint32_t> cstamp_;
+     std::vector<uint8_t> cspec_; // 1 if this resident entry was filled speculatively, until first hit
+     int32_t chead_ = -1, ctail_ = -1;
++    // Eval-thread only. Empty for ordinary LRU; each resident SRRIP entry has a value in [0, 3].
++    std::vector<uint8_t> rrpv_;
+     uint32_t cgen_ = 0;
+     size_t cresident_ = 0;
+     long long chits_ = 0, clookups_ = 0;
+diff --git a/core/src/moe/expert_stream_source.cpp b/core/src/moe/expert_stream_source.cpp
+--- a/core/src/moe/expert_stream_source.cpp
++++ b/core/src/moe/expert_stream_source.cpp
+@@ -42,6 +42,7 @@
+     n_expert_ = n_expert;
+     layers_ = std::move(layers);
+     n_layer_ = (int) layers_.size();
++    rrpv_.clear();
+     load_all_ = cfg.load_all;
+     overlap_ = cfg.overlap;
+     two_wave_ = cfg.io_two_wave;
+@@ -164,6 +165,7 @@
+             }
+         }
+         const size_t n_entry = (size_t) n_layer_ * n_expert_;
++        if (cfg.srrip) rrpv_.assign(n_entry, 0);
+         cvalid_.assign(n_entry, 0);
+         cstamp_.assign(n_entry, 0);
+         cprev_.assign(n_entry, -1);
+@@ -265,6 +267,7 @@
+     bool all_direct = true;
+     for (const auto & r : readers_)
+         all_direct = all_direct && r->direct();
++    std::fprintf(stderr, "bmoe: expert cache policy=%s\n", cfg.srrip ? "srrip" : "lru");
+     std::fprintf(stderr, "bmoe: expert streaming ON  n_expert=%d o_direct=%d io_threads=%d cache=%zu MiB shards=%zu\n",
+                  n_expert_, (int) all_direct, io_threads_, cache_max_ >> 20, readers_.size());
+     return true;
+@@ -668,8 +671,7 @@
+     ++cache_resizes_;
+     // No cstamp guard: with no decode in flight, nothing is staged for the current generation, so
+     // every resident entry (coldest first) is a valid eviction target.
+-    while (cresident_ > cache_max_ && ctail_ != -1)
+-        evict_tail();
++    evict_to_budget(false);
+ }
+ 
+ // ── LRU plumbing ────────────────────────────────────────────────────────────────────
+@@ -725,8 +727,37 @@
+         if (a1 > a0) pio::vm_evict((void *) a0, (size_t) (a1 - a0));
+     }
+ }
+-void ExpertStreamSource::evict_tail() {
+-    const int32_t id = ctail_;
++void ExpertStreamSource::evict_to_budget(bool keep_current) {
++    if (rrpv_.empty()) {
++        while (cresident_ > cache_max_ && ctail_ != -1 && (!keep_current || cstamp_[ctail_] != cgen_))
++            evict_entry(ctail_);
++        return;
++    }
++    while (cresident_ > cache_max_) {
++        int max_survivor = -1;
++        // The list is in true recency order. Remove distance-3 entries oldest first until
++        // enough bytes are free. Never evict or age an entry pinned for this layer's matmul.
++        for (int32_t id = ctail_; id != -1 && cresident_ > cache_max_;) {
++            const int32_t next = cprev_[id];
++            if (!keep_current || cstamp_[id] != cgen_) {
++                if (rrpv_[id] == 3)
++                    evict_entry(id);
++                else
++                    max_survivor = std::max(max_survivor, static_cast<int>(rrpv_[id]));
++            }
++            id = next;
++        }
++        if (cresident_ <= cache_max_ || max_survivor == -1) break;
++        // Uniform aging leaves the relative order unchanged. Skip straight to the next
++        // saturated value; no other demand can arrive inside this eval-thread eviction pass.
++        const int increment = 3 - max_survivor;
++        for (int32_t id = ctail_; id != -1; id = cprev_[id]) {
++            if (!keep_current || cstamp_[id] != cgen_) rrpv_[id] += increment;
++        }
++    }
++}
++
++void ExpertStreamSource::evict_entry(int32_t id) {
+     ++evictions_;
+     ever_evicted_[id] = 1; // the next read of this entry is the cache paying twice
+     release_entry_pages(id);
+@@ -887,6 +918,7 @@
+     cstamp_[id] = cgen_;
+     if (cvalid_[id]) {
+         chits_++;
++        if (!rrpv_.empty()) rrpv_[id] = 0;
+         if (cspec_[id]) { // this hit was served by a speculative prefetch — count it useful once
+             spec_useful_.fetch_add(1);
+             cspec_[id] = 0;
+@@ -911,6 +943,7 @@
+     if (ever_evicted_[id]) ++rereads_; // this entry was resident once; the cache is buying it again
+     cvalid_[id] = 1;
+     cspec_[id] = 0; // a real read, not speculative
++    if (!rrpv_.empty()) rrpv_[id] = 2;
+     cresident_ += entry_bytes(il);
+     lru_push_front(id);
+     hit = false;
+@@ -974,6 +1007,7 @@
+             // normal case there. Promoting the same entry twice is idempotent, so it stays correct.
+             if (cache_max_) {
+                 const int32_t id = il * n_expert_ + e;
++                if (!rrpv_.empty()) rrpv_[id] = 0; // repeated demand in the same prefill batch
+                 lru_unlink(id);
+                 lru_push_front(id);
+             }
+@@ -1024,8 +1058,7 @@
+ 
+     if (cache_max_) {
+         const auto te0 = clock_t_::now();
+-        while (cresident_ > cache_max_ && ctail_ != -1 && cstamp_[ctail_] != cgen_)
+-            evict_tail();
++        evict_to_budget(true);
+         mgmt_ns_.fetch_add(
+             (long long) std::chrono::duration_cast<std::chrono::nanoseconds>(clock_t_::now() - te0).count());
+     }
+@@ -1242,8 +1275,7 @@
+     //    guaranteed no stale in-flight jobs, and current-gen entries (cstamp_ == cgen_) — the
+     //    ones just staged — are never chosen, so eviction only releases pages nobody is reading.
+     if (cache_max_) {
+-        while (cresident_ > cache_max_ && ctail_ != -1 && cstamp_[ctail_] != cgen_)
+-            evict_tail();
++        evict_to_budget(true);
+     }
+     mgmt_ns_.fetch_add((long long) std::chrono::duration_cast<std::chrono::nanoseconds>(clock_t_::now() - tm0).count());
+     return true;
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -78,3 +78,7 @@
+ else()
+     message(WARNING "python3 not found: MoE gates will not run (models cannot be generated)")
+ endif()
++
++add_executable(bmoe_srrip_cache_test srrip_cache_test.cpp)
++target_link_libraries(bmoe_srrip_cache_test PRIVATE bmoe_core)
++add_test(NAME srrip_cache COMMAND bmoe_srrip_cache_test ${CMAKE_CURRENT_BINARY_DIR}/srrip-cache-fixture.bin)
+diff --git a/tests/srrip_cache_test.cpp b/tests/srrip_cache_test.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/srrip_cache_test.cpp
+@@ -0,0 +1,179 @@
++// Exercise the real cache, page commitment, eviction and byte reads on a tiny shard.
++#include "../core/src/moe/expert_stream_source.h"
++#include "ggml.h"
++
++#include <algorithm>
++#include <array>
++#include <cstdio>
++#include <fstream>
++#include <stdexcept>
++
++namespace {
++
++constexpr int n_experts = 8;
++constexpr std::array<size_t, 2> slice = {16384, 8192};
++constexpr size_t budget = 4 * slice[0];
++
++void check(bool value, const char * message) {
++    if (!value) throw std::runtime_error(message);
++}
++
++unsigned char pattern(int layer, int expert) {
++    return static_cast<unsigned char>(1 + layer * n_experts + expert);
++}
++
++// Independent reference: scan the small fixed array for the oldest distance-3
++// candidate and age by exactly one when none exists. Compare all residency bits
++// after every batch to catch incorrect aging of pins and recency tie-breaks.
++struct Reference {
++    struct Entry {
++        bool live = false;
++        int distance = 0;
++        int sequence = 0;
++    };
++    std::array<Entry, 2 * n_experts> entries{};
++    size_t capacity = budget, resident = 0;
++    int sequence = 0;
++    bool srrip;
++
++    void trim(const std::array<bool, 2 * n_experts> & pins) {
++        while (resident > capacity) {
++            int victim = -1;
++            bool can_age = false;
++            for (int i = 0; i < static_cast<int>(entries.size()); ++i) {
++                const Entry & entry = entries[i];
++                if (!entry.live || pins[i]) continue;
++                can_age = true;
++                if (srrip && entry.distance != 3) continue;
++                if (victim < 0 || entry.sequence < entries[victim].sequence) victim = i;
++            }
++            if (!can_age) break;
++            if (victim >= 0) {
++                entries[victim].live = false;
++                resident -= slice[victim / n_experts];
++            } else {
++                for (size_t i = 0; i < entries.size(); ++i)
++                    if (entries[i].live && !pins[i]) ++entries[i].distance;
++            }
++        }
++    }
++
++    void stage(int layer, const std::vector<int32_t> & ids) {
++        std::array<bool, 2 * n_experts> pins{};
++        for (int32_t expert : ids) {
++            const int i = n_experts * layer + expert;
++            auto & entry = entries[i];
++            entry.distance = entry.live ? 0 : 2;
++            if (!entry.live) resident += slice[layer];
++            entry.live = true;
++            entry.sequence = ++sequence;
++            pins[i] = true;
++        }
++        trim(pins);
++    }
++};
++
++void run(const char * path, bool srrip) {
++    std::vector<bmoe::LayerExperts> layers(slice.size());
++    std::array<ggml_tensor, 2> tensors{};
++    std::ofstream file(path, std::ios::binary | std::ios::trunc);
++    for (int layer = 0; layer < 2; ++layer) {
++        layers[layer].bound = true;
++        layers[layer].proj[0] = {&tensors[layer], static_cast<uint64_t>(file.tellp()), slice[layer], 0};
++        for (int e = 0; e < n_experts; ++e) {
++            std::vector<unsigned char> bytes(slice[layer], pattern(layer, e));
++            file.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
++        }
++    }
++    file.close();
++    check(bool(file), "fixture write failed");
++
++    bmoe::MoeStreamConfig cfg;
++    cfg.enabled = true;
++    cfg.srrip = srrip;
++    cfg.cache_mb = 1;
++    cfg.io_threads = 2;
++    cfg.o_direct = false;
++    cfg.dense_weights = bmoe::DenseWeightsMode::Mmap;
++    bmoe::ExpertStreamSource cache;
++    check(cache.init({path}, n_experts, std::move(layers), cfg), "cache init failed");
++    cache.set_cache_budget(budget);
++    Reference reference;
++    reference.srrip = srrip;
++
++    auto stage = [&](int layer, const std::vector<int32_t> & ids) {
++        check(cache.load_layer(layer, ids.data(), static_cast<int>(ids.size())), "load failed");
++        std::array<bool, n_experts> seen{};
++        size_t working_set = 0;
++        for (int32_t id : ids) {
++            if (seen[id]) continue;
++            seen[id] = true;
++            auto * data = static_cast<unsigned char *>(tensors[layer].data) + slice[layer] * id;
++            check(std::all_of(data, data + slice[layer],
++                              [&](unsigned char b) { return b == pattern(layer, id); }),
++                  "staged expert byte mismatch");
++            working_set += slice[layer];
++        }
++        reference.stage(layer, ids);
++        for (int il = 0; il < 2; ++il) {
++            for (int32_t e = 0; e < n_experts; ++e) {
++                uint8_t resident = 0;
++                cache.query_residency(il, &e, 1, &resident);
++                check(bool(resident) == reference.entries[il * n_experts + e].live,
++                      "resident set differs from independent reference");
++            }
++        }
++        const auto stats = cache.stats();
++        check(stats.cache_resident_bytes == reference.resident, "resident byte accounting disagrees");
++        check(stats.cache_resident_bytes <= std::max<uint64_t>(stats.cache_budget_bytes, working_set),
++              "over budget with evictable entries remaining");
++    };
++    // A repeated demand followed by a scan retains expert 0 only under SRRIP.
++    for (int32_t id : {0, 0, 1, 2, 3, 4}) stage(0, {id});
++    uint8_t resident = 0;
++    const int32_t id = 0;
++    cache.query_residency(0, &id, 1, &resident);
++    check(bool(resident) == srrip, "scan resistance differs from selected policy");
++    check(cache.stats().cache_hits == 1 && cache.stats().cache_lookups == 6, "incorrect demand hit accounting");
++
++    // Force eviction across both layers when the batch pins every new entry,
++    // then stage more than the whole budget and recover on the next layer.
++    for (int32_t e : {0, 1, 2, 3}) stage(0, {e, e});
++    stage(1, {0, 1, 2, 3, 4, 5, 6, 7});
++    stage(0, {0, 1, 2, 3, 4, 0, 4});
++    stage(1, {6});
++    cache.set_cache_budget(1);
++    reference.capacity = 1;
++    reference.trim({});
++    check(cache.stats().cache_resident_bytes == 0, "shrink left data in the cache");
++    stage(0, {4, 5});
++    stage(1, {7});
++    cache.set_cache_budget(budget);
++    reference.capacity = budget;
++    stage(1, {0, 6, 7, 0});
++
++    uint32_t seed = 21439;
++    for (int batch = 0; batch < 160; ++batch) {
++        std::vector<int32_t> ids;
++        for (int i = 0; i < 1 + batch % 7; ++i) {
++            seed = 1664525u * seed + 1013904223u;
++            ids.push_back((seed >> 17) % n_experts);
++        }
++        stage(batch % 2, ids);
++    }
++}
++
++} // namespace
++
++int main(int argc, char ** argv) {
++    if (argc != 2) return 2;
++    try {
++        run(argv[1], false);
++        run(argv[1], true);
++    } catch (const std::exception & e) {
++        std::fprintf(stderr, "srrip cache test: %s\n", e.what());
++        return 1;
++    }
++    std::remove(argv[1]);
++    return 0;
++}

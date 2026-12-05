@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run one CPU inference process and retain its output token IDs and timings (Linux)."""
 import argparse
+from csv import DictReader
 import json
 import os
 from pathlib import Path
@@ -21,7 +22,7 @@ def main():
     p.add_argument("--generate", type=int, default=32)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--cache-mib", type=int, default=2048)
-    p.add_argument("--cache-policy", choices=("lru", "slru"),
+    p.add_argument("--cache-policy", choices=("lru", "slru", "srrip"),
                    help="request and verify a policy on a cache-policy-enabled streaming engine")
     p.add_argument("--buffered", "--buffered-experts", dest="buffered_experts", action="store_true",
                    help="use buffered reads for routed experts where direct I/O is unavailable")
@@ -104,7 +105,7 @@ def main():
         stream = re.search(r"expert streaming ON +n_expert=(\d+) o_direct=(\d+) io_threads=(\d+) cache=(\d+) MiB", stderr)
         if args.mode == "stream" and not stream:
             raise SystemExit("streaming path was not activated")
-        policy = re.search(r"^bmoe: expert cache policy=(lru|slru)$", stderr, re.M)
+        policy = re.search(r"^bmoe: expert cache policy=(lru|slru|srrip)$", stderr, re.M)
         if args.cache_policy and (not policy or policy[1] != args.cache_policy):
             raise SystemExit("streaming engine did not confirm the requested cache policy")
         csv_lines = csv.read_text().splitlines()
@@ -142,6 +143,21 @@ def main():
         }
         if report["experts_dropped"] != 0:
             raise SystemExit("unexpected approximate routing")
+        if args.cache_policy:
+            rows = DictReader(line for line in csv_lines if line and not line.startswith("#"))
+            reads = []
+            for step, row in enumerate(rows, 1):
+                amount = int(row["read_bytes"])
+                if int(row["step"]) != step or amount < 0:
+                    raise SystemExit("invalid expert-read token record")
+                reads.append(amount)
+            if len(reads) != len(tokens) or abs(sum(reads) / 2**20 - report["expert_read_mib_decode"]) > 0.051:
+                raise SystemExit("expert-read token records disagree with the generation summary")
+            report["expert_read_bytes_by_output_token"] = reads
+            report["engine_management_s_per_decode_token"] = float(fields["mgmt_s/tok"])
+            report["engine_reader_io_s_per_decode_token"] = float(fields["io_s/tok"])
+            prefill = re.search(r"^bmoe: expert prefill read_bytes=(\d+)$", stderr, re.M)
+            report["expert_prefill_read_bytes"] = int(prefill[1]) if prefill else None
         data = json.dumps(report, indent=2) + "\n"
         if args.out:
             args.out.write_text(data, encoding="utf-8")

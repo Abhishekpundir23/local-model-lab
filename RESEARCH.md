@@ -66,6 +66,10 @@ The host pairs matched all 129 generated token IDs across three prompts and repo
 
 On the four-thread CPU host, we compared zero, 2 GiB, and 4 GiB of explicit expert cache on two new prompts. Each setting produced the same token IDs as the reference in every run. The 4 GiB cache finished the laundry notice in 18.7 seconds versus 22.8 seconds with zero cache, and the copy-shop bill in 32.0 seconds versus 41.4 seconds. Peak process RSS reached 6.14 GiB at 4 GiB of cache and stayed under 2.65 GiB at zero. The 2 GiB setting read fewer expert bytes than zero but took longer on both prompts. The notice met its requirements. The bill claimed that 100 minus 60 was 76. More cache changed the cost of producing that answer and preserved the error. [Measurements, repetitions and limits](experiments/CACHE-SWEEP.md)
 
+### Predicting reuse at a fixed 2 GiB cache
+
+Hit-priority SRRIP reduced aligned decode expert reads by 12.2%, 7.6%, 6.3% and 0.7% versus LRU on four new short tasks. All 16 streamed answers matched the ordinary references token for token. Three answers arrived sooner on the measured host. The scorecard took slightly longer despite its 6.3% read saving. Process RSS peaked at approximately 4.15 GiB. [Preregistered experiment and raw data](experiments/SRRIP.md)
+
 ## What costs a byte on each generated token?
 
 For a conventional dense model, the decoder uses almost every layer's weights on each token. A smaller quantized file helps when the quantized math kernels are supported. At batch size one, memory bandwidth often limits generation. For a mixture of experts, the router selects a small set of expert matrices in each layer. The weights for other experts still have to be available when a later token selects them. Memory mapping lets the operating system fault in pages. Explicit expert caching can manage that traffic around the model's actual choices. Dense shared layers, attention, the output head, the context cache and the operating system still take space.
