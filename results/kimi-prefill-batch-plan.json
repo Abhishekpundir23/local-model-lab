@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "frozen_utc": "2026-12-06T10:21:07+00:00",
+  "title": "Prompt microbatch size and exact demand-streamed expert traffic in an 8 GiB Linux guest",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "232da5f9bcd80c0a8c70f923e23938d2babd6894943815d11ca7840cbf7599f3",
+    "build": "One CPU bmoe-cli executable with token IDs and native prefill expert-read byte telemetry for all guest and reference cells."
+  },
+  "settings": {
+    "context": 512,
+    "generate": 40,
+    "threads": 1,
+    "io_threads": 4,
+    "cache_mib": 0,
+    "ubatches": [
+      16,
+      64
+    ],
+    "sampling": "greedy",
+    "temperature": 0,
+    "chat_format": "--chatml",
+    "guest_ram_mib": 8192,
+    "guest_vcpus": 1,
+    "guest_swap_devices": 0,
+    "guest_expert_io": "buffered",
+    "guest_dense_weights": "anon",
+    "dropped_experts": 0,
+    "target_rendered_input_tokens": [
+      200,
+      370
+    ]
+  },
+  "prompts": {
+    "pool_roster": {
+      "message": "The Sable Street swimming centre uses the following handover note for the Saturday afternoon roster. The duty lead signs the radio register at the start of the shift. Desk staff use the time in the roster, even when somebody arrives early to collect a locker key.\n\nThe first draft put Eli Gray at the South pool starting at 13:30. That draft was printed before the bookings desk moved a junior swimming lesson. A copy is still on the shelf by the staff entrance because the back of the sheet lists the office telephone numbers. The list on the back is current.\n\nAfter the bookings change, the duty manager approved a replacement entry for the afternoon lead. Nia Patel will cover the West pool starting at 14:00. The manager initialled that change in the office register. A separate line assigns Theo Moss to return the spare radios at 15:15. Theo can sign for the equipment without taking over the duty lead shift. The reception desk closes at 17:00 and the register stays in its usual drawer overnight.\n\nUsing the approved Saturday afternoon lead entry, reply with exactly one line in this format, preserving the field order and using the station name from the note.\nLead: <full name> | Station: <station> | Start: <24-hour time>",
+      "expected": "Lead: Nia Patel | Station: West pool | Start: 14:00"
+    },
+    "museum_booking": {
+      "message": "The Ellery Museum keeps a booking sheet for school groups that tour the print collection. Groups check in together so the guide can count the pupils before they put their coats away. An early arrival may wait in the courtyard, but the guide meets each class at the entrance shown on its confirmed booking.\n\nWillow class asked for the Garden door at 10:15 in its original email. The bookings assistant entered that request in pencil while checking whether the class could use the downstairs lockers. The email is attached to the booking sheet so staff can find the name of the school contact.\n\nThe final confirmation sent to the school lists Willow class at the Archive gate at 10:45. The teacher acknowledged this arrangement the same day. Oak class is coming on a separate booking and will use the Garden door at 11:20. Both groups can see the same printing demonstration, and the art room will keep a set of drawing boards for each group. The demonstration time on the public programme describes when the equipment starts running and does not set either group's check-in time.\n\nRead the final confirmation for Willow class and reply with exactly one line. Preserve the spelling and field order in the following format.\nGroup: <class name> | Entrance: <entrance> | Time: <24-hour time>",
+      "expected": "Group: Willow class | Entrance: Archive gate | Time: 10:45"
+    }
+  },
+  "native_order": [
+    {
+      "id": "ref-pool_roster-u16",
+      "prompt": "pool_roster",
+      "ubatch": 16,
+      "repeat": 0
+    },
+    {
+      "id": "ref-pool_roster-u64",
+      "prompt": "pool_roster",
+      "ubatch": 64,
+      "repeat": 0
+    },
+    {
+      "id": "ref-museum_booking-u64",
+      "prompt": "museum_booking",
+      "ubatch": 64,
+      "repeat": 0
+    },
+    {
+      "id": "ref-museum_booking-u16",
+      "prompt": "museum_booking",
+      "ubatch": 16,
+      "repeat": 0
+    }
+  ],
+  "guest_order": [
+    {
+      "id": "guest-pool_roster-r1-u16",
+      "prompt": "pool_roster",
+      "ubatch": 16,
+      "repeat": 1
+    },
+    {
+      "id": "guest-pool_roster-r1-u64",
+      "prompt": "pool_roster",
+      "ubatch": 64,
+      "repeat": 1
+    },
+    {
+      "id": "guest-museum_booking-r1-u64",
+      "prompt": "museum_booking",
+      "ubatch": 64,
+      "repeat": 1
+    },
+    {
+      "id": "guest-museum_booking-r1-u16",
+      "prompt": "museum_booking",
+      "ubatch": 16,
+      "repeat": 1
+    },
+    {
+      "id": "guest-museum_booking-r2-u16",
+      "prompt": "museum_booking",
+      "ubatch": 16,
+      "repeat": 2
+    },
+    {
+      "id": "guest-museum_booking-r2-u64",
+      "prompt": "museum_booking",
+      "ubatch": 64,
+      "repeat": 2
+    },
+    {
+      "id": "guest-pool_roster-r2-u64",
+      "prompt": "pool_roster",
+      "ubatch": 64,
+      "repeat": 2
+    },
+    {
+      "id": "guest-pool_roster-r2-u16",
+      "prompt": "pool_roster",
+      "ubatch": 16,
+      "repeat": 2
+    }
+  ],
+  "procedure": [
+    "Verify the frozen model and executable hashes. Clear BMOE_* environment overrides. Execute the twelve cells sequentially in the listed order, completing the four native references before booting any trial guest. Save the full per-cell commands, raw measurements and errors.",
+    "Each native reference uses the ordinary mmap engine in its own one-compute-thread host process, without --moe-stream. It renders its prompt using the same engine ChatML. Host measurements are controls for output equivalence only and are excluded from guest statistics.",
+    "For every guest cell request POSIX_FADV_DONTNEED on the entire host GGUF, then boot a fresh 8192 MiB one-vCPU user-mode Linux guest with zero configured swap, run one inference, collect metadata and shut it down. Log the file advice outcome and guest memory/CPU/swap at runtime. Lower storage caches and host read-ahead can persist.",
+    "Native CLI flags include -m MODEL -p MESSAGE -n 40 -t 1 -c 512 --ubatch N --chatml --temp 0 --progress --csv FILE. Guest cells add --moe-stream --cache-mb 0 --io-threads 4 --dense-weights anon --no-odirect. Verify effective physical microbatch and retain the logical batch reported by the engine.",
+    "Count rendered input tokens including the engine chat template. Report departures from the descriptive 200–370 target without replacing any prompt. Require each prompt to have the same rendered length in every shape/mode. Abort a prompt if input tokens + 40 exceed 512. Do not trim, replace, or tune prompts, settings, or the output cap."
+  ],
+  "metrics": {
+    "prefill_bytes_per_input_token": "expert_prefill_read_bytes / prompt_tokens per guest cell. Use the exact native expert-reader prefill counter in bytes, separately from the decode counters.",
+    "first_visible_s": "wall_to_first_visible_text_s from process launch inside the running guest to the first update containing visible non-whitespace text; excludes guest boot. Preserve wall_to_first_token_event_s separately.",
+    "complete_wall_s": "wall_process_s includes process launch through exit. Also retain wall_to_last_visible_text_update_s.",
+    "prefill_and_decode": "Report prompt tokens, prefill_s, load_s, output tokens/IDs, engine_decode_tok_s, per-emitted-token expert-read bytes and their sum; record row counts and any cap termination.",
+    "memory": "Report process peak RSS in KiB, guest-visible memory and swap devices, max observed process swap at token events, major faults and any OOM. Reader byte counters describe requests at the engine boundary, including buffered reads served by caches."
+  },
+  "hypotheses": {
+    "primary_numeric": "For each prompt separately, calculate the median prefill expert bytes per rendered input token at each ubatch over both repeats. Compute 100 * (1 - median64 / median16). Require >=25% for BOTH prompts.",
+    "primary_equivalence": "For all eight guest cells, the complete ordered emitted token-ID vector must exactly equal the native mmap reference of the same prompt and ubatch. The primary criterion requires both the numeric threshold and this equivalence.",
+    "secondary_numeric": "Within each prompt and same repeat compute 100 * (1 - first_visible_s64 / first_visible_s16). Take the median of the two paired percentages for each prompt. Require >=15% for BOTH prompts.",
+    "secondary_equivalence": "All six outputs per prompt (two host and four guest) must have identical full token-ID vectors across the shapes; all twelve outputs must end naturally. The secondary criterion requires both its numeric and equivalence/natural-completion conditions.",
+    "reporting": "Publish numeric read and latency effects, same-shape equivalence, cross-shape equivalence, natural completion and exact gold separately. Show individual cells and pairs; never pool the two prompts to manufacture a pass. Finite-precision batching can change token choices between shapes."
+  },
+  "rubric": {
+    "exact_gold": "Remove outer whitespace from the entire visible answer. Compare case-sensitive Unicode text to the authored expected string. No punctuation, case, field order, internal spacing or spelling normalization. Any additional nonempty line or explanation fails.",
+    "completion": "An exit-success, nonempty generation with fewer than 40 emitted IDs is operationally natural under this CLI; reaching 40 is cap-limited even if the text looks complete. Keep the full raw text and IDs in either case.",
+    "missing_data": "Keep all planned cells and their status. A missing, failed, wrong-configuration, or internally inconsistent cell cannot supply the affected comparison. An absent/nonfinite metric or a zero denominator makes its percentage unassessable. Missing IDs or a missing reference makes its equivalence unassessable. No imputation or substitution. Preserve measurable numeric outcomes when equivalence, natural completion or gold fails; their joint claim cannot pass.",
+    "retry": "Keep every attempt with the error and its original cell ID. Only retry an identified external launch/infrastructure interruption, unchanged and in its original order with a fresh guest. Do not rerun on a slow, incorrect, cap-limited or unequal answer."
+  },
+  "limits": [
+    "One model file, two authored practical extraction tasks, two microbatches and two repeats. Effects are descriptive on this virtual CPU/storage path.",
+    "Buffered expert workers and zero explicit application expert cache allow kernel and underlying storage caching. The guest cap bounds guest RAM and does not bound backing host RAM, or establish physical disk reads.",
+    "Exact token-ID parity measures inference consistency. The separate case-sensitive gold check measures these two answers only."
+  ]
+}
