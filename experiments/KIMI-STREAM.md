@@ -16,6 +16,8 @@ The default is one 512-token conversation, a 64-token output cap, up to four CPU
 python3 stream_kimi.py --offline --cache-mib 0 --buffered 'Write one sentence explaining what a public library does.'
 ```
 
+For document questions, `--ubatch 64` lets the engine process up to 64 prompt tokens together. The default is 16. This setting controls how often the streamer reloads an expert while reading the input. Generation still processes one token at a time. [Document comparison in an 8 GiB guest](guest8/PREFILL-BATCH.md)
+
 `--buffered` lets the OS cache expert reads on filesystems without direct I/O. A nonzero explicit cache must be at least 1,500 MiB. Choose a drive using `--cache-dir PATH`, change the output cap with `--tokens N`, or reuse a compatible locally patched binary with `--engine /path/to/bmoe-cli`. By default, sources, the native binary and weights live in `~/.cache/local-model-lab`. The first verification reads the full weight file. The launcher checks its inode, byte count, modification time and change time on subsequent launches and verifies an altered file again. [Launcher](../stream_kimi.py)
 
 ## What we measured

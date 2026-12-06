@@ -31,6 +31,8 @@ python3 stream_kimi.py "Write a short notice that Tuesday pickup moves to Room B
 
 The default expert cache is 2,048 MiB. The successful 8 GiB guest used `--cache-mib 0 --buffered` because its virtual filesystem rejected direct reads. Add `--offline` after setup. The experiment uses a 512-token context and caps replies at 64 tokens by default. [Comparisons and build details](experiments/KIMI-STREAM.md)
 
+For document questions, adding `--ubatch 64` to that zero-cache configuration reduced the first-word wait by 4–12 seconds on two 273-token inputs in the guest. Both answers matched the references exactly. [Timings and reproducible document test](experiments/guest8/PREFILL-BATCH.md)
+
 ## The research
 
 - [Kimi expert eviction at 2 and 4 GiB, with live answer times and verified output tokens](experiments/CACHE-POLICY.md)

@@ -21,6 +21,8 @@ def main():
     p.add_argument("--out", type=Path, help="save JSON to this file (default: stdout)")
     p.add_argument("--generate", type=int, default=32)
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--ubatch", type=int, default=16,
+                   help="maximum tokens in one prompt compute microbatch (default 16)")
     p.add_argument("--cache-mib", type=int, default=2048)
     p.add_argument("--cache-policy", choices=("lru", "slru", "srrip"),
                    help="request and verify a policy on a cache-policy-enabled streaming engine")
@@ -33,6 +35,8 @@ def main():
         p.error("measurement requires Linux wait4 and procfs")
     if args.generate < 1 or args.threads < 1 or args.cache_mib < 0:
         p.error("positive token/threads and nonnegative cache required")
+    if not 1 <= args.ubatch <= 512:
+        p.error("--ubatch must be between 1 and the 512-token context size")
     if args.cache_policy and (args.mode != "stream" or args.cache_mib == 0):
         p.error("--cache-policy requires streaming mode and a nonzero cache")
     if args.drop_file_cache:
@@ -47,7 +51,7 @@ def main():
         csv = Path(temp) / "metrics.csv"
         cmd = [str(args.engine.resolve()), "-m", str(args.model.resolve()),
                "-p", args.message, "-n", str(args.generate), "-t", str(args.threads),
-               "-c", "512", "--ubatch", "16", "--chatml", "--temp", "0",
+               "-c", "512", "--ubatch", str(args.ubatch), "--chatml", "--temp", "0",
                "--progress", "--csv", str(csv)]
         if args.mode == "stream":
             cmd += ["--moe-stream", "--cache-mb", str(args.cache_mib), "--io-threads", "4",
@@ -113,10 +117,15 @@ def main():
         fields = dict(kv.split("=", 1) for kv in summary.split()[2:])
         if not tokens or len(tokens) != int(fields["tokens"]):
             raise SystemExit("incomplete token sequence")
+        batch_limits = {name: int(value) for name, value in re.findall(
+            r"^llama_context: (n_batch|n_ubatch)[ \t]*=[ \t]*(\d+)[ \t]*$", stderr, re.M)}
+        prefill = re.search(r"^bmoe: expert prefill read_bytes=(\d+)$", stderr, re.M)
         report = {
+            "engine_argv": cmd,
             "mode": args.mode, "model": args.model.name, "message": args.message,
             "n_predict": args.generate, "threads": args.threads, "context_tokens": 512,
-            "ubatch": 16, "prompt_tokens": int(fields["n_prompt"]), "output_token_ids": tokens,
+            "ubatch": args.ubatch, "runtime_batch_limits": batch_limits,
+            "prompt_tokens": int(fields["n_prompt"]), "output_token_ids": tokens,
             "visible_answer": answer, "load_s": float(fields["load_s"]),
             "prefill_s": float(fields["prefill_s"]), "engine_decode_tok_s": float(fields["tok/s"]),
             "wall_to_first_token_event_s": round(first, 4), "wall_process_s": round(elapsed, 4),
@@ -129,6 +138,7 @@ def main():
             "max_observed_process_swap_kib_at_token_event": max(sampled_swap, default=None),
             "host_swap_devices": max(0, len(Path("/proc/swaps").read_text().splitlines()) - 1),
             "expert_read_mib_decode": float(fields["read_MiB"]),
+            "expert_prefill_read_bytes": int(prefill[1]) if prefill and stream else None,
             "expert_cache_hit_pct": float(fields["cache_hit_pct"]),
             "experts_dropped": int(fields["experts_dropped"]),
             "expert_opened_direct_io": bool(int(stream[2])) if stream else None,
@@ -143,7 +153,7 @@ def main():
         }
         if report["experts_dropped"] != 0:
             raise SystemExit("unexpected approximate routing")
-        if args.cache_policy:
+        if args.cache_policy or (prefill and stream):
             rows = DictReader(line for line in csv_lines if line and not line.startswith("#"))
             reads = []
             for step, row in enumerate(rows, 1):
@@ -156,8 +166,6 @@ def main():
             report["expert_read_bytes_by_output_token"] = reads
             report["engine_management_s_per_decode_token"] = float(fields["mgmt_s/tok"])
             report["engine_reader_io_s_per_decode_token"] = float(fields["io_s/tok"])
-            prefill = re.search(r"^bmoe: expert prefill read_bytes=(\d+)$", stderr, re.M)
-            report["expert_prefill_read_bytes"] = int(prefill[1]) if prefill else None
         data = json.dumps(report, indent=2) + "\n"
         if args.out:
             args.out.write_text(data, encoding="utf-8")

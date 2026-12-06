@@ -118,7 +118,7 @@ def answer(engine, model, args):
     if not args.buffered:
         check_direct(model)
     cmd = [str(engine), "-m", str(model), "-p", args.question, "-n", str(args.tokens),
-           "-t", str(args.threads), "-c", "512", "--ubatch", "16", "--chatml", "--temp", "0",
+           "-t", str(args.threads), "-c", "512", "--ubatch", str(args.ubatch), "--chatml", "--temp", "0",
            "--moe-stream", "--cache-mb", str(args.cache_mib), "--io-threads", "4",
            "--dense-weights", "anon", "--progress"]
     if args.buffered:
@@ -182,11 +182,15 @@ def main():
     p.add_argument("--buffered", action="store_true", help="use buffered expert reads on this filesystem")
     p.add_argument("--threads", type=int, default=min(4, os.cpu_count() or 1))
     p.add_argument("--tokens", type=int, default=64, help="maximum output tokens (default 64, total context 512)")
+    p.add_argument("--ubatch", type=int, default=16,
+                   help="maximum prompt tokens computed together (default 16, for example 64)")
     args = p.parse_args()
     if sys.platform != "linux" or platform.machine().lower() not in ("x86_64", "amd64"):
         p.error("the prototype targets Linux x86-64")
     if args.cache_mib < 0 or args.threads < 1 or not 1 <= args.tokens < 512 or not args.question.strip():
         p.error("question must be nonempty, cache MiB nonnegative, threads positive and tokens between 1 and 511")
+    if not 1 <= args.ubatch <= 512:
+        p.error("--ubatch must be between 1 and the 512-token context size")
     if 0 < args.cache_mib < 1500:
         p.error("the engine accepts --cache-mib 0 or at least 1500; use 0 to minimize explicit RAM")
     cache = args.cache_dir.expanduser().resolve()
