@@ -19,12 +19,14 @@ def main():
     p.add_argument("mode", choices=("resident", "stream"))
     p.add_argument("message")
     p.add_argument("--out", type=Path, help="save JSON to this file (default: stdout)")
+    p.add_argument("--raw-dir", type=Path,
+                   help="save the original engine stdout, stderr and metrics CSV in this directory")
     p.add_argument("--generate", type=int, default=32)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--ubatch", type=int, default=16,
                    help="maximum tokens in one prompt compute microbatch (default 16)")
     p.add_argument("--cache-mib", type=int, default=2048)
-    p.add_argument("--cache-policy", choices=("lru", "slru", "srrip"),
+    p.add_argument("--cache-policy", choices=("lru", "slru", "srrip", "slru8"),
                    help="request and verify a policy on a cache-policy-enabled streaming engine")
     p.add_argument("--buffered", "--buffered-experts", dest="buffered_experts", action="store_true",
                    help="use buffered reads for routed experts where direct I/O is unavailable")
@@ -39,6 +41,10 @@ def main():
         p.error("--ubatch must be between 1 and the 512-token context size")
     if args.cache_policy and (args.mode != "stream" or args.cache_mib == 0):
         p.error("--cache-policy requires streaming mode and a nonzero cache")
+    if args.raw_dir:
+        args.raw_dir.mkdir(parents=True, exist_ok=True)
+        if any((args.raw_dir / name).exists() for name in ("engine.stdout", "engine.stderr", "engine.csv")):
+            p.error("--raw-dir already contains an engine log")
     if args.drop_file_cache:
         with args.model.open("rb") as fp:
             os.posix_fadvise(fp.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
@@ -71,8 +77,11 @@ def main():
             first = None
             first_visible = last_visible_update = first_visible_event = None
             sampled_swap = []
+            raw_output = [] if args.raw_dir else None
             try:
                 for line in proc.stdout:
+                    if raw_output is not None:
+                        raw_output.append(line)
                     if not line.startswith("BMOE_PROGRESS "):
                         continue
                     row = json.loads(line.split(" ", 1)[1])
@@ -104,12 +113,17 @@ def main():
             elapsed = time.perf_counter() - start
             error.seek(0)
             stderr = error.read()
+        if args.raw_dir:
+            (args.raw_dir / "engine.stdout").write_text("".join(raw_output), encoding="utf-8")
+            (args.raw_dir / "engine.stderr").write_text(stderr, encoding="utf-8")
+            if csv.exists():
+                (args.raw_dir / "engine.csv").write_bytes(csv.read_bytes())
         if proc.returncode:
             raise SystemExit(f"bmoe-cli exited {proc.returncode}\n{stderr[-5000:]}")
         stream = re.search(r"expert streaming ON +n_expert=(\d+) o_direct=(\d+) io_threads=(\d+) cache=(\d+) MiB", stderr)
         if args.mode == "stream" and not stream:
             raise SystemExit("streaming path was not activated")
-        policy = re.search(r"^bmoe: expert cache policy=(lru|slru|srrip)$", stderr, re.M)
+        policy = re.search(r"^bmoe: expert cache policy=(lru|slru|srrip|slru8)$", stderr, re.M)
         if args.cache_policy and (not policy or policy[1] != args.cache_policy):
             raise SystemExit("streaming engine did not confirm the requested cache policy")
         csv_lines = csv.read_text().splitlines()
@@ -153,6 +167,16 @@ def main():
         }
         if report["experts_dropped"] != 0:
             raise SystemExit("unexpected approximate routing")
+        if args.cache_policy == "slru8":
+            events = re.findall(r"^bmoe: admission phase=(prefill|complete) steps=(\d+) "
+                                r"bypasses=(\d+) peak_transient_bytes=(\d+)$", stderr, re.M)
+            if [row[0] for row in events] != ["prefill", "complete"]:
+                raise SystemExit("missing or duplicated admission counters")
+            report["admission"] = {
+                phase: {"steps": int(steps), "bypasses": int(bypasses),
+                        "peak_transient_bytes": int(peak)}
+                for phase, steps, bypasses, peak in events
+            }
         if args.cache_policy or (prefill and stream):
             rows = DictReader(line for line in csv_lines if line and not line.startswith("#"))
             reads = []

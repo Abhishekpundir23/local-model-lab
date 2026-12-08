@@ -35,6 +35,7 @@ For document questions, adding `--ubatch 64` to that zero-cache configuration re
 
 ## The research
 
+- [Live Kimi cache test in 16 GiB. An eight-token admission rule reduced reads by 43–48% and completed two answers about 6.5 seconds sooner](experiments/ADMISSION8.md)
 - [Kimi expert eviction at 2 and 4 GiB, with live answer times and verified output tokens](experiments/CACHE-POLICY.md)
 - [Kimi cache-size experiment with 0, 2 and 4 GiB, complete-answer times, memory, and exact output checks](experiments/CACHE-SWEEP.md)
 - [Results, hardware, interpretation, and research priorities](RESEARCH.md)

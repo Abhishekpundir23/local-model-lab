@@ -1,0 +1,144 @@
+{
+  "title": "Eight-token admission for a 2 GiB Kimi expert cache",
+  "kind": "archived fixed-trace replay",
+  "protocol_transcribed_from": "December 7, 2026 Low-memory inference experiments chat, frozen before scoring",
+  "frozen_utc": "2026-12-07T10:11:12Z",
+  "archive_date_utc": "2026-12-08",
+  "provenance": "Both independent JavaScript implementations on December 7 replayed the same released traces. The inference shell was unavailable that day. This archive of those existing results was reconstructed on December 8 and checked locally with the released Python cache implementation.",
+  "source": {
+    "personal_repository": "Abhishekpundir23/local-model-lab",
+    "release_commit": "8bfaab0fa79530b29a96de5006e4a1d670fe32a0",
+    "weights": {
+      "file": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+      "quantizer_revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+      "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+    },
+    "route_capture": "Greedy text inference with llama.cpp b12939 (0df40737c), as described in experiments/TRACE.md. Raw per-token IDs and six chosen experts for each of 26 routed layers are in the JSONL captures.",
+    "inputs_sha256": {
+      "experiments/prompts.json": "13fc67a9e150249ecc05daaccc075a47206528c5a7fab40e5cf449c1450f6fa2",
+      "experiments/trace.cpp": "51d19cb6475810ca95787a2ea3fb5552a47324dcb39081489d0c5852ef988641",
+      "experiments/replay.py": "73e370dd9de3c7b031355532ce833e85f19ba97d3e51b4477d2f7a04257a1ce6",
+      "results/routes/cooking.jsonl": "decdcf5c4a255f80279b0646f088d7146c74ce163b70329410c04ef2b046b645",
+      "results/routes/cooking-replay.json": "1344f5cd667e4db8815a17d1a492ea59c5ff82e45ef27f7cf93433d5f7ffc094",
+      "results/routes/editing.jsonl": "5d5d063488a6d49eca546da01583eb63330ea96507d5971a9441abd5e88acef9",
+      "results/routes/editing-replay.json": "d2414790a32a3ff1ebfbd42b60f6df894e2a58d3a558b680fc18f044e9ce83c1",
+      "results/routes/coding.jsonl": "c8154df065e6e470041f7fd9edb2a1e5e765ae4c01c40396eceb2662780cac94",
+      "results/routes/coding-replay.json": "b52f25d95ede0bbc73dea099a91c7e5c7eaa696a1ca28ffc4f7769172a292d24"
+    }
+  },
+  "protocol": {
+    "capacity_bytes": 2147483648,
+    "control": "Released global segmented LRU with up to floor(80% of the byte budget) protected. New residents start on probation. Hits promote or refresh. Evictions prefer probation.",
+    "candidate": "Use the same cache. On a miss, admit only when this (layer, expert) was used during one of the previous eight forward tokens. Charge the full per-layer encoded payload on every miss, including bypasses. All requests update history.",
+    "order": "Empty cache and history for each prompt. Process tokens in sequence, layers in ascending order, and the six selected experts in their recorded gate preference order. History and cache carry over from prompt to decode.",
+    "scored_traces": [
+      "editing",
+      "coding"
+    ],
+    "unscored_baseline_check": "Use cooking for implementation validation. Reproduce all published SLRU prompt/decode byte and miss counts at each of the three published RAM budgets for each trace.",
+    "primary": "At least 5% fewer modeled expert bytes per decode forward token than the control on each scored trace. Divide decode bytes by all 96 decode forward tokens in each trace. No tuning, alternate thresholds, or substitution."
+  },
+  "measurements": {
+    "editing": {
+      "baseline": {
+        "phases": {
+          "prompt": {
+            "forward_tokens": 85,
+            "requests": 13260,
+            "misses": 9421,
+            "bypassed_misses": 0,
+            "read_bytes": 53778300928,
+            "mib_per_forward_token": 603.3762867647059
+          },
+          "decode": {
+            "forward_tokens": 96,
+            "requests": 14976,
+            "misses": 8499,
+            "bypassed_misses": 0,
+            "read_bytes": 48613441536,
+            "mib_per_forward_token": 482.93115234375
+          }
+        },
+        "peak_cached_expert_bytes": 2147368960
+      },
+      "eight_token_admission": {
+        "phases": {
+          "prompt": {
+            "forward_tokens": 85,
+            "requests": 13260,
+            "misses": 6662,
+            "bypassed_misses": 3553,
+            "read_bytes": 38213255168,
+            "mib_per_forward_token": 428.74117647058824
+          },
+          "decode": {
+            "forward_tokens": 96,
+            "requests": 14976,
+            "misses": 5884,
+            "bypassed_misses": 3111,
+            "read_bytes": 33790197760,
+            "mib_per_forward_token": 335.6754557291667
+          }
+        },
+        "peak_cached_expert_bytes": 2147368960
+      },
+      "decode_reduction_percent": 30.492068258575877,
+      "at_least_five_percent": true
+    },
+    "coding": {
+      "baseline": {
+        "phases": {
+          "prompt": {
+            "forward_tokens": 59,
+            "requests": 9204,
+            "misses": 6043,
+            "bypassed_misses": 0,
+            "read_bytes": 34483879936,
+            "mib_per_forward_token": 557.3964512711865
+          },
+          "decode": {
+            "forward_tokens": 96,
+            "requests": 14976,
+            "misses": 7793,
+            "bypassed_misses": 0,
+            "read_bytes": 44643467264,
+            "mib_per_forward_token": 443.4930013020833
+          }
+        },
+        "peak_cached_expert_bytes": 2147368960
+      },
+      "eight_token_admission": {
+        "phases": {
+          "prompt": {
+            "forward_tokens": 59,
+            "requests": 9204,
+            "misses": 4432,
+            "bypassed_misses": 2213,
+            "read_bytes": 25384910848,
+            "mib_per_forward_token": 410.32097457627117
+          },
+          "decode": {
+            "forward_tokens": 96,
+            "requests": 14976,
+            "misses": 5803,
+            "bypassed_misses": 3124,
+            "read_bytes": 33389559808,
+            "mib_per_forward_token": 331.6954752604167
+          }
+        },
+        "peak_cached_expert_bytes": 2147188736
+      },
+      "decode_reduction_percent": 25.20840818534502,
+      "at_least_five_percent": true
+    }
+  },
+  "registered_outcome": "Passed on both scored traces.",
+  "limits": [
+    "Both scored traces were held out of this admission-policy design. Earlier work used the same traces for other cache comparisons.",
+    "This deterministic model starts with no cached experts. Requested payload excludes paging, I/O alignment, dense/shared tensors, transient staging and metadata. The 2 GiB budget covers resident expert payload alone.",
+    "The routes and generated token IDs are fixed inputs. No new answer text, correctness score, or same-weight equivalence measurement was produced. Both original traces reached their 96-token cap.",
+    "There was no timed model process or physical PC in the replay. First-visible latency, complete-answer latency, physical I/O, process RSS, host/guest swap and storage-cache temperature were unmeasured."
+  ],
+  "reproduce_from_lab_root": "python3 -B -c 'import json; exec(json.load(open(\"results/kimi-admission8-replay-dec07.json\"))[\"reproduction_python\"])'",
+  "reproduction_python": "\"\"\"Offline reproduction of the December 7 fixed-trace policy comparison. Run from the lab root.\"\"\"\nimport json\nfrom pathlib import Path\nimport sys\n\nsys.path.insert(0, str(Path(\"experiments\").resolve()))\nfrom replay import SegmentedLRU, read_trace\n\n\ndef run(routes, tokens, sizes, capacity, windowed):\n    cache = SegmentedLRU(capacity, sizes)\n    last_seen = {}\n    peak, offset = 0, 0\n    phases = {}\n    for phase in (\"prompt\", \"decode\"):\n        reads = misses = bypassed = 0\n        for index, key in enumerate(routes[phase]):\n            token = offset + index // (26 * 6)\n            previous = last_seen.get(key)\n            distant = previous is None or token - previous > 8\n            last_seen[key] = token\n            if windowed and distant and key not in cache.probation and key not in cache.protected:\n                charge = sizes[key[0]]\n                bypassed += 1\n            else:\n                charge = cache.access(key)\n            reads += charge\n            misses += int(charge > 0)\n            peak = max(peak, cache.used)\n        phases[phase] = {\"forward_tokens\": tokens[phase], \"requests\": len(routes[phase]),\n                         \"misses\": misses, \"bypassed_misses\": bypassed, \"read_bytes\": reads,\n                         \"mib_per_forward_token\": reads / (2**20 * tokens[phase])}\n        offset += tokens[phase]\n    return {\"phases\": phases, \"peak_cached_expert_bytes\": peak}\n\n\nresults = {}\nfor task in (\"cooking\", \"editing\", \"coding\"):\n    source = Path(\"results/routes\")\n    raw = source / f\"{task}.jsonl\"\n    meta = json.loads((source / f\"{task}-replay.json\").read_text())\n    model = dict(meta[\"model\"], layers={int(k): v for k, v in meta[\"model\"][\"layers\"].items()})\n    sizes = {layer: entry[\"bytes_per_expert\"] for layer, entry in model[\"layers\"].items()}\n    assert list(sizes) == list(range(1, 27)) and model[\"selected_per_layer\"] == 6\n    routes, tokens, digest = read_trace(raw, model)\n    assert digest == meta[\"trace_sha256\"]\n    assert tokens == {\"prompt\": meta[\"prompt_tokens\"], \"decode\": 96}\n    for budget in meta[\"budgets\"]:\n        check = run(routes, tokens, sizes, budget[\"expert_cache_budget_bytes\"], False)\n        for phase in (\"prompt\", \"decode\"):\n            ref = budget[phase + \"_segmented_lru\"]\n            assert check[\"phases\"][phase][\"read_bytes\"] == ref[\"modeled_read_bytes\"]\n            assert check[\"phases\"][phase][\"misses\"] == ref[\"expert_misses\"]\n    if task == \"cooking\":\n        continue\n    baseline, candidate = (run(routes, tokens, sizes, 2**31, gated) for gated in (False, True))\n    reduction = 100 * (1 - candidate[\"phases\"][\"decode\"][\"read_bytes\"] /\n                       baseline[\"phases\"][\"decode\"][\"read_bytes\"])\n    results[task] = {\"baseline\": baseline, \"eight_token_admission\": candidate,\n                     \"decode_reduction_percent\": reduction, \"at_least_five_percent\": reduction >= 5}\nprint(json.dumps(results, indent=2))\n"
+}
