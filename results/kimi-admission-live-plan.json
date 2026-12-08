@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "title": "Live eight-token admission for streamed Kimi experts with a 2 GiB cache",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "7f683e7dd791f6022899546a8b58527387dc5d47ea5a1d2cb9cb65c1b3c75d5a",
+    "smoke": "The unrelated configuration prompt rendered 19 tokens. The candidate counted 19 prompt steps and 21 total forward steps for two emitted IDs. Candidate and control emitted [14104,13]. Neither scoring message was used."
+  },
+  "settings": {
+    "cache_mib": 2048,
+    "context": 512,
+    "ubatch": 1,
+    "threads": 4,
+    "io_threads": 4,
+    "generate": 40,
+    "cgroup_memory_bytes": 17179869184,
+    "cgroup_cpu_quota_cores": 4,
+    "host_swap_devices": 0,
+    "temperature": 0,
+    "chat_format": "--chatml",
+    "dense_weights": "anon",
+    "expert_io": "direct",
+    "admission_window_tokens": 8,
+    "selected_experts_per_routed_layer": 6,
+    "native_candidate_flag": "--cache-policy slru8",
+    "native_baseline_flag": "--cache-policy slru",
+    "cache_start": "empty before prompt in every process",
+    "io_workers": 4
+  },
+  "prompts": {
+    "seed_packet": {
+      "message": "A seed library is printing labels. The trial row for Little Marvel peas says depth 3 cm, spacing 5 cm. The approved packet is Sugar Ann peas, depth 2 cm, spacing 8 cm. Copy the approved packet as one line in this exact format: Variety: <name> | Depth: <depth> | Spacing: <spacing>. Omit the final period.",
+      "expected": "Variety: Sugar Ann peas | Depth: 2 cm | Spacing: 8 cm"
+    },
+    "wheel_ticket": {
+      "message": "At a bicycle workshop, the intake note says front wheel, red bin, tag F-12. After inspection, the mechanic filed the final repair ticket: rear wheel, blue bin, tag R-17. Report the final ticket as one line in this exact format: Part: <part> | Bin: <bin> | Tag: <tag>. Omit the final period.",
+      "expected": "Part: rear wheel | Bin: blue bin | Tag: R-17"
+    }
+  },
+  "order": [
+    {
+      "id": "ref-seed_packet",
+      "kind": "native",
+      "prompt": "seed_packet",
+      "mode": "resident",
+      "policy": null,
+      "repeat": 0
+    },
+    {
+      "id": "ref-wheel_ticket",
+      "kind": "native",
+      "prompt": "wheel_ticket",
+      "mode": "resident",
+      "policy": null,
+      "repeat": 0
+    },
+    {
+      "id": "seed_packet-r1-slru",
+      "kind": "stream",
+      "prompt": "seed_packet",
+      "mode": "stream",
+      "policy": "slru",
+      "repeat": 1
+    },
+    {
+      "id": "seed_packet-r1-slru8",
+      "kind": "stream",
+      "prompt": "seed_packet",
+      "mode": "stream",
+      "policy": "slru8",
+      "repeat": 1
+    },
+    {
+      "id": "wheel_ticket-r1-slru8",
+      "kind": "stream",
+      "prompt": "wheel_ticket",
+      "mode": "stream",
+      "policy": "slru8",
+      "repeat": 1
+    },
+    {
+      "id": "wheel_ticket-r1-slru",
+      "kind": "stream",
+      "prompt": "wheel_ticket",
+      "mode": "stream",
+      "policy": "slru",
+      "repeat": 1
+    },
+    {
+      "id": "wheel_ticket-r2-slru",
+      "kind": "stream",
+      "prompt": "wheel_ticket",
+      "mode": "stream",
+      "policy": "slru",
+      "repeat": 2
+    },
+    {
+      "id": "wheel_ticket-r2-slru8",
+      "kind": "stream",
+      "prompt": "wheel_ticket",
+      "mode": "stream",
+      "policy": "slru8",
+      "repeat": 2
+    },
+    {
+      "id": "seed_packet-r2-slru8",
+      "kind": "stream",
+      "prompt": "seed_packet",
+      "mode": "stream",
+      "policy": "slru8",
+      "repeat": 2
+    },
+    {
+      "id": "seed_packet-r2-slru",
+      "kind": "stream",
+      "prompt": "seed_packet",
+      "mode": "stream",
+      "policy": "slru",
+      "repeat": 2
+    }
+  ],
+  "hypotheses": {
+    "primary_numeric": "For each stream cell, B is the sum of native expert-read bytes in the decode-step CSV divided by the number of emitted token IDs. For each document and repetition calculate 100*(1-B_candidate/B_baseline). The median of the two paired percentages must be at least 5% on each document.",
+    "primary_equivalence": "All eight streamed full ordered token-ID vectors must exactly equal the same-prompt ordinary mmap reference. Passing the primary hypothesis requires both per-prompt byte thresholds and all eight equal sequences.",
+    "rubric": "Check the entire visible answer against the exact expected string after stripping outer whitespace. Preserve capitalization, punctuation and internal spacing. Also report cap termination separately. A successful, nonempty output below 40 emitted token IDs counts as natural for this CLI.",
+    "secondary": "Describe process launch to first non-whitespace answer text, last visible answer update, process exit, prefill time/bytes, decode rate, process peak RSS, swap, and host-accounted input blocks. Report compute, storage and elapsed time as observed; no timing threshold and no consumer-hardware speed claim.",
+    "admission_verification": "Require native candidate telemetry to confirm a single forward step per rendered prompt token, and one further forward step per emitted ID through process completion. Require positive cumulative bypasses and positive peak transient staged expert bytes during prefill with nondecreasing cumulative counters. Preserve token equality and measured individual byte totals even if the policy clock cannot validate the registered byte contrast."
+  },
+  "procedure": [
+    "Use a fresh four-compute-thread process for each cell. All cells use the same hashed CPU binary and the same verified GGUF in greedy ChatML mode. Use one physical prompt token per microbatch to expose forward-token order. No expert dropping or speculative decoding.",
+    "Run both ordinary mmap controls first. Run the eight streamed cells in the listed order, reversing the sequence within and between repetitions. Apply POSIX_FADV_DONTNEED to the weight file before timing each process. Start the expert cache and per-expert history empty for each cell. Prompt demands warm the cache before the first generated forward step; do not reset at the prompt/decode boundary.",
+    "Each streamed cell uses 2,048 MiB of explicit expert payload, four expert I/O workers, direct reads and anonymous dense weights. The baseline admits every demand miss to segmented LRU. The candidate serves every miss and admits it to segmented LRU only if that layer/expert was demanded within the preceding eight token positions. Both arms keep the usual hit promotion and protected/probation eviction policy.",
+    "Save every attempt, wrapper and engine settings, raw text, token IDs, per-step expert-reader counters, cache eviction advice and host measurements. Timings start at model-process launch. Kernel and device caches can survive a new process or model-file cache advisory. Linux block accounting and engine read counters cover different operations.",
+    "Use both prompts exactly as included. Keep trials with slow, wrong, dissimilar or truncated answers. Do not tune or replace scored prompts, repeat counts, cache or window after freezing. Retry only an external execution interruption in its original order and retain the failed attempt."
+  ],
+  "missing_data": "Keep all planned rows. Missing or failed cells, a policy/configuration mismatch, an absent reference or an inconsistent read series make the affected contrast unassessable. Do not impute a missing value. Publish measured numeric effects and observed output differences even when a joint success criterion fails.",
+  "limits": [
+    "Each document is a new authored extraction task with two repeated comparisons. Treat differences as descriptive for this host; the order cannot independently identify thermal or OS-cache effects.",
+    "The cap is on resident expert payload. Dense weights, KV and compute buffers, aligned staging, policy metadata and kernel file caches also consume memory. Peak RSS covers the model process and can omit pages cached by the OS.",
+    "Counted reader bytes cover aligned expert reads at the engine boundary. The hardware can cache reads, and an I/O saving may not shorten waiting for an answer. No prompt or benchmark acceptance target for a physical PC is tested here.",
+    "The earlier token-major replay requested all prompt logits and traversed gate selections in trace order. The live engine can skip intermediate tokens at the final routed layer when it requests only the last prompt logits. It stages and pins an entire layer selection. This tests real demands from a new capture path, with aligned reads and measured transient storage."
+  ],
+  "frozen_utc": "2026-12-08T10:23:56.229Z"
+}
