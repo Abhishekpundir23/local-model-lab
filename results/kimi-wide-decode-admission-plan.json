@@ -1,0 +1,153 @@
+{
+  "schema_version": 2,
+  "title": "Causal eight-token cache admission during Kimi answer generation after ordinary batched LRU prefill",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "0452e8d9bd4597abcac065b0814438e76331cee8ef7609f9f710e2378fe94f71"
+  },
+  "settings": {
+    "cache_mib": 2048,
+    "context": 512,
+    "ubatch": 64,
+    "threads": 4,
+    "io_threads": 4,
+    "generate": 56,
+    "cgroup_memory_bytes": 17179869184,
+    "cgroup_cpu_quota_cores": 4,
+    "host_swap_devices": 0,
+    "temperature": 0,
+    "chat_format": "--chatml",
+    "dense_weights": "anon",
+    "expert_io": "direct",
+    "decode_admission_window_tokens": 8,
+    "selected_experts_per_routed_layer": 6,
+    "target_rendered_prompt_tokens": [
+      180,
+      320
+    ],
+    "admission_scope": "decode_only"
+  },
+  "prompts": {
+    "delivery_round": {
+      "message": "A volunteer driving the bookbinding cooperative's delivery van needs a dispatch card for Friday morning. The card lists the three customer stops in driving order and the time promised to each customer. The driver collects the crates at the workshop before starting the round. Staff have already checked that all three crates fit in the van.\n\nThe original dispatch sheet listed Cedar Lane at 09:25, then Mill Arcade at 09:50, then South Quay at 10:10. After a road closure, dispatch sent a signed replacement. Mill Arcade now receives the first crate at 09:15. South Quay takes the next crate at 09:40. Cedar Lane receives the last crate at 10:05. The garage clock shows 08:30 when the keys become available. The driver returns the empty van to the workshop after the last customer. Those two workshop visits are recorded separately.\n\nWrite the dispatch card using only the signed replacement. Return one line with the three stops in order. Use the format First: <place> at <time> | Second: <place> at <time> | Third: <place> at <time>. Omit the final period.",
+      "expected": "First: Mill Arcade at 09:15 | Second: South Quay at 09:40 | Third: Cedar Lane at 10:05"
+    },
+    "radio_checklist": {
+      "message": "A community radio volunteer has four task cards for filing a recorded interview. One card reads \"Save the original recording\". Another reads \"Send the producer a listening copy\". The remaining cards read \"Check the spelling of the guest name\" and \"Export the edited interview\". The cards are kept in a drawer arranged by length of the printed label, which changes whenever someone reprints them. The volunteer needs the working order for this interview.\n\nThe studio guide says that the producer receives a copy after the export is complete. The volunteer exports the edited interview only after checking the guest name against the booking sheet. To protect the source audio, the volunteer saves the original recording before checking the guest name. The guide also describes a monthly archive review. That is a separate job for the station manager and has no card in this set.\n\nArrange the four cards in working order. Reply on one line, preserving each printed label exactly, with a space, a greater-than sign and a space between adjacent labels. Leave off quotation marks, numbering and final punctuation.",
+      "expected": "Save the original recording > Check the spelling of the guest name > Export the edited interview > Send the producer a listening copy"
+    }
+  },
+  "order": [
+    {
+      "id": "ref-delivery_round",
+      "kind": "native",
+      "prompt": "delivery_round",
+      "mode": "resident",
+      "policy": null,
+      "repeat": 0
+    },
+    {
+      "id": "ref-radio_checklist",
+      "kind": "native",
+      "prompt": "radio_checklist",
+      "mode": "resident",
+      "policy": null,
+      "repeat": 0
+    },
+    {
+      "id": "delivery_round-r1-lru",
+      "kind": "stream",
+      "prompt": "delivery_round",
+      "mode": "stream",
+      "policy": "lru",
+      "repeat": 1
+    },
+    {
+      "id": "delivery_round-r1-lru8-decode",
+      "kind": "stream",
+      "prompt": "delivery_round",
+      "mode": "stream",
+      "policy": "lru8-decode",
+      "repeat": 1
+    },
+    {
+      "id": "radio_checklist-r1-lru8-decode",
+      "kind": "stream",
+      "prompt": "radio_checklist",
+      "mode": "stream",
+      "policy": "lru8-decode",
+      "repeat": 1
+    },
+    {
+      "id": "radio_checklist-r1-lru",
+      "kind": "stream",
+      "prompt": "radio_checklist",
+      "mode": "stream",
+      "policy": "lru",
+      "repeat": 1
+    },
+    {
+      "id": "radio_checklist-r2-lru",
+      "kind": "stream",
+      "prompt": "radio_checklist",
+      "mode": "stream",
+      "policy": "lru",
+      "repeat": 2
+    },
+    {
+      "id": "radio_checklist-r2-lru8-decode",
+      "kind": "stream",
+      "prompt": "radio_checklist",
+      "mode": "stream",
+      "policy": "lru8-decode",
+      "repeat": 2
+    },
+    {
+      "id": "delivery_round-r2-lru8-decode",
+      "kind": "stream",
+      "prompt": "delivery_round",
+      "mode": "stream",
+      "policy": "lru8-decode",
+      "repeat": 2
+    },
+    {
+      "id": "delivery_round-r2-lru",
+      "kind": "stream",
+      "prompt": "delivery_round",
+      "mode": "stream",
+      "policy": "lru",
+      "repeat": 2
+    }
+  ],
+  "rubric": {
+    "numeric": "Within each matched repetition, divide each arm's aligned native decoder expert-read bytes by its own number of emitted token IDs. Calculate 100*(1-candidate_bytes_per_emitted_step / baseline_bytes_per_emitted_step). Take the median of the two paired percentage reductions separately for each task. Require at least 5% for BOTH tasks.",
+    "prefill_control": "Both streamed modes must complete prefill under ordinary global LRU and preserve the warmed cache. For each document require exactly equal, positive native prefill expert-read bytes in all four streamed cells. All four candidate runs must report zero steps, zero bypasses and zero peak transient payload at end of prefill.",
+    "causal_gate": "Only decode-phase routing can enter the eight-token gate history, initialized empty. The candidate's completion telemetry must show steps equal to the count of emitted decode steps, positive bypasses and positive peak transient payload. Route all selected experts, including each bypassed miss.",
+    "equivalence": "Compare the complete ordered ID array from each of the eight streamed generations against the corresponding ordinary mmap reference on identical weights. The primary criterion jointly requires both per-task read reductions, all prompt-phase and candidate clock controls, and parity for all eight ID arrays.",
+    "quality": "Score the complete visible output using case-sensitive equality to the expected one-line response after trimming only outer whitespace. Preserve punctuation, spelling, field order and all internal spaces. Report correctness and cap termination separately. Successful nonempty output shorter than 56 emitted IDs is operationally natural under this CLI.",
+    "timing": "Report prompt length, prefill seconds and bytes, first non-whitespace visible text, last visible text update, model-process exit, decoder rate, peak RSS, sample-time process swap, active swap devices, and host input block accounting. Timing is descriptive with no threshold. Mmap is a consistency control and its timings use one launch per prompt.",
+    "decode_windows": "Unscored diagnostic. For each run sum aligned measured expert reader bytes for emitted decode forward steps 1–8 and for steps 9–end. Compare arms within the same prompt/repetition using identical emitted IDs. Include counts of contributing steps and both byte sums; a response with eight or fewer steps has an empty later window. This split is descriptive and does not change the registered full-answer criterion."
+  },
+  "procedure": [
+    "Run the ten frozen cells in order, each in a fresh process. Suppress inherited engine overrides and verify the exact model, build, actual runtime microbatch, chat formatting, four compute threads, 512-token context and generation cap.",
+    "Before each native run, request POSIX_FADV_DONTNEED on the target GGUF. The application cache begins empty. Other OS, virtualization and hardware caches can persist. Use the same hashed native engine for ordinary mmap references and direct-read streaming arms. Retain evidence of the actual chosen I/O mode and cache size.",
+    "Hold prompts, ordinary global LRU prefill, batched context work and model math fixed. At generation, baseline LRU retains each fetched expert. The candidate requests every missing expert but retains a miss only when its layer selected the same expert in the last eight generated forward positions. It leaves resident prompt-warmed experts in place.",
+    "Collect actual aligned reader bytes at each decode step and native prefill totals, source and artifact hashes, exact command and outputs, hardware, timing and memory. Store each original attempt. Each prompt receives each policy first once across the two paired repetitions.",
+    "Keep the two authored prompts verbatim regardless of gold or runtime outcome. Target document sizes are descriptive; if the exact request exceeds context, report the configuration failure. Keep partial, wrong, slow and budget-limited cases. Only an independently identified infrastructure interruption may justify a retry in the original sequence; preserve its attempted data and reason."
+  ],
+  "missing_data": "Report every planned cell. A missing, failed or invalid cell, unmatched model configuration, missing reference, inconsistent byte series, or failed phase-control check prevents the affected joint success claim. Keep numeric outcomes and answer quality separate. Do not impute observations or tune after freezing.",
+  "limits": [
+    "One 16 GiB CPU cloud host, two held-out documents, two repetitions per streamed setting, one generation cap. This is a follow-up to a different baseline and phase-specific policy. The trial cannot isolate their individual differences from the earlier experiment.",
+    "The expert cache budget covers retained expert payload. Dense weights, runtime memory, transient pages and kernel file caches consume additional RAM. Compare both reader counters and process peak RSS. POSIX file advice does not guarantee a cold physical device.",
+    "A native expert-reader byte count records aligned I/O requests. Physical SSD transfer, energy and laptop performance remain unmeasured. The two exact-match answers assess these tasks only."
+  ],
+  "frozen_utc": "2026-12-09T10:26:57.805364+00:00"
+}
