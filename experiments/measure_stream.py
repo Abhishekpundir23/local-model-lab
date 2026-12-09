@@ -26,7 +26,7 @@ def main():
     p.add_argument("--ubatch", type=int, default=16,
                    help="maximum tokens in one prompt compute microbatch (default 16)")
     p.add_argument("--cache-mib", type=int, default=2048)
-    p.add_argument("--cache-policy", choices=("lru", "slru", "srrip", "slru8"),
+    p.add_argument("--cache-policy", choices=("lru", "slru", "srrip", "slru8", "lru8-decode"),
                    help="request and verify a policy on a cache-policy-enabled streaming engine")
     p.add_argument("--buffered", "--buffered-experts", dest="buffered_experts", action="store_true",
                    help="use buffered reads for routed experts where direct I/O is unavailable")
@@ -123,7 +123,7 @@ def main():
         stream = re.search(r"expert streaming ON +n_expert=(\d+) o_direct=(\d+) io_threads=(\d+) cache=(\d+) MiB", stderr)
         if args.mode == "stream" and not stream:
             raise SystemExit("streaming path was not activated")
-        policy = re.search(r"^bmoe: expert cache policy=(lru|slru|srrip|slru8)$", stderr, re.M)
+        policy = re.search(r"^bmoe: expert cache policy=([a-z0-9-]+)$", stderr, re.M)
         if args.cache_policy and (not policy or policy[1] != args.cache_policy):
             raise SystemExit("streaming engine did not confirm the requested cache policy")
         csv_lines = csv.read_text().splitlines()
@@ -167,7 +167,7 @@ def main():
         }
         if report["experts_dropped"] != 0:
             raise SystemExit("unexpected approximate routing")
-        if args.cache_policy == "slru8":
+        if args.cache_policy in ("slru8", "lru8-decode"):
             events = re.findall(r"^bmoe: admission phase=(prefill|complete) steps=(\d+) "
                                 r"bypasses=(\d+) peak_transient_bytes=(\d+)$", stderr, re.M)
             if [row[0] for row in events] != ["prefill", "complete"]:

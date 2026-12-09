@@ -1,0 +1,268 @@
+diff --git a/cli/main.cpp b/cli/main.cpp
+--- a/cli/main.cpp
++++ b/cli/main.cpp
+@@ -417,7 +417,7 @@
+         "  MoE expert streaming:\n"
+         "      --moe-stream        stream only the routed experts per token (MoE models)\n"
+         "      --cache-mb N|auto   LRU expert cache budget in MiB (0=off, or >=%d); auto=size to device\n"
+-        "      --cache-policy P    expert cache: lru (default), slru or slru8 (eight-token admission)\n"
++        "      --cache-policy P    expert cache: lru (default), slru, slru8 or lru8-decode\n"
+         "      --cache-floor-mb N  with --cache-mb auto: RAM to leave free (default 1536)\n"
+         "      --cache-ceil-mb N   with --cache-mb auto: upper bound on the budget (0 = no cap)\n"
+         "      --io-threads N      parallel expert-read lanes [1..%d] (default 4)\n"
+@@ -620,11 +620,12 @@
+                 cfg.moe.cache_mb = std::atoi(v.c_str());
+         } else if (a == "--cache-policy") {
+             const std::string policy = next("--cache-policy");
+-            if (policy != "lru" && policy != "slru" && policy != "slru8") {
+-                std::fprintf(stderr, "bmoe: --cache-policy expects lru|slru|slru8, got '%s'\n", policy.c_str());
++            if (policy != "lru" && policy != "slru" && policy != "slru8" && policy != "lru8-decode") {
++                std::fprintf(stderr, "bmoe: --cache-policy expects lru|slru|slru8|lru8-decode, got '%s'\n", policy.c_str());
+                 return 2;
+             }
+-            cfg.moe.segmented_lru = policy != "lru";
++            cfg.moe.segmented_lru = policy == "slru" || policy == "slru8";
++            cfg.moe.decode_only_admission = policy == "lru8-decode";
+             cfg.moe.eight_token_admission = policy == "slru8";
+         } else if (a == "--cache-floor-mb")
+             cfg.moe.cache_floor_mb = std::atoi(next("--cache-floor-mb"));
+diff --git a/core/include/bmoe/config.h b/core/include/bmoe/config.h
+--- a/core/include/bmoe/config.h
++++ b/core/include/bmoe/config.h
+@@ -45,6 +45,7 @@
+     // token's working set thrashes (evict + re-read, zero hits) and is SLOWER than off,
+     // so validate() rejects the 1..cache_min_mb-1 band unless force_cache is set.
+     int cache_mb = 0;
++    bool decode_only_admission = false; // keep ordinary LRU through prefill, then filter new decode entries
+     bool eight_token_admission = false; // retain a missed layer-expert only after recent demand
+     bool segmented_lru = false; // protect repeated demand hits in up to 80% of the cache bytes
+ 
+diff --git a/core/src/config.cpp b/core/src/config.cpp
+--- a/core/src/config.cpp
++++ b/core/src/config.cpp
+@@ -5,12 +5,15 @@
+ namespace bmoe {
+ 
+ const char * admission_config_error(const MoeStreamConfig & moe, const SpecConfig & spec, int n_ubatch) {
+-    if (!moe.eight_token_admission) return nullptr;
+-    if (n_ubatch != 1 || spec.enabled() || !moe.segmented_lru || !moe.enabled || moe.cache_mb <= 0 ||
++    if (!moe.eight_token_admission && !moe.decode_only_admission) return nullptr;
++    if (moe.eight_token_admission && (n_ubatch != 1 || !moe.segmented_lru || moe.decode_only_admission))
++        return "slru8 requires single-token microbatches and segmented LRU";
++    if (moe.decode_only_admission && moe.segmented_lru)
++        return "lru8-decode requires ordinary LRU";
++    if (spec.enabled() || !moe.enabled || moe.cache_mb <= 0 ||
+         moe.cache_auto || moe.overlap || moe.prefetch_layers || moe.predict_prefetch || moe.route_ahead ||
+         moe.load_all || moe.drop_cold_frac != 0.0f)
+-        return "slru8 requires single-token microbatches, demand-only SLRU with a fixed positive cache, "
+-               "and no speculation or expert dropping";
++        return "eight-token admission requires a fixed positive demand-only cache, without overlap, speculation or dropping";
+     return nullptr;
+ }
+ 
+diff --git a/core/src/engine/session.cpp b/core/src/engine/session.cpp
+--- a/core/src/engine/session.cpp
++++ b/core/src/engine/session.cpp
+@@ -1060,6 +1060,7 @@
+     };
+ 
+     // ── prefill (chunked by n_batch; positions auto-continue from the reused prefix) ──
++    if (moe.enabled) im.source.begin_prompt_admission();
+     const uint64_t prefill_start_bytes = moe.enabled ? im.source.stats().read_bytes : 0;
+     const auto t_prefill0 = clock_t_::now();
+     // Two predicates, deliberately distinct. spec_on is "the verify loop runs" — a wide batch, an
+@@ -1125,6 +1126,7 @@
+         std::fprintf(stderr, "bmoe: expert prefill read_bytes=%llu\n",
+                      static_cast<unsigned long long>(st0.read_bytes - prefill_start_bytes));
+         im.source.report_admission("prefill");
++        im.source.begin_decode_admission();
+         tally.prev_bytes = (long long) st0.read_bytes;
+         tally.prev_io_s = st0.read_seconds;
+         tally.prev_mgmt_s = st0.mgmt_seconds;
+diff --git a/core/src/moe/expert_stream_source.h b/core/src/moe/expert_stream_source.h
+--- a/core/src/moe/expert_stream_source.h
++++ b/core/src/moe/expert_stream_source.h
+@@ -82,6 +82,8 @@
+     void query_residency(int il, const int32_t * ids, int n_ids, uint8_t * out) const override;
+     uint64_t expert_bytes(int il) const override;
+     Stats stats() const override;
++    void begin_prompt_admission();
++    void begin_decode_admission();
+     void report_admission(const char * phase) const;
+ 
+     // Register the process-global expert-ready hook so the CPU matmul blocks per expert
+@@ -282,7 +284,8 @@
+     // and hot_head_/hot_tail_ the protected list. Only the eval thread updates them.
+     // With one token per physical microbatch, each ascending layer sweep is one forward token.
+     // Zero means never seen. Temporary slices remain valid until the next serial router barrier.
+-    bool eight_token_admission_ = false;
++    bool eight_token_admission_ = false; // filtering is active in this phase
++    bool decode_only_admission_ = false;
+     std::vector<uint64_t> last_seen_;
+     std::vector<int32_t> transient_;
+     uint64_t admission_step_ = 0, bypasses_ = 0;
+diff --git a/core/src/moe/expert_stream_source.cpp b/core/src/moe/expert_stream_source.cpp
+--- a/core/src/moe/expert_stream_source.cpp
++++ b/core/src/moe/expert_stream_source.cpp
+@@ -44,6 +44,7 @@
+     n_layer_ = (int) layers_.size();
+     load_all_ = cfg.load_all;
+     segmented_lru_ = cfg.segmented_lru;
++    decode_only_admission_ = cfg.decode_only_admission;
+     eight_token_admission_ = cfg.eight_token_admission;
+     admission_step_ = bypasses_ = peak_transient_bytes_ = 0;
+     last_il_ = -1;
+@@ -177,7 +178,7 @@
+         spec_remaining_.assign(n_entry, 0);
+         ever_evicted_.assign(n_entry, 0);
+         if (segmented_lru_) hot_.assign(n_entry, 0);
+-        if (eight_token_admission_) last_seen_.assign(n_entry, 0);
++        if (eight_token_admission_ || decode_only_admission_) last_seen_.assign(n_entry, 0);
+         hot_head_ = hot_tail_ = -1;
+         hot_bytes_ = 0;
+         chead_ = ctail_ = -1;
+@@ -274,7 +275,9 @@
+     bool all_direct = true;
+     for (const auto & r : readers_)
+         all_direct = all_direct && r->direct();
+-    std::fprintf(stderr, "bmoe: expert cache policy=%s\n", eight_token_admission_ ? "slru8" : segmented_lru_ ? "slru" : "lru");
++    const char * policy = decode_only_admission_ ? "lru8-decode" :
++                          eight_token_admission_ ? "slru8" : segmented_lru_ ? "slru" : "lru";
++    std::fprintf(stderr, "bmoe: expert cache policy=%s\n", policy);
+     std::fprintf(stderr, "bmoe: expert streaming ON  n_expert=%d o_direct=%d io_threads=%d cache=%zu MiB shards=%zu\n",
+                  n_expert_, (int) all_direct, io_threads_, cache_max_ >> 20, readers_.size());
+     return true;
+@@ -907,8 +910,20 @@
+     }
+ }
+ 
++void ExpertStreamSource::begin_prompt_admission() {
++    if (!decode_only_admission_) return;
++    // Cached weights and recency survive a turn. The admission history belongs only to its decode.
++    eight_token_admission_ = false;
++    admission_step_ = bypasses_ = peak_transient_bytes_ = 0;
++    std::fill(last_seen_.begin(), last_seen_.end(), 0);
++}
++
++void ExpertStreamSource::begin_decode_admission() {
++    if (decode_only_admission_) eight_token_admission_ = true;
++}
++
+ void ExpertStreamSource::report_admission(const char * phase) const {
+-    if (eight_token_admission_) {
++    if (eight_token_admission_ || decode_only_admission_) {
+         std::fprintf(stderr, "bmoe: admission phase=%s steps=%llu bypasses=%llu peak_transient_bytes=%zu\n", phase,
+                      static_cast<unsigned long long>(admission_step_), static_cast<unsigned long long>(bypasses_),
+                      peak_transient_bytes_);
+@@ -1008,11 +1023,11 @@
+     // budget is fixed for the run (auto sizes it once at init), so there is nothing to resize here.
+     if (cache_max_) quiesce_spec(spec_adopt_ ? il : -1);
+ 
+-    if (eight_token_admission_) {
+-        // The preceding layer has completed its matmul at this serial routing barrier.
++    if (eight_token_admission_ || !transient_.empty()) {
++        // This barrier also releases the final transient of the previous request on its successor's prefill.
+         for (int32_t id : transient_) release_entry_pages(id);
+         transient_.clear();
+-        if (last_il_ < 0 || il <= last_il_) ++admission_step_;
++        if (eight_token_admission_ && (admission_step_ == 0 || il <= last_il_)) ++admission_step_;
+     }
+ 
+     auto stage = [&](int e) -> bool {
+diff --git a/tests/segmented_cache_test.cpp b/tests/segmented_cache_test.cpp
+--- a/tests/segmented_cache_test.cpp
++++ b/tests/segmented_cache_test.cpp
+@@ -22,7 +22,7 @@
+     return static_cast<unsigned char>(1 + layer * n_experts + expert);
+ }
+ 
+-void run(const char * path, bool segmented, bool filtered = false) {
++void run(const char * path, bool segmented, bool filtered = false, bool decode_only = false) {
+     std::vector<bmoe::LayerExperts> layers(slice.size());
+     std::array<ggml_tensor, 2> tensors{};
+     std::ofstream file(path, std::ios::binary | std::ios::trunc);
+@@ -40,6 +40,7 @@
+     bmoe::MoeStreamConfig cfg;
+     cfg.segmented_lru = segmented;
+     cfg.eight_token_admission = filtered;
++    cfg.decode_only_admission = decode_only;
+     cfg.cache_mb = 1;
+     cfg.io_threads = 2;
+     cfg.o_direct = false;
+@@ -65,12 +66,51 @@
+         check(stats.cache_resident_bytes <= std::max<uint64_t>(stats.cache_budget_bytes, working_set),
+               "over budget with evictable entries remaining");
+     };
++    auto resident = [&](int layer, int32_t e) {
++        uint8_t state = 0;
++        cache.query_residency(layer, &e, 1, &state);
++        return state != 0;
++    };
++    if (decode_only) {
++        cache.begin_prompt_admission();
++        stage(0, {0, 1, 2, 3});
++        stage(0, {0, 4});
++        check(!resident(0, 1) && resident(0, 0) && resident(0, 2) && resident(0, 3) && resident(0, 4),
++              "wide prefill did not keep ordinary LRU ordering");
++        cache.report_admission("fixture-prefill");
++        cache.begin_decode_admission();
++        const auto pre = cache.stats();
++        stage(0, {1, 2, 6, 7}); // previously demanded 1 was evicted during prefill, 2 was retained
++        const auto first = cache.stats();
++        check(first.cache_hits == pre.cache_hits + 1 && first.read_bytes == pre.read_bytes + 3 * slice[0] &&
++              first.cache_resident_bytes == pre.cache_resident_bytes && !resident(0, 1) && !resident(0, 6) &&
++              !resident(0, 7), "first decode lost warmed cache, excluded a read or admitted from prompt history");
++        stage(0, {1});
++        check(resident(0, 1), "decode reuse did not admit a bypassed expert");
++        for (int t = 3; t <= 8; ++t) stage(0, {2});
++        stage(0, {6}); // distance 8
++        check(resident(0, 6), "inclusive decode window rejected distance eight");
++        stage(0, {7}); // distance 9
++        check(!resident(0, 7), "expired decode history admitted an expert");
++        cache.report_admission("fixture-complete");
++
++        // The next turn must restore unfiltered prefill and safely retire the last staged pages.
++        cache.begin_prompt_admission();
++        stage(1, {7});
++        size_t sampled = 0, present = 0;
++        auto * expired = static_cast<unsigned char *>(tensors[0].data) + 7 * slice[0];
++        if (bmoe::pio::vm_resident_sample(expired, slice[0], &sampled, &present)) {
++            check(sampled > 0 && present == 0, "final transient survived the next prompt's first barrier");
++        }
++        check(resident(1, 7), "next request's prompt used the previous decode policy");
++        cache.report_admission("fixture-prefill");
++        cache.begin_decode_admission();
++        stage(0, {7});
++        check(!resident(0, 7), "last request's decode history survived the phase boundary");
++        cache.report_admission("fixture-complete");
++        return;
++    }
+     if (filtered) {
+-        auto resident = [&](int layer, int32_t e) {
+-            uint8_t state = 0;
+-            cache.query_residency(layer, &e, 1, &state);
+-            return state != 0;
+-        };
+         stage(0, {0, 1, 1}); // token 1: a repeated ID inside a row is still one demand
+         check(!resident(0, 0) && !resident(0, 1) && cache.stats().cache_resident_bytes == 0,
+               "first use retained");
+@@ -99,10 +139,7 @@
+     }
+     // A repeated demand followed by a scan retains expert 0 only under SLRU.
+     for (int32_t id : {0, 0, 1, 2, 3, 4}) stage(0, {id});
+-    uint8_t resident = 0;
+-    const int32_t id = 0;
+-    cache.query_residency(0, &id, 1, &resident);
+-    check(bool(resident) == segmented, "scan resistance differs from selected policy");
++    check(resident(0, 0) == segmented, "scan resistance differs from selected policy");
+     check(cache.stats().cache_hits == 1 && cache.stats().cache_lookups == 6, "incorrect demand hit accounting");
+ 
+     // Force eviction from both lists when the batch pins every new entry,
+@@ -127,6 +164,7 @@
+         run(argv[1], false);
+         run(argv[1], true);
+         run(argv[1], true, true);
++        run(argv[1], false, false, true);
+     } catch (const std::exception & e) {
+         std::fprintf(stderr, "segmented cache test: %s\n", e.what());
+         return 1;
