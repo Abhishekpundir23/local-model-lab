@@ -33,6 +33,15 @@ The default expert cache is 2,048 MiB. The successful 8 GiB guest used `--cache-
 
 For document questions, adding `--ubatch 64` to that zero-cache configuration reduced the first-word wait by 4–12 seconds on two 273-token inputs in the guest. Both answers matched the references exactly. [Timings and reproducible document test](experiments/guest8/PREFILL-BATCH.md)
 
+To ask several independent questions about the same short text file, keep the model open for the whole set. Replace `notice.txt` with your own UTF-8 document.
+
+```sh
+python3 stream_kimi.py --document notice.txt "Where is the meeting?" \
+  --ask-again "When does it begin?"
+```
+
+The first question processes the whole document. Later questions reuse the portion with identical input tokens. Each question sees the document and its own question. The document mode builds its engine on first use and defaults to one CPU thread, buffered reads, zero explicit expert cache and up to 32 output tokens. The document, question, formatting and reply allowance must fit in 512 tokens. After setup, add `--offline`. [Measured follow-up times on two documents](experiments/guest8/SHARED-PREFIX.md)
+
 ## The research
 
 - [When the eight-token rule missed its target against ordinary LRU on two longer documents](experiments/DECODE-ADMISSION.md)

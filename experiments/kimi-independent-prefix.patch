@@ -1,0 +1,107 @@
+diff --git a/cli/main.cpp b/cli/main.cpp
+--- a/cli/main.cpp
++++ b/cli/main.cpp
+@@ -214,6 +214,7 @@
+     int n_predict = 128;
+     bool think = true;
+     bool clear_kv = true;
++    bool independent = false;
+ };
+ 
+ // Interactive session: keep the model loaded and the expert cache warm across prompts, reading
+@@ -271,6 +272,7 @@
+                 c.n_predict = json_get_int(line, "n_predict", cfg.n_predict);
+                 c.think = json_get_bool(line, "think", cfg.think);
+                 c.clear_kv = json_get_bool(line, "clear_kv", true);
++                c.independent = json_get_bool(line, "independent", false);
+             } else {
+                 continue;
+             }
+@@ -309,8 +311,26 @@
+         req.clear_kv = cmd.clear_kv;
+         req.render_text = true; // the line protocol carries the parsed answer on every token
+ 
++        req.independent = cmd.independent;
++        if (cmd.independent) {
++            req.on_prompt = [](const int32_t * ids, int full, int reused) {
++                std::printf("BMOE_PREFIX {\"full_tokens\":%d,\"evaluated_tokens\":%d,\"reused_tokens\":%d,\"input_ids\":[",
++                            full, full - reused, reused);
++                for (int i = 0; i < full; ++i) std::printf("%s%d", i ? "," : "", ids[i]);
++                std::printf("]}\n");
++                std::fflush(stdout);
++            };
++        }
++        uint64_t decode_read_bytes = 0;
+         ProgressDelta pd; // fresh per generation: the first line extends the empty state
+-        RunResult r = session->generate(req, [&](const TokenMetrics & m) { emit_progress_line(m, pd); }, sink);
++        RunResult r = session->generate(req, [&](const TokenMetrics & m) {
++            decode_read_bytes += m.read_bytes;
++            emit_progress_line(m, pd);
++        }, sink);
++        if (r && cmd.independent) {
++            std::printf("BMOE_BYTES {\"id\":%d,\"decode_read_bytes\":%llu}\n",
++                        cmd.id, static_cast<unsigned long long>(decode_read_bytes));
++        }
+         if (!r) {
+             // A bad request (empty prompt, context overflow) leaves the session usable; a decode
+             // failure means the context is compromised, so end the loop.
+diff --git a/core/include/bmoe/session.h b/core/include/bmoe/session.h
+--- a/core/include/bmoe/session.h
++++ b/core/include/bmoe/session.h
+@@ -18,6 +18,7 @@
+ #include "bmoe/metrics.h"
+ #include "bmoe/runtime.h"
+ 
++#include <cstdint>
+ #include <functional>
+ #include <memory>
+ #include <string>
+@@ -93,6 +94,11 @@
+     // default output, and every benchmark run) does not, and should turn it off. Default on so an
+     // embedder that does not know about this flag keeps the old behaviour.
+     bool render_text = true;
++    // Render one standalone user message. With clear_kv=false only an identical leading
++    // token sequence may be reused, with the same suffix-truncation checks as chat.
++    bool independent = false;
++    // Optional prompt audit after suffix truncation. The token array lives only for this call.
++    std::function<void(const int32_t * ids, int full_tokens, int reused_tokens)> on_prompt;
+ };
+ 
+ class Session {
+diff --git a/core/src/engine/session.cpp b/core/src/engine/session.cpp
+--- a/core/src/engine/session.cpp
++++ b/core/src/engine/session.cpp
+@@ -863,11 +863,11 @@
+         // The draft context tracks the target's positions and must be dropped with it, or the first
+         // draft of the new conversation is conditioned on the previous one.
+         if (im.ctx_dft) llama_memory_clear(llama_get_memory(im.ctx_dft.get()), true);
++        im.kv_tokens.clear();
++    }
++    if (req.clear_kv || req.independent) {
+         im.chat_history.clear();
+-        im.kv_tokens.clear();
+-        // A new chat resets the sampler RNG, so a fixed seed reproduces the same transcript from a
+-        // fresh conversation. A continued turn (clear_kv=false) keeps the stream going, matching the
+-        // KV it decodes against.
++        // A standalone request starts a fresh sampler even when the exact prefix can be reused.
+         if (im.smpl) llama_sampler_reset(im.smpl);
+     }
+ 
+@@ -922,6 +922,8 @@
+             chat_on = false;
+         }
+     }
++
++    if (req.independent && !chat_on) return fail("independent request requires a working chat template");
+ 
+     std::vector<llama_token> tokens(prompt.size() + 8);
+     int n_prompt = llama_tokenize(im.vocab, prompt.c_str(), (int) prompt.size(), tokens.data(), (int) tokens.size(),
+@@ -989,6 +991,8 @@
+         if (im.ctx_dft && !llama_memory_seq_rm(llama_get_memory(im.ctx_dft.get()), 0, (llama_pos) n_common, -1))
+             llama_memory_clear(llama_get_memory(im.ctx_dft.get()), true);
+     }
++
++    if (req.on_prompt) req.on_prompt(tokens.data(), n_prompt, static_cast<int>(n_common));
+ 
+     // Roll this turn back to the state before it started: drop the KV added this turn, forget the
+     // tokens we fed, and un-append the user message. Used on cancel so prior turns stay usable.

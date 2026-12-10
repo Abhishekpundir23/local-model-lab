@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Run one Kimi-VL-A3B-Instruct text prompt on Linux x86-64 with experts streamed from SSD.
+"""Run Kimi-VL-A3B-Instruct text prompts on Linux x86-64 with experts streamed from SSD.
+
+Use --document FILE and repeat --ask-again QUESTION to ask independent questions
+about the same short document in one session. Each question has a 512-token context.
 
 First use builds a native CPU engine with two build jobs and downloads 10.54 GB
 of verified weights. Source archives and compiled engine are cached beside the
@@ -37,14 +40,17 @@ ARCHIVES = [
 OPTIONS = ["-DCMAKE_BUILD_TYPE=Release", "-DBMOE_BUILD_TESTS=OFF", "-DGGML_NATIVE=ON",
            "-DGGML_OPENMP=OFF", "-DBUILD_SHARED_LIBS=OFF", "-DGGML_CCACHE=OFF", "-DGGML_LLAMAFILE=OFF"]
 PATCHES = [KIT / "experiments" / name for name in ("bigmoe-kimi.patch", "llama-lazy-mmap.patch")]
+DOCUMENT_PATCHES = [KIT / "experiments" / name for name in
+                    ("kimi-segmented-cache.patch", "kimi-slru8.patch", "kimi-independent-prefix.patch")]
 
 
-def build_engine(cache, offline):
+def build_engine(cache, offline, document_mode=False):
     # Native compilation targets the actual CPU. Distinguish caches copied from other hosts.
     cpu = Path("/proc/cpuinfo").read_text().split("\n\n")[0]
     isa = "\n".join(line for line in cpu.splitlines() if line.startswith(("flags", "model name")))
     key = hashlib.sha256((BIGMOE + LLAMA + "\n".join(OPTIONS) + isa).encode())
-    for patch in PATCHES:
+    patches = PATCHES + DOCUMENT_PATCHES if document_mode else PATCHES
+    for patch in patches:
         key.update(patch.read_bytes())
     work = cache / ("kimi-stream-" + key.hexdigest()[:20])
     binary = work / "build" / "cli" / "bmoe-cli"
@@ -63,7 +69,8 @@ def build_engine(cache, offline):
             llama = src / "third_party" / "llama.cpp"
             llama.parent.mkdir(exist_ok=True)
             (stage / f"llama.cpp-{LLAMA}").replace(llama)
-            for directory, patch in zip((src, llama), PATCHES):
+            for patch in patches:
+                directory = llama if patch.name == "llama-lazy-mmap.patch" else src
                 subprocess.run(["patch", "--batch", "--forward", "-p1", "-i", str(patch)],
                                cwd=directory, check=True, stdout=sys.stderr)
             src.rename(work)
@@ -114,18 +121,32 @@ def check_direct(model):
         raise RuntimeError(f"Direct reads failed on {model}: {exc}. Select --buffered to use file caching.") from exc
 
 
-def answer(engine, model, args):
+def run_settings(engine, model, args):
     if not args.buffered:
         check_direct(model)
-    cmd = [str(engine), "-m", str(model), "-p", args.question, "-n", str(args.tokens),
+    cmd = [str(engine), "-m", str(model),
            "-t", str(args.threads), "-c", "512", "--ubatch", str(args.ubatch), "--chatml", "--temp", "0",
            "--moe-stream", "--cache-mb", str(args.cache_mib), "--io-threads", "4",
-           "--dense-weights", "anon", "--progress"]
+           "--dense-weights", "anon"]
     if args.buffered:
         cmd.append("--no-odirect")
     env = {k: v for k, v in os.environ.items() if not k.startswith("BMOE_")}
     print(f"Generating with Kimi on {args.threads} CPU thread(s), {args.cache_mib} MiB expert cache …",
           file=sys.stderr, flush=True)
+    return cmd, env
+
+
+def check_engine_log(logs, buffered):
+    mode = re.search(r"expert streaming ON\s+n_expert=\d+ o_direct=([01])", logs)
+    if not mode:
+        raise RuntimeError(f"Patched streaming output was missing.\n{logs[-1500:]}")
+    if not buffered and mode[1] == "0":
+        raise RuntimeError("The engine fell back to buffered reads. Choose --buffered to enable this mode.")
+
+
+def answer(engine, model, args):
+    cmd, env = run_settings(engine, model, args)
+    cmd.extend(["-p", args.question, "-n", str(args.tokens), "--progress"])
     # The patched CLI emits the full corrected answer after its per-token progress
     # records. Accumulate deltas so even an answer containing a CLI separator prints correctly.
     with tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as err:
@@ -159,11 +180,9 @@ def answer(engine, model, args):
         logs = err.read()
     if code:
         raise RuntimeError(f"bmoe-cli exited {code}.\n{logs[-2500:]}")
-    mode = re.search(r"expert streaming ON\s+n_expert=\d+ o_direct=([01])", logs)
-    if not mode or not count:
+    check_engine_log(logs, args.buffered)
+    if not count:
         raise RuntimeError(f"Patched streaming output was missing.\n{logs[-1500:]}")
-    if not args.buffered and mode[1] == "0":
-        raise RuntimeError("The engine fell back to buffered reads. Choose --buffered to enable this mode.")
     if interactive:
         print()
     else:
@@ -172,27 +191,156 @@ def answer(engine, model, args):
         print(f"Reached the {args.tokens}-token output limit.", file=sys.stderr)
 
 
+def session_events(stream):
+    for line in stream:
+        if not line.startswith("BMOE_"):
+            continue
+        kind, _, data = line.partition(" ")
+        event = json.loads(data)
+        if not isinstance(event, dict):
+            raise RuntimeError(f"Invalid {kind} event")
+        if kind == "BMOE_ERROR":
+            message = str(event.get("msg", "unknown engine error"))
+            if "exceeds the session n_ctx" in message:
+                raise ValueError("The document, question and reply allowance exceed the 512-token context. "
+                                 "Shorten the document or question, or lower --tokens.")
+            raise RuntimeError(f"Question {event.get('id', '?')}: {message}")
+        if kind != "BMOE_LOAD":
+            yield kind, event
+    raise RuntimeError("The engine closed its session before the expected reply.")
+
+
+def document_answer(proc, events, request_id, message, cap):
+    request = dict(cmd="generate", id=request_id, n_predict=cap, think=True,
+                   independent=True, clear_kv=request_id == 1, prompt=message)
+    # The native reader accepts literal UTF-8 and \u00xx escapes for control bytes.
+    wire = json.dumps(request, ensure_ascii=False)
+    wire = re.sub(r"\\\\|\\[bf]", lambda m: {r"\b": r"\u0008", r"\f": r"\u000c"}.get(m[0], m[0]), wire)
+    proc.stdin.write(wire + "\n")
+    proc.stdin.flush()
+    kind, event = next(events)
+    if kind != "BMOE_BEGIN" or event.get("id") != request_id:
+        raise RuntimeError(f"Missing start of question {request_id}")
+    kind, prefix = next(events)
+    if kind != "BMOE_PREFIX":
+        raise RuntimeError("This engine lacks independent document-prefix support. "
+                           "Omit --engine to build the document-capable version.")
+    full, reused, evaluated = (prefix.get(k) for k in ("full_tokens", "reused_tokens", "evaluated_tokens"))
+    if (not all(type(n) is int for n in (full, reused, evaluated))
+            or not 0 <= reused < full or reused + evaluated != full or (request_id == 1 and reused)):
+        raise RuntimeError(f"Invalid prefix counts for question {request_id}")
+    print(f"Question {request_id}: reusing {reused} of {full} prompt tokens.", file=sys.stderr, flush=True)
+    interactive = sys.stdout.isatty()
+    if request_id > 1:
+        print(flush=True)
+    shown = ""
+    for kind, event in events:
+        if kind == "BMOE_PROGRESS":
+            delta = event.get("delta_text")
+            if not isinstance(delta, str):
+                raise RuntimeError("Invalid answer progress event")
+            if event.get("reset"):
+                if interactive and shown:
+                    print("\n[Revised answer]", flush=True)
+                shown = ""
+            shown += delta
+            if interactive and delta:
+                print(delta, end="", flush=True)
+            continue
+        if event.get("id") != request_id:
+            raise RuntimeError(f"Unexpected {kind} event while answering question {request_id}")
+        if kind == "BMOE_BYTES":
+            continue
+        if kind != "BMOE_DONE" or event.get("cancelled") is not False:
+            raise RuntimeError(f"Question {request_id} did not complete")
+        final, tokens = event.get("text"), event.get("tokens")
+        if not isinstance(final, str) or type(tokens) is not int or not 0 <= tokens <= cap:
+            raise RuntimeError("Invalid answer completion event")
+        if interactive and shown and shown != final:
+            print("\n[Revised answer]")
+        print("" if interactive and shown == final else final.rstrip(), flush=True)
+        if tokens == cap:
+            print(f"Question {request_id} reached the {cap}-token output limit.", file=sys.stderr)
+        if not final.strip():
+            print(f"Question {request_id} produced no visible answer text.", file=sys.stderr)
+        return
+
+
+def answer_document(engine, model, args, document):
+    cmd, env = run_settings(engine, model, args)
+    with tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as err:
+        with subprocess.Popen([*cmd, "--session"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err,
+                              env=env, text=True, encoding="utf-8", errors="replace") as proc:
+            try:
+                events = session_events(proc.stdout)
+                kind, ready = next(events)
+                if kind != "BMOE_READY" or ready.get("n_ctx") != 512:
+                    raise RuntimeError("The engine did not open a 512-token session.")
+                # stderr shares a file offset with the child. Inspect its startup log without moving it.
+                fd = err.fileno()
+                check_engine_log(os.pread(fd, os.fstat(fd).st_size, 0).decode("utf-8", "replace"), args.buffered)
+                for index, question in enumerate([args.question, *args.ask_again], 1):
+                    document_answer(proc, events, index, document + "\n\n" + question, args.tokens)
+                proc.stdin.write('{"cmd":"close"}\n')
+                proc.stdin.close()
+                if proc.wait(timeout=15):
+                    raise RuntimeError(f"bmoe-cli exited {proc.returncode}")
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait()
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("question", help="one short text prompt, in quotes")
+    p.add_argument("--document", type=Path, help="short UTF-8 text file to place before each question")
+    p.add_argument("--ask-again", action="append", default=[], metavar="QUESTION",
+                   help="another independent question about --document (repeatable)")
     p.add_argument("--cache-dir", type=Path, default=Path.home() / ".cache" / "local-model-lab")
     p.add_argument("--engine", type=Path, help="use an already built, patched bmoe-cli executable")
     p.add_argument("--offline", action="store_true", help="use only cached sources, engine and weights")
-    p.add_argument("--cache-mib", type=int, default=2048, help="explicit expert cache in MiB, either 0 or at least 1500 (default 2048)")
-    p.add_argument("--buffered", action="store_true", help="use buffered expert reads on this filesystem")
-    p.add_argument("--threads", type=int, default=min(4, os.cpu_count() or 1))
-    p.add_argument("--tokens", type=int, default=64, help="maximum output tokens (default 64, total context 512)")
-    p.add_argument("--ubatch", type=int, default=16,
-                   help="maximum prompt tokens computed together (default 16, for example 64)")
+    p.add_argument("--cache-mib", type=int, help="explicit expert cache in MiB, 0 or at least 1500 (default 2048, document 0)")
+    p.add_argument("--buffered", action=argparse.BooleanOptionalAction,
+                   help="use buffered expert reads (default direct, document buffered)")
+    p.add_argument("--threads", type=int, help="CPU threads (default up to 4, document 1)")
+    p.add_argument("--tokens", type=int, help="maximum output tokens per answer (default 64, document 32)")
+    p.add_argument("--ubatch", type=int, help="maximum prompt tokens computed together (default 16, document 64)")
     args = p.parse_args()
     if sys.platform != "linux" or platform.machine().lower() not in ("x86_64", "amd64"):
         p.error("the prototype targets Linux x86-64")
-    if args.cache_mib < 0 or args.threads < 1 or not 1 <= args.tokens < 512 or not args.question.strip():
-        p.error("question must be nonempty, cache MiB nonnegative, threads positive and tokens between 1 and 511")
+    doc_mode = args.document is not None
+    if args.ask_again and not doc_mode:
+        p.error("--ask-again requires --document")
+    if not all(q.strip() for q in [args.question, *args.ask_again]):
+        p.error("each question must be nonempty")
+    if args.cache_mib is None:
+        args.cache_mib = 0 if doc_mode else 2048
+    if args.ubatch is None:
+        args.ubatch = 64 if doc_mode else 16
+    if args.tokens is None:
+        args.tokens = 32 if doc_mode else 64
+    if args.threads is None:
+        args.threads = 1 if doc_mode else min(4, os.cpu_count() or 1)
+    if args.buffered is None:
+        args.buffered = doc_mode
+    if args.cache_mib < 0 or args.threads < 1 or not 1 <= args.tokens < 512:
+        p.error("cache MiB must be nonnegative, threads positive and tokens between 1 and 511")
     if not 1 <= args.ubatch <= 512:
         p.error("--ubatch must be between 1 and the 512-token context size")
     if 0 < args.cache_mib < 1500:
         p.error("the engine accepts --cache-mib 0 or at least 1500; use 0 to minimize explicit RAM")
+    if doc_mode:
+        # The pinned vocabulary's longest token is 512 bytes. Bound the initial read too,
+        # so accidentally passing a large file cannot exhaust RAM before tokenization.
+        max_bytes = 512 * 512
+        with args.document.expanduser().open("rb") as source:
+            data = source.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            p.error("--document exceeds the 512-token context. Select a shorter passage.")
+        document = data.decode("utf-8").rstrip("\r\n")
+        if not document.strip():
+            p.error("--document must contain text")
     cache = args.cache_dir.expanduser().resolve()
     cache.mkdir(parents=True, exist_ok=True)
     with cache_lock(cache), contextlib.redirect_stdout(sys.stderr):
@@ -201,9 +349,12 @@ def main():
             if not engine.is_file() or not os.access(engine, os.X_OK):
                 p.error("--engine must point to an executable patched bmoe-cli")
         else:
-            engine = build_engine(cache, args.offline)
+            engine = build_engine(cache, args.offline, doc_mode)
         model = get_weights(cache, args.offline)
-    answer(engine, model, args)
+    if doc_mode:
+        answer_document(engine, model, args, document)
+    else:
+        answer(engine, model, args)
 
 
 if __name__ == "__main__":
