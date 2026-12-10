@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "title": "Independent questions sharing a document prefix in a persistent 8 GiB Kimi text session",
+  "frozen_utc": "2026-12-10T09:58:17.683523+00:00",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "607cd819feb7535ac17b8f467defebccde6d94288c390cbba7f511b3eeedbd6c"
+  },
+  "settings": {
+    "context": 512,
+    "generate": 32,
+    "threads": 1,
+    "ubatch": 64,
+    "io_threads": 4,
+    "cache_mib": 0,
+    "guest_ram_mib": 8192,
+    "guest_vcpus": 1,
+    "swap_devices": 0,
+    "expert_io": "buffered",
+    "dense_weights": "anon",
+    "sampling": "greedy",
+    "request_format": "independent single-user ChatML, freshly rendered for each question"
+  },
+  "prompts": {
+    "lantern_loan": {
+      "document": "The Alder Fen visitor centre lends lanterns to walkers taking the evening trail. Staff have kept last year's blue instruction card in the till drawer because the back has the inventory checklist. That card listed the main kiosk as the return point and gave a closing time of 20:00. The new season's signed entry is on the white card beside the lantern rack.\n\nUnder the signed entry each borrower receives a lantern together with a trail map and a canvas strap. Spare bulbs stay in the workshop and are issued only to the maintenance team. The signed entry directs borrowers to return the lantern to the East hatch by 19:30. A small bell beside the hatch calls the duty ranger. The ranger checks the glass and marks the inventory sheet before putting the lantern away. Walkers can keep the leaflet from the ticket desk.",
+      "requests": [
+        {
+          "message": "The Alder Fen visitor centre lends lanterns to walkers taking the evening trail. Staff have kept last year's blue instruction card in the till drawer because the back has the inventory checklist. That card listed the main kiosk as the return point and gave a closing time of 20:00. The new season's signed entry is on the white card beside the lantern rack.\n\nUnder the signed entry each borrower receives a lantern together with a trail map and a canvas strap. Spare bulbs stay in the workshop and are issued only to the maintenance team. The signed entry directs borrowers to return the lantern to the East hatch by 19:30. A small bell beside the hatch calls the duty ranger. The ranger checks the glass and marks the inventory sheet before putting the lantern away. Walkers can keep the leaflet from the ticket desk.\n\nWhich two items accompany the lantern in the signed entry? Reply with the two items exactly as printed, joined by \"and\" and without final punctuation.",
+          "expected": "a trail map and a canvas strap"
+        },
+        {
+          "message": "The Alder Fen visitor centre lends lanterns to walkers taking the evening trail. Staff have kept last year's blue instruction card in the till drawer because the back has the inventory checklist. That card listed the main kiosk as the return point and gave a closing time of 20:00. The new season's signed entry is on the white card beside the lantern rack.\n\nUnder the signed entry each borrower receives a lantern together with a trail map and a canvas strap. Spare bulbs stay in the workshop and are issued only to the maintenance team. The signed entry directs borrowers to return the lantern to the East hatch by 19:30. A small bell beside the hatch calls the duty ranger. The ranger checks the glass and marks the inventory sheet before putting the lantern away. Walkers can keep the leaflet from the ticket desk.\n\nWhere and by what time must the borrower return the lantern under the signed entry? Reply exactly in the form <return point> by <24-hour time>, without a final period.",
+          "expected": "East hatch by 19:30"
+        }
+      ]
+    },
+    "choir_visit": {
+      "document": "The Harrow Street choir is visiting the Elm Theatre for a rehearsal on Thursday. A draft running sheet written before the lighting inspection put warm-up in the upper lobby at 16:00. The stage manager's final email changes those arrangements and asks the visiting singers to read the replacement details carefully.\n\nThe final email says warm-up begins in the Reed room at 16:20. Singers leave their coats on the rail outside and bring their water bottles inside. After warm-up the pianist leads everyone to the stage. The opening tune on the public concert poster is Silver Street, but that poster describes Friday's performance. For the Thursday rehearsal, the stage manager names Valley Light as the opening tune and asks singers to use the amber folder. The grey folders on the music trolley contain copies for the string players. The caretaker will collect all borrowed folders at the end.",
+      "requests": [
+        {
+          "message": "The Harrow Street choir is visiting the Elm Theatre for a rehearsal on Thursday. A draft running sheet written before the lighting inspection put warm-up in the upper lobby at 16:00. The stage manager's final email changes those arrangements and asks the visiting singers to read the replacement details carefully.\n\nThe final email says warm-up begins in the Reed room at 16:20. Singers leave their coats on the rail outside and bring their water bottles inside. After warm-up the pianist leads everyone to the stage. The opening tune on the public concert poster is Silver Street, but that poster describes Friday's performance. For the Thursday rehearsal, the stage manager names Valley Light as the opening tune and asks singers to use the amber folder. The grey folders on the music trolley contain copies for the string players. The caretaker will collect all borrowed folders at the end.\n\nWhen and where does the final email say warm-up begins? Reply exactly in the form <room> at <24-hour time>, without a final period.",
+          "expected": "Reed room at 16:20"
+        },
+        {
+          "message": "The Harrow Street choir is visiting the Elm Theatre for a rehearsal on Thursday. A draft running sheet written before the lighting inspection put warm-up in the upper lobby at 16:00. The stage manager's final email changes those arrangements and asks the visiting singers to read the replacement details carefully.\n\nThe final email says warm-up begins in the Reed room at 16:20. Singers leave their coats on the rail outside and bring their water bottles inside. After warm-up the pianist leads everyone to the stage. The opening tune on the public concert poster is Silver Street, but that poster describes Friday's performance. For the Thursday rehearsal, the stage manager names Valley Light as the opening tune and asks singers to use the amber folder. The grey folders on the music trolley contain copies for the string players. The caretaker will collect all borrowed folders at the end.\n\nWhich opening tune and folder does the stage manager specify for Thursday? Reply exactly in the form <tune> | <folder>, without a final period.",
+          "expected": "Valley Light | amber folder"
+        }
+      ]
+    }
+  },
+  "order": [
+    {
+      "id": "ref-lantern_loan",
+      "kind": "native",
+      "prompt": "lantern_loan",
+      "mode": "reset",
+      "repeat": 0
+    },
+    {
+      "id": "ref-choir_visit",
+      "kind": "native",
+      "prompt": "choir_visit",
+      "mode": "reset",
+      "repeat": 0
+    },
+    {
+      "id": "guest-lantern_loan-r1-reset",
+      "kind": "guest",
+      "prompt": "lantern_loan",
+      "mode": "reset",
+      "repeat": 1
+    },
+    {
+      "id": "guest-lantern_loan-r1-reuse",
+      "kind": "guest",
+      "prompt": "lantern_loan",
+      "mode": "reuse",
+      "repeat": 1
+    },
+    {
+      "id": "guest-choir_visit-r1-reuse",
+      "kind": "guest",
+      "prompt": "choir_visit",
+      "mode": "reuse",
+      "repeat": 1
+    },
+    {
+      "id": "guest-choir_visit-r1-reset",
+      "kind": "guest",
+      "prompt": "choir_visit",
+      "mode": "reset",
+      "repeat": 1
+    },
+    {
+      "id": "guest-choir_visit-r2-reset",
+      "kind": "guest",
+      "prompt": "choir_visit",
+      "mode": "reset",
+      "repeat": 2
+    },
+    {
+      "id": "guest-choir_visit-r2-reuse",
+      "kind": "guest",
+      "prompt": "choir_visit",
+      "mode": "reuse",
+      "repeat": 2
+    },
+    {
+      "id": "guest-lantern_loan-r2-reuse",
+      "kind": "guest",
+      "prompt": "lantern_loan",
+      "mode": "reuse",
+      "repeat": 2
+    },
+    {
+      "id": "guest-lantern_loan-r2-reset",
+      "kind": "guest",
+      "prompt": "lantern_loan",
+      "mode": "reset",
+      "repeat": 2
+    }
+  ],
+  "design": [
+    "Run the ten listed sessions sequentially, with one new engine process per session. The two questions in one session use the same loaded model and execution context. Run the two native demand-paged mmap reset references first. Boot a distinct one-vCPU 8 GiB zero-swap UML guest for each streamed session. Request POSIX_FADV_DONTNEED on the host GGUF before each process or guest boot. The host, kernel and storage caches can retain data. Exclude guest boot from Q1 timing.",
+    "Q1 starts with no saved sequence in all sessions. Before Q2 the reset arm clears the model's retained token sequence and its KV state while keeping the loaded model. The reuse arm retains model KV for the longest valid exact shared token prefix, discards stale suffix positions and computes the remaining suffix of Q2. Both arms send exactly the stored standalone messages, with the same chat framing. No first answer or conversation history is appended. Use the same GGUF text weights and executable, greedy decoding, 512 context, physical microbatch 64, and cap each response at 32 emitted tokens. Preserve every generated token.",
+    "The two source documents and both Q2 questions are new and fixed in this plan. Each Q2 asks for facts different from those requested by Q1. Around 180–240 rendered prompt tokens is a design target. Record actual sizes. No performance or accuracy criterion depends on hitting this descriptive target.",
+    "Preserve commands, native events, original output text, token IDs, proof of presented input, rendered length, reused/evaluated counts, Q1 and Q2 clocks, peak RSS, swap, reader and host I/O. Record all planned cells, including failures. Retain any infrastructure-interrupted attempt before retrying unchanged. Do not retry wrong, differing, slow or cap-limited output. No recoding or tuning on the scored documents."
+  ],
+  "criteria": {
+    "primary_latency": "For each document within each repetition, calculate 100*(1 - reuse_Q2_TTFT/reset_Q2_TTFT). TTFT means elapsed time from Q2 request submission/start of processing to first non-whitespace visible answer text. Use the same observer/clock definition for both arms and all four pairs. Take the median of the two reductions within each document. Both documents must reach >=30%. Never pool documents.",
+    "primary_equivalence": "Require every complete emitted ID vector for Q1 and Q2 in every streamed session to equal the corresponding ordinary mmap reset reference for that document and question. Record differing vectors even when visible text agrees.",
+    "isolation": "Check both arms have identical rendered inputs, model, settings and guest constraints. Q1 must evaluate the full input with zero reused tokens in both arms. Q2 reset must evaluate the full input with zero reuse. Q2 reuse must skip a nonempty exact token prefix shared with Q1; evaluated + reused must equal the full Q2 length, and the evaluated suffix must be nonempty. Check source plus telemetry for standalone inputs, shared prefix and absence of prior answer. Invalid isolation makes the joint claim unassessable; never infer correctness just from fewer reads.",
+    "timing": "Report Q1 launch-to-first/last-visible text and launch-to-complete, both requests' request-start-to-first/last-visible and request-start-to-return, and full process wall time. Report Q2 medians and each paired reduction. Describe whether each candidate Q2 is under five seconds individually. This compares two short follow-ups and does not estimate p90 or meet the project's broad physical-PC acceptance target.",
+    "quality": "Exact match after trimming outer whitespace only. Score case, punctuation, field order, and internal spacing exactly. Report nonempty below-cap completion and any failures separately. Score independently from ID parity.",
+    "io_memory": "Preserve Q1 and Q2 prefill and decode read bytes from the expert reader and corresponding native counters when available. Quantify Q2 prefill read savings for each document. These are reader requests under buffered I/O. They may hit the host filesystem cache. Record host input blocks and guest process RSS/swap independently; none alone measures physical SSD traffic. Peak RSS is for the whole process.",
+    "missing": "Keep successful observables if other observables are unavailable. Mark missing, wrong configuration or internally inconsistent cells in the affected comparison unassessable. No imputation or replacement; ID or latency differences count as observed outcomes."
+  }
+}
