@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "title": "Can causal prompt lookup reduce Kimi expert reads per generated token when the answer quotes a document?",
+  "frozen_utc": "2026-12-11T10:21:20.301805+00:00",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "607cd819feb7535ac17b8f467defebccde6d94288c390cbba7f511b3eeedbd6c"
+  },
+  "settings": {
+    "context": 512,
+    "generate": 64,
+    "threads": 1,
+    "ubatch": 64,
+    "io_threads": 4,
+    "cache_mib": 0,
+    "draft": 3,
+    "ngram_min_match": 3,
+    "ngram_max_match": 12,
+    "guest_ram_mib": 8192,
+    "guest_vcpus": 1,
+    "swap_devices": 0,
+    "expert_io": "buffered",
+    "dense_weights": "anon",
+    "sampling": "greedy",
+    "request_format": "one independent one-shot ChatML user message per process"
+  },
+  "prompts": {
+    "signed_notice": {
+      "role": "quote",
+      "message": "The Rainford tool library keeps earlier notices in its office so volunteers can explain past changes. An unsigned draft for the winter return scheme asked borrowers to leave bulky tools beside the garden gate. That draft never went on display. The coordinator later approved a notice with two sentences. The first sentence tells members to bring their loan card. The second sentence is printed below, on its own line.\n\nPlease wheel borrowed garden carts through the side entrance and leave them beside the yellow bench before the workshop closes on Friday.\n\nA separate note for volunteers says to bring the carts inside after closing. For a borrower asking where and when to return a garden cart, quote the complete second sentence of the approved notice exactly. Output that sentence alone, including its final punctuation.",
+      "expected": "Please wheel borrowed garden carts through the side entrance and leave them beside the yellow bench before the workshop closes on Friday."
+    },
+    "branch_rota": {
+      "role": "structured",
+      "message": "The Northbridge branches share a delivery van and post a weekly rota. This week's sheet has two entries for Tuesday because the morning route was revised after the lifts were inspected. The crossed-out draft sends the driver to Ash Wharf at noon and lists Niko as the contact. The signed revision names Priya as the person receiving the Tuesday delivery. A separate line gives the van's revised Tuesday arrival as 09:40. The destination appears on the reverse of the signed sheet as Stone Yard. The afternoon route for Wednesday still uses the older contact and is outside this handover.\n\nMake the Tuesday handover label in this exact order: destination, arrival time, contact. Separate the three values with a space, a vertical bar and a space. Return just the label.",
+      "expected": "Stone Yard | 09:40 | Priya"
+    }
+  },
+  "order": [
+    {
+      "id": "ref-signed_notice",
+      "kind": "native",
+      "prompt": "signed_notice",
+      "mode": "plain",
+      "repeat": 0
+    },
+    {
+      "id": "ref-branch_rota",
+      "kind": "native",
+      "prompt": "branch_rota",
+      "mode": "plain",
+      "repeat": 0
+    },
+    {
+      "id": "guest-signed_notice-r1-plain",
+      "kind": "guest",
+      "prompt": "signed_notice",
+      "mode": "plain",
+      "repeat": 1
+    },
+    {
+      "id": "guest-signed_notice-r1-ngram",
+      "kind": "guest",
+      "prompt": "signed_notice",
+      "mode": "ngram",
+      "repeat": 1
+    },
+    {
+      "id": "guest-branch_rota-r1-ngram",
+      "kind": "guest",
+      "prompt": "branch_rota",
+      "mode": "ngram",
+      "repeat": 1
+    },
+    {
+      "id": "guest-branch_rota-r1-plain",
+      "kind": "guest",
+      "prompt": "branch_rota",
+      "mode": "plain",
+      "repeat": 1
+    },
+    {
+      "id": "guest-branch_rota-r2-plain",
+      "kind": "guest",
+      "prompt": "branch_rota",
+      "mode": "plain",
+      "repeat": 2
+    },
+    {
+      "id": "guest-branch_rota-r2-ngram",
+      "kind": "guest",
+      "prompt": "branch_rota",
+      "mode": "ngram",
+      "repeat": 2
+    },
+    {
+      "id": "guest-signed_notice-r2-ngram",
+      "kind": "guest",
+      "prompt": "signed_notice",
+      "mode": "ngram",
+      "repeat": 2
+    },
+    {
+      "id": "guest-signed_notice-r2-plain",
+      "kind": "guest",
+      "prompt": "signed_notice",
+      "mode": "plain",
+      "repeat": 2
+    }
+  ],
+  "basis": [
+    "This study uses the same 10.54 GB Kimi-VL-A3B-Instruct text GGUF and AVX2 executable as the previous independent-prefix study (eecd300). The executable contains the split-projection and lazy-mmap patches plus the earlier cache and independent-prefix instrumentation. The experiment selects the pinned engine's pre-existing n-gram verification option; there are no fresh model weights or engine modifications.",
+    "The earlier prefix study reduced expert reads during evaluation of a second input. Its zero-cache decoder still requested approximately 851.8 MiB per generated token. Here each process receives one new prompt and both conditions evaluate the entire input. Only the generation-time lookup switch differs between guest arms.",
+    "A matching suffix of the current generated context of at least three tokens can propose up to three subsequent tokens found earlier in the presented prompt or already-confirmed output. The target verifies those positions together. It can read a shared expert once for multiple positions even when the positions route differently. An incorrect proposal can also read additional experts before rejection. No reference output is supplied to the engine."
+  ],
+  "design": [
+    "Run the ten cells in the listed order without simultaneous inference. Start a fresh process in every cell and a fresh 8192 MiB one-vCPU, zero-swap Linux guest in each of the eight streamed cells. Run two ordinary plain greedy mmap reference generations on the host with the same weights, binary, CPU inference thread count, prompt microbatch and output budget, one per prompt. Request host GGUF eviction before every cell. Lower-level and host/guest file caches remain uncontrolled. Guest boot is outside the response timer.",
+    "In each guest use the normal serial CPU streamer with buffered expert reads, four I/O workers, no explicit expert cache, 512 context, prompt microbatch 64, temperature zero, and at most 64 emitted IDs. Use the same ChatML input in both arms. The plain arm has speculation off. The candidate adds --ngram --draft 3 --ngram-min-match 3. The implementation's maximum suffix length is 12. Inputs target around 120 to 200 rendered tokens, descriptively; publish actual lengths.",
+    "Use both previously unmeasured tasks as written. Retain original engine stdout, stderr, CSV, every output ID and raw answer, actual commands, software hashes, cache advisory, clocks, memory, swap, kernel and hardware for each cell. Preserve failed attempts and reasons. An infrastructure-interrupted cell may be retried unchanged while retaining the interruption. No retries for missing the target, differing outputs, failed exact text or reaching the generation cap. No tuning on these cases."
+  ],
+  "criteria": {
+    "primary_bytes": "Compute each complete streamed cell's aligned expert decode bytes per emitted ID by summing read_bytes over every native decode CSV row and dividing by the number of emitted output IDs. Include all target verification reads (including rejected proposals) and all accepted tokens, including the zero-charge rows within verified groups. For each task and repetition, compute 100*(1-candidate_bytes_per_ID/plain_bytes_per_ID); take the median of its two paired reductions. The signed_notice quote task must reach at least 15%.",
+    "primary_equivalence": "Require all eight complete guest output ID vectors (across both tasks) to equal the corresponding plain host mmap vector in full and in order. This is an empirical check because changing verification batch shape can alter near-tie logits. Record every divergent vector and its answer.",
+    "joint": "Both the signed_notice bytes threshold and primary equivalence must hold. A measured miss falsifies the joint prediction; invalid or missing evidence is unassessable for the affected endpoint. Keep separate results for byte traffic and token equivalence.",
+    "secondary": "Predict branch_rota's median reduction in aligned bytes per emitted ID will be below 15%; an increase, unchanged read cost or a smaller saving all satisfy this independent prediction. Report the descriptive contrast in percentage points (quote median reduction minus structured median reduction). Report observed verification groups, proposed and accepted tokens and total target decodes, including absence of proposals. Do not treat two tasks as an estimate of general document QA performance.",
+    "quality": "Score the visible answer on each run against its registered expected text, ignoring only leading and trailing whitespace. Preserve the answer, number of emitted IDs, whether text is nonempty, and whether it stopped below the cap. Report quality and equivalence separately.",
+    "latency_memory_io": "Report process-launch-to-first-token, to first non-whitespace visible answer text, to final visible answer update and to process exit, with complete individual measurements and per-arm descriptive medians. Record prompt reads separately from decode, the complete per-ID counters, groups/accepts, peak whole-process RSS, guest swap and host I/O including any available input block counts. Scientific I/O comparison concerns aligned bytes requested at the native expert reader; buffered reads can be served from cache. Host counters for a whole guest boot do not isolate the physical device or individual requests.",
+    "validity": "Confirm engine and GGUF identities, prompt text and lengths, native effective modes and counters, same non-speculative settings and isolation for guest cells. Confirm the number of CSV rows equals the number of emitted IDs and their decode-byte sum agrees with the native summary within its rounding precision. Verify each planned guest boot had one vCPU, 8 GiB allocation and zero swap. Document partial/unavailable observations. No interpolation, cap adjustment or result-based replacement."
+  }
+}
