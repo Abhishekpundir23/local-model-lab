@@ -42,6 +42,8 @@ python3 stream_kimi.py --document notice.txt "Where is the meeting?" \
 
 The first question processes the whole document. Later questions reuse the portion with identical input tokens. Each question sees the document and its own question. The document mode builds its engine on first use and defaults to one CPU thread, buffered reads, zero explicit expert cache and up to 32 output tokens. The document, question, formatting and reply allowance must fit in 512 tokens. After setup, add `--offline`. [Measured follow-up times on two documents](experiments/guest8/SHARED-PREFIX.md)
 
+For a verbatim quotation, add `--prompt-lookup` to let Kimi verify up to three likely next tokens together. In an 8 GiB guest this saved 29.7% of expert reads per generated token on an exact quote. It increased reads by 7.2% on a handover label that required combining facts from different sentences. The option is off by default. [Answers, timings and reproduction commands](experiments/guest8/PROMPT-LOOKUP.md)
+
 ## The research
 
 - [When the eight-token rule missed its target against ordinary LRU on two longer documents](experiments/DECODE-ADMISSION.md)

@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Measure greedy Kimi prompt-lookup verification against single-token decoding."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+import length_trial as common
+
+HERE = Path(__file__).resolve().parent
+SCRIPT = Path(__file__).resolve()
+DEFAULT_PLAN = HERE.parents[1] / "results/kimi-ngram-plan.json"
+
+
+def load_plan(args):
+    if common.digest(args.plan) != args.plan_sha256:
+        raise ValueError("plan bytes differ from preregistration")
+    plan = json.loads(args.plan.read_text())
+    settings = {"context": 512, "generate": 64, "threads": 1, "ubatch": 64,
+                "io_threads": 4, "cache_mib": 0, "draft": 3, "ngram_min_match": 3}
+    if any(plan["settings"].get(k) != v for k, v in settings.items()):
+        raise ValueError("unexpected frozen settings")
+    cells = plan["order"]
+    expected = {(prompt, "native", "plain", 0) for prompt in plan["prompts"]}
+    expected.update((prompt, "guest", mode, rep) for prompt in plan["prompts"]
+                    for mode in ("plain", "ngram") for rep in (1, 2))
+    if (len(plan["prompts"]) != 2 or len(cells) != 10 or len({c["id"] for c in cells}) != 10
+            or any(not re.fullmatch(r"[a-zA-Z0-9_-]+", c["id"]) for c in cells)
+            or {(c["prompt"], c["kind"], c["mode"], c["repeat"]) for c in cells} != expected):
+        raise ValueError("unrecognized study design")
+    return plan
+
+
+def measure_command(args, plan, cell, raw):
+    cfg = plan["settings"]
+    cmd = [sys.executable, "-B", str(common.MEASURE), str(args.engine), str(args.model),
+           "stream" if cell["kind"] == "guest" else "resident", plan["prompts"][cell["prompt"]]["message"],
+           "--generate", str(cfg["generate"]), "--threads", str(cfg["threads"]), "--ubatch", str(cfg["ubatch"]),
+           "--raw-dir", str(raw)]
+    if cell["kind"] == "guest":
+        cmd += ["--buffered", "--cache-mib", str(cfg["cache_mib"])]
+    if cell["mode"] == "ngram":
+        cmd += ["--ngram-draft", str(cfg["draft"])]
+    return cmd
+
+
+def run_cell(args):
+    plan = load_plan(args)
+    cell = next(c for c in plan["order"] if c["id"] == args.cell)
+    streamed = cell["kind"] == "guest"
+    before = common.snapshot()
+    item = {"cell": cell, "kind": "local" if args.on_this_host else cell["kind"],
+            "plan_sha256": args.plan_sha256, "guest_before": before, "measurement_exit": 1}
+    try:
+        if args.on_this_host:
+            item["local_engine_sha256"] = common.digest(args.engine)
+            item["model_verification"] = common.model_identity(args.model, plan["model"], True)
+            with args.model.open("rb") as model:
+                os.posix_fadvise(model.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+            item["local_model_fadvise_ok"] = True
+        elif streamed and (before["logical_cpus"] != 1 or before["kernel"] != "6.12.113"
+                           or not 7 * 2**20 < before["memory_kib"]["MemTotal"] <= 8 * 2**20
+                           or before["memory_kib"]["SwapTotal"] != 0 or before["swap_devices"]):
+            raise ValueError("unexpected guest CPU, kernel, memory or swap")
+        with tempfile.TemporaryDirectory() as folder:
+            raw = Path(folder)
+            cmd = measure_command(args, plan, cell, raw)
+            item["command"] = cmd
+            result = subprocess.run(cmd, capture_output=True, text=True)
+            item["measurement_exit"] = result.returncode
+            item["measurement_stderr"] = result.stderr
+            item["engine_raw"] = {p.suffix[1:]: p.read_text() for p in raw.glob("engine.*")}
+            if result.returncode:
+                item["measurement_stdout"] = result.stdout
+                raise ValueError(f"measure_stream exit {result.returncode}")
+            m = json.loads(result.stdout)
+        item["measurement"] = m
+        speculation = m["speculation"]
+        is_ngram = cell["mode"] == "ngram"
+        if (m["runtime_batch_limits"] != {"n_batch": 512, "n_ubatch": 64}
+                or m["prompt_tokens"] + m["n_predict"] > 512 or m["experts_dropped"] != 0
+                or speculation["source"] != ("ngram" if is_ngram else "off")
+                or speculation["draft_max"] != (3 if is_ngram else 0)
+                or speculation["min_match"] != (3 if is_ngram else 0)
+                or set(item["engine_raw"]) != {"stdout", "stderr", "csv"}):
+            raise ValueError("native settings or artifacts differ from plan")
+        if streamed and (m["expert_opened_direct_io"] is not False or m["expert_cache_mib"] != 0
+                         or not isinstance(m["expert_prefill_read_bytes"], int)
+                         or len(m["expert_read_bytes_by_output_token"]) != len(m["output_token_ids"])):
+            raise ValueError("unexpected expert-reader configuration or missing counters")
+    except (OSError, ValueError, KeyError, StopIteration) as exc:
+        item["error"] = str(exc)
+    item["guest_after"] = common.snapshot()
+    common.save(args.result, item)
+    return int("error" in item)
+
+
+def host_command(args, cell, target):
+    guest = cell["kind"] == "guest"
+
+    def visible(path):
+        return str(Path("/host") / path.relative_to(args.share)) if guest else str(path)
+
+    cmd = ["/usr/bin/python3" if guest else sys.executable, "-B", visible(SCRIPT), "run-cell",
+           "--plan", visible(args.plan), "--plan-sha256", args.plan_sha256, "--engine", visible(args.engine),
+           "--model", visible(args.model), "--cell", cell["id"],
+           "--result", "/out/guest.json" if guest else str(target/"guest.json")]
+    if guest:
+        return [sys.executable, "-B", str(HERE/"guest8.py"), "run", "--build", str(args.build),
+                "--share", str(args.share), "--output-dir", str(target), "--", *cmd]
+    return cmd
+
+
+def attempt(args, cell, target, identity, lock):
+    cmd = host_command(args, cell, target)
+    receipt = {"cell": cell, "kind": cell["kind"], "identity": identity, "attempt": target.name,
+               "host_before": common.snapshot(), "command": cmd, "host_io_scope":
+               "Host child-process tree including guest boot and shutdown; lower caches are uncontrolled."}
+    initial = common.host_usage()
+    start = time.perf_counter()
+    try:
+        with args.model.open("rb") as f:
+            os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+        receipt["host_model_fadvise"] = {"ok": True}
+        with (target/"boot.log").open("xb") as log:
+            with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                  start_new_session=True, pass_fds=(lock.fileno(),)) as proc:
+                try:
+                    receipt["boot_exit"] = proc.wait(timeout=args.timeout)
+                except (subprocess.TimeoutExpired, KeyboardInterrupt):
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    proc.wait()
+                    raise
+        exported = json.loads((target/"guest.json").read_text())
+        if (receipt["boot_exit"] or exported.get("error") or exported["measurement_exit"]
+                or exported["cell"] != cell or exported["kind"] != cell["kind"]
+                or exported["plan_sha256"] != args.plan_sha256):
+            raise ValueError(f"unsuccessful or mismatched cell: {exported.get('error', receipt['boot_exit'])}")
+        receipt["status"] = "complete"
+    except (OSError, KeyError, ValueError, subprocess.TimeoutExpired) as exc:
+        receipt.update(status="failed", error=str(exc))
+    receipt["host_after"] = common.snapshot()
+    receipt["host_boot_and_cell_wall_s"] = time.perf_counter() - start
+    receipt["host_child_usage_delta"] = {k: v-initial[k] for k,v in common.host_usage().items()}
+    receipt["artifacts_sha256"] = {p.name: common.digest(p) for p in (target/"boot.log", target/"guest.json") if p.is_file()}
+    common.save(target/"receipt.json", receipt)
+    return receipt
+
+
+def run_host(args):
+    plan = load_plan(args)
+    for key in ("share", "plan", "engine", "model", "build"):
+        setattr(args, key, getattr(args, key).resolve(strict=True))
+    args.output_dir = args.output_dir.resolve()
+    if not args.output_dir.relative_to(args.share).parts or args.timeout <= 0:
+        raise ValueError("expected positive timeout and output beneath the share")
+    for path in (args.plan, args.engine, args.model, SCRIPT, common.MEASURE):
+        path.relative_to(args.share)
+    assets = {"engine": args.engine, "runner": SCRIPT, "measure": common.MEASURE, "helpers": HERE/"length_trial.py",
+              "boot_wrapper": HERE/"guest8.py", "kernel": args.build/"kernel/usr/bin/linux.uml",
+              "initramfs": args.build/"base.cpio"}
+    identity = {k+"_sha256": common.digest(p) for k,p in assets.items()}
+    identity.update(plan_sha256=args.plan_sha256, model_sha256=plan["model"]["sha256"])
+    if identity["engine_sha256"] != plan["engine"]["sha256"]:
+        raise ValueError("engine SHA-256 mismatch")
+    verified = common.model_identity(args.model, plan["model"], not args.dry_run)
+    cells = plan["order"]
+    if args.dry_run:
+        for cell in cells:
+            print(json.dumps(host_command(args, cell, args.output_dir/cell["id"]/"attempt-01")))
+        return 0
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    with (args.output_dir/".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        manifest = args.output_dir/"manifest.json"
+        if manifest.exists():
+            previous = json.loads(manifest.read_text())
+            if not args.resume or previous["identity"] != identity or previous["order"] != cells:
+                raise ValueError("resume requires the same plan, code, model and engine")
+        else:
+            if any(p.name != ".lock" for p in args.output_dir.iterdir()):
+                raise ValueError("new runs require an empty output directory")
+            common.save(manifest, {"utc": common.utc(), "identity": identity, "model_verification": verified, "order": cells})
+        failed = False
+        for cell in cells:
+            base = args.output_dir/cell["id"]
+            base.mkdir(exist_ok=True)
+            previous = sorted(base.glob("attempt-*"))
+            receipt = common.existing_result(previous, cell, identity)
+            if not receipt:
+                target = base/f"attempt-{len(previous)+1:02d}"
+                target.mkdir()
+                print(common.utc(), cell["id"], "starting", flush=True)
+                receipt = attempt(args, cell, target, identity, lock)
+            print(common.utc(), cell["id"], receipt["status"], receipt.get("error", ""), flush=True)
+            failed |= receipt["status"] != "complete"
+    return int(failed)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+    host, cell = sub.add_parser("run-host"), sub.add_parser("run-cell")
+    for cmd in (host, cell):
+        cmd.add_argument("--plan", type=Path, default=DEFAULT_PLAN)
+        cmd.add_argument("--plan-sha256", required=True)
+        cmd.add_argument("--engine", type=Path, required=True)
+        cmd.add_argument("--model", type=Path, required=True)
+    for key in ("share", "build", "output-dir"):
+        host.add_argument("--"+key, type=Path, required=True)
+    host.add_argument("--dry-run", action="store_true")
+    host.add_argument("--resume", action="store_true")
+    host.add_argument("--timeout", type=int, default=1200)
+    cell.add_argument("--cell", required=True)
+    cell.add_argument("--result", type=Path, required=True)
+    cell.add_argument("--on-this-host", action="store_true", help="measure locally outside the registered guest design")
+    args = parser.parse_args()
+    try:
+        return run_host(args) if args.action == "run-host" else run_cell(args)
+    except (OSError, ValueError, KeyError, StopIteration) as exc:
+        parser.exit(2, f"{exc}\n")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -130,6 +130,8 @@ def run_settings(engine, model, args):
            "--dense-weights", "anon"]
     if args.buffered:
         cmd.append("--no-odirect")
+    if args.prompt_lookup:
+        cmd.extend(["--ngram", "--draft", "3", "--ngram-min-match", "3"])
     env = {k: v for k, v in os.environ.items() if not k.startswith("BMOE_")}
     print(f"Generating with Kimi on {args.threads} CPU thread(s), {args.cache_mib} MiB expert cache …",
           file=sys.stderr, flush=True)
@@ -306,6 +308,8 @@ def main():
     p.add_argument("--threads", type=int, help="CPU threads (default up to 4, document 1)")
     p.add_argument("--tokens", type=int, help="maximum output tokens per answer (default 64, document 32)")
     p.add_argument("--ubatch", type=int, help="maximum prompt tokens computed together (default 16, document 64)")
+    p.add_argument("--prompt-lookup", action="store_true",
+                   help="use matching text from the prompt or answer so far to propose up to three tokens for Kimi to verify")
     args = p.parse_args()
     if sys.platform != "linux" or platform.machine().lower() not in ("x86_64", "amd64"):
         p.error("the prototype targets Linux x86-64")
@@ -328,6 +332,8 @@ def main():
         p.error("cache MiB must be nonnegative, threads positive and tokens between 1 and 511")
     if not 1 <= args.ubatch <= 512:
         p.error("--ubatch must be between 1 and the 512-token context size")
+    if args.prompt_lookup and args.ubatch < 4:
+        p.error("--prompt-lookup requires --ubatch of at least 4 to verify one token and up to three proposals together")
     if 0 < args.cache_mib < 1500:
         p.error("the engine accepts --cache-mib 0 or at least 1500; use 0 to minimize explicit RAM")
     if doc_mode:

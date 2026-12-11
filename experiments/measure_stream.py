@@ -25,6 +25,8 @@ def main():
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--ubatch", type=int, default=16,
                    help="maximum tokens in one prompt compute microbatch (default 16)")
+    p.add_argument("--ngram-draft", type=int, metavar="N",
+                   help="verify up to N prompt-lookup draft tokens after a three-token match")
     p.add_argument("--cache-mib", type=int, default=2048)
     p.add_argument("--cache-policy", choices=("lru", "slru", "srrip", "slru8", "lru8-decode"),
                    help="request and verify a policy on a cache-policy-enabled streaming engine")
@@ -39,6 +41,8 @@ def main():
         p.error("positive token/threads and nonnegative cache required")
     if not 1 <= args.ubatch <= 512:
         p.error("--ubatch must be between 1 and the 512-token context size")
+    if args.ngram_draft is not None and not 1 <= args.ngram_draft <= min(args.ubatch - 1, 8):
+        p.error("--ngram-draft must be between 1 and 8 and smaller than --ubatch")
     if args.cache_policy and (args.mode != "stream" or args.cache_mib == 0):
         p.error("--cache-policy requires streaming mode and a nonzero cache")
     if args.raw_dir:
@@ -66,6 +70,8 @@ def main():
                 cmd.append("--no-odirect")
             if args.cache_policy:
                 cmd += ["--cache-policy", args.cache_policy]
+        if args.ngram_draft is not None:
+            cmd += ["--ngram", "--draft", str(args.ngram_draft), "--ngram-min-match", "3"]
         # Disallow process-environment overrides of this experiment's configuration.
         env = {k: v for k, v in os.environ.items() if not k.startswith("BMOE_")}
         start = time.perf_counter()
@@ -78,6 +84,7 @@ def main():
             first_visible = last_visible_update = first_visible_event = None
             sampled_swap = []
             raw_output = [] if args.raw_dir else None
+            arrivals = []
             try:
                 for line in proc.stdout:
                     if raw_output is not None:
@@ -86,6 +93,8 @@ def main():
                         continue
                     row = json.loads(line.split(" ", 1)[1])
                     received = time.perf_counter() - start
+                    if args.raw_dir:
+                        arrivals.append(received)
                     if first is None:
                         first = received
                     tokens.append(row["token_id"])
@@ -167,6 +176,21 @@ def main():
         }
         if report["experts_dropped"] != 0:
             raise SystemExit("unexpected approximate routing")
+        if args.raw_dir:
+            report["token_arrivals_s"] = arrivals
+        if args.ngram_draft is not None or args.raw_dir:
+            config = dict(w.split("=", 1) for line in report["engine_config"] for w in line.split() if "=" in w)
+            if args.ngram_draft is not None and (config.get("spec") != "ngram"
+                    or config.get("spec_draft_max") != str(args.ngram_draft) or config.get("ngram_min_match") != "3"):
+                raise SystemExit("engine did not confirm the requested n-gram verification settings")
+            if ({"spec", "spec_draft_max", "ngram_min_match"} <= config.keys()
+                    and {"mtp_drafted", "mtp_accepted", "mtp_decodes", "drafted_steps"} <= fields.keys()):
+                report["speculation"] = {
+                    "source": config["spec"], "draft_max": int(config["spec_draft_max"]),
+                    "min_match": int(config["ngram_min_match"]), "drafted_tokens": int(fields["mtp_drafted"]),
+                    "accepted_tokens": int(fields["mtp_accepted"]), "verify_decodes": int(fields["mtp_decodes"]),
+                    "drafted_steps": int(fields["drafted_steps"]),
+                }
         if args.cache_policy in ("slru8", "lru8-decode"):
             events = re.findall(r"^bmoe: admission phase=(prefill|complete) steps=(\d+) "
                                 r"bypasses=(\d+) peak_transient_bytes=(\d+)$", stderr, re.M)
