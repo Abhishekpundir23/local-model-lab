@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "title": "Does keeping two experts per routed layer from the previous token reduce Kimi reads on structured answers in 8 GiB?",
+  "frozen_utc": "2026-12-12T09:41:44.388312+00:00",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "87523526c9bfd49430e5504e11f4d8f7e217dc9f642c04f79a6eefd776c76f22",
+    "patch_sha256": "cf84eaf053e58212a23c612bc01f85bed6c2d0ac54608fbd269fe5cb84f77f8f"
+  },
+  "settings": {
+    "context": 512,
+    "generate": 64,
+    "threads": 1,
+    "ubatch": 64,
+    "io_threads": 4,
+    "cache_mib": 0,
+    "guest_ram_mib": 8192,
+    "guest_vcpus": 1,
+    "swap_devices": 0,
+    "expert_io": "buffered",
+    "dense_weights": "anon",
+    "sampling": "greedy",
+    "request_format": "one independent one-shot ChatML user message per process",
+    "layer_slots": 2,
+    "layer_payload_limit_mib": 320,
+    "prompt_lookup": false
+  },
+  "prompts": {
+    "orchard_dispatch": {
+      "message": "Clover orchard sends produce to two shops on Thursday. The Market Lane shop receives pears, and its driver uses the north gate. The Hill Road shop ordered apples. Its order sheet shows twelve crates, but two were moved to Friday. The signed dispatch note confirms ten crates for Hill Road today. The driver for that shop must collect them at the stone barn. The loading supervisor moved that pickup to 14:35. The pear shipment still leaves at 11:00.\n\nPrepare the Hill Road pickup label for Thursday. Replace the placeholders in this format and use digits for the count and time. Output only the label.\nShop=<shop> | Crates=<count> | Pickup=<place> | Time=<HH:MM>",
+      "expected": "Shop=Hill Road | Crates=10 | Pickup=stone barn | Time=14:35"
+    },
+    "study_rooms": {
+      "message": "A tutor is preparing the pickup list for a study group. Monday's session starts at 18:15 and Wednesday's begins at 17:45. The office stores teaching kits by colour. The kit for Wednesday is green. The kit for Monday is red. Last week both sessions were in the Maple room. This week's booking is different. Wednesday now uses the Elm room, and Monday uses the Pine room.\n\nWrite this week's list in chronological order. Use exactly one line per session with the format <day> at <HH:MM> in the <name> room with the <colour> kit. End each line with a period. Omit headings and bullets.",
+      "expected": "Monday at 18:15 in the Pine room with the red kit.\nWednesday at 17:45 in the Elm room with the green kit."
+    }
+  },
+  "order": [
+    {
+      "id": "ref-orchard_dispatch",
+      "kind": "native",
+      "prompt": "orchard_dispatch",
+      "mode": "plain",
+      "repeat": 0
+    },
+    {
+      "id": "ref-study_rooms",
+      "kind": "native",
+      "prompt": "study_rooms",
+      "mode": "plain",
+      "repeat": 0
+    },
+    {
+      "id": "guest-orchard_dispatch-r1-plain",
+      "kind": "guest",
+      "prompt": "orchard_dispatch",
+      "mode": "plain",
+      "repeat": 1
+    },
+    {
+      "id": "guest-orchard_dispatch-r1-layer2",
+      "kind": "guest",
+      "prompt": "orchard_dispatch",
+      "mode": "layer2",
+      "repeat": 1
+    },
+    {
+      "id": "guest-study_rooms-r1-layer2",
+      "kind": "guest",
+      "prompt": "study_rooms",
+      "mode": "layer2",
+      "repeat": 1
+    },
+    {
+      "id": "guest-study_rooms-r1-plain",
+      "kind": "guest",
+      "prompt": "study_rooms",
+      "mode": "plain",
+      "repeat": 1
+    },
+    {
+      "id": "guest-study_rooms-r2-plain",
+      "kind": "guest",
+      "prompt": "study_rooms",
+      "mode": "plain",
+      "repeat": 2
+    },
+    {
+      "id": "guest-study_rooms-r2-layer2",
+      "kind": "guest",
+      "prompt": "study_rooms",
+      "mode": "layer2",
+      "repeat": 2
+    },
+    {
+      "id": "guest-orchard_dispatch-r2-layer2",
+      "kind": "guest",
+      "prompt": "orchard_dispatch",
+      "mode": "layer2",
+      "repeat": 2
+    },
+    {
+      "id": "guest-orchard_dispatch-r2-plain",
+      "kind": "guest",
+      "prompt": "orchard_dispatch",
+      "mode": "plain",
+      "repeat": 2
+    }
+  ],
+  "basis": [
+    "Yesterday's prompt lookup increased generation-time expert reads on a label assembled from separate facts. Today the model receives two new tasks that combine facts. The input and the expected output are held fixed. No answers or future routes are supplied to the decoder.",
+    "Use the same GGUF, pinned upstream revisions and AVX2 build flags as the prompt-lookup trial. Apply the new kimi-layer2.patch after the patches used by the independent prefix trial. Disable prompt lookup and the original expert cache in all arms. The only change between streamed arms is --layer2-cache.",
+    "Kimi selects six experts at each of 26 routed layers. The policy keeps the first two distinct experts in native router order for each layer, keyed by layer and expert, only for reuse on the next decode step. Hits restore the exact projection bytes into ordinary shared slots. An expert may hit anywhere among that step's six selections. Replace the retained set only once all reads for that layer have completed. Process the entire prompt without this cache. Start generation with empty tags."
+  ],
+  "design": [
+    "Use the ten sessions in frozen order with zero concurrent inference. Two independent host ordinary mmap greedy controls run before the streamed cells. Boot a new Linux guest for each of eight streamed sessions, with one CPU, 8192 MiB and zero swap. Use one engine process per session. Reverse the order within each task's second repetition.",
+    "Use temperature zero and a single ChatML user message with one CPU inference thread, 512 context, 64 prompt microbatch and 64 generated token limit in all cells. Use four buffered expert readers and anonymous dense weights in the guest. Request host GGUF eviction before every cell. Lower storage caches can remain warm. First visible, last visible and process exit times start at engine launch, excluding guest boot.",
+    "Preserve the raw answers, each emitted token ID, native logs, per-token byte counters, arrivals, commands, hashes, guest boot evidence, hardware, RSS, swap and host input blocks. Retain interrupted attempts if a technical failure requires resuming. No tuning or result-based retries on these tasks."
+  ],
+  "criteria": {
+    "primary_bytes": "For each prompt and repetition compute 100*(1 - layer2_bytes_per_ID/plain_bytes_per_ID). Count all buffered expert reader bytes during generation, including the first step, divided by all emitted output IDs. The median of the two paired reductions must reach 8% on each task individually.",
+    "primary_equivalence": "All eight streamed token ID vectors must match their respective ordinary mmap greedy references in full. The joint prediction requires this parity and the per-task bytes thresholds. A measured miss on either falsifies the prediction. Mark affected comparisons unassessable for invalid or missing evidence. No imputation.",
+    "validity": "Check engine, model, flag and command identity, guest boot, swap, equivalent prompt evaluation and CSV byte totals. Require at most 320 MiB retained expert payload. Expect 52 slots, 297730048 bytes. Expect 156 lookups per emitted ID, no hits on the first, up to 52 thereafter, and 893190144 plain bytes per ID. Restore counters must explain reader savings. Keep these cache counters separate from the standard cache budget, which is zero.",
+    "quality": "Check exact text after trimming only outer whitespace, case and punctuation included. Report nonempty answers, output caps and mismatches. Score answer quality separately from ID equivalence.",
+    "secondary": "Report first and complete visible times, first-to-last visible interval, process exit, prompt reads, peak process RSS, swap, cache hit counts, copy volumes and time, engine throughput, and whole-boot host input. Describe individual runs and arm medians. The cache's copy cost and filesystem cache displacement may offset reader savings. Make no assumption about speedup or physical SSD traffic."
+  }
+}
