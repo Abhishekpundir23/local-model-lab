@@ -46,6 +46,7 @@ For a verbatim quotation, add `--prompt-lookup` to let Kimi verify up to three l
 
 ## The research
 
+- [A 284 MiB Kimi cache cut expert reads by 10–13% and delayed both answers in the 8 GiB guest](experiments/guest8/LAYER-CACHE.md)
 - [When the eight-token rule missed its target against ordinary LRU on two longer documents](experiments/DECODE-ADMISSION.md)
 - [Live Kimi cache test in 16 GiB. An eight-token admission rule reduced reads by 43–48% and completed two answers about 6.5 seconds sooner](experiments/ADMISSION8.md)
 - [Kimi expert eviction at 2 and 4 GiB, with live answer times and verified output tokens](experiments/CACHE-POLICY.md)

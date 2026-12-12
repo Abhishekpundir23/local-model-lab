@@ -27,6 +27,8 @@ def main():
                    help="maximum tokens in one prompt compute microbatch (default 16)")
     p.add_argument("--ngram-draft", type=int, metavar="N",
                    help="verify up to N prompt-lookup draft tokens after a three-token match")
+    p.add_argument("--layer2-cache", action="store_true",
+                   help="retain two experts per routed layer between consecutive decode steps")
     p.add_argument("--cache-mib", type=int, default=2048)
     p.add_argument("--cache-policy", choices=("lru", "slru", "srrip", "slru8", "lru8-decode"),
                    help="request and verify a policy on a cache-policy-enabled streaming engine")
@@ -45,6 +47,8 @@ def main():
         p.error("--ngram-draft must be between 1 and 8 and smaller than --ubatch")
     if args.cache_policy and (args.mode != "stream" or args.cache_mib == 0):
         p.error("--cache-policy requires streaming mode and a nonzero cache")
+    if args.layer2_cache and (args.mode != "stream" or args.cache_mib or args.ngram_draft is not None):
+        p.error("--layer2-cache requires stream mode, --cache-mib 0 and plain single-token decoding")
     if args.raw_dir:
         args.raw_dir.mkdir(parents=True, exist_ok=True)
         if any((args.raw_dir / name).exists() for name in ("engine.stdout", "engine.stderr", "engine.csv")):
@@ -70,6 +74,8 @@ def main():
                 cmd.append("--no-odirect")
             if args.cache_policy:
                 cmd += ["--cache-policy", args.cache_policy]
+            if args.layer2_cache:
+                cmd.append("--layer2-cache")
         if args.ngram_draft is not None:
             cmd += ["--ngram", "--draft", str(args.ngram_draft), "--ngram-min-match", "3"]
         # Disallow process-environment overrides of this experiment's configuration.
@@ -176,6 +182,15 @@ def main():
         }
         if report["experts_dropped"] != 0:
             raise SystemExit("unexpected approximate routing")
+        layer2 = re.findall(r"^bmoe: layer2 slots=(\d+) payload_bytes=(\d+) lookups=(\d+) "
+                            r"hits=(\d+) restored_bytes=(\d+) saved_bytes=(\d+)$", stderr, re.M)
+        if len(layer2) != int(args.layer2_cache):
+            raise SystemExit("unexpected or missing layer cache counters")
+        if args.layer2_cache:
+            counters = ("slots", "payload_bytes", "lookups", "hits", "restored_bytes", "saved_bytes")
+            report["layer2_cache"] = dict(zip(counters, map(int, layer2[0])))
+            if report["layer2_cache"]["slots"] != 2 or not prefill:
+                raise SystemExit("incorrect layer cache size or missing prefill measurements")
         if args.raw_dir:
             report["token_arrivals_s"] = arrivals
         if args.ngram_draft is not None or args.raw_dir:

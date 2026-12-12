@@ -44,6 +44,8 @@ def verify_command(argv, cell, plan):
     if lookup:
         flags.add("--ngram")
         values.update({"--draft": "3", "--ngram-min-match": "3"})
+    if cell["mode"] == "layer2":
+        flags.add("--layer2-cache")
     args = iter(argv[1:])
     for arg in args:
         if arg in flags:
@@ -249,37 +251,38 @@ def pair_reduction(plain, lookup):
     return reduction(per_id(plain), per_id(lookup))
 
 
-def summarize(rows):
+def summarize(rows, candidate="ngram", threshold=15, extra_fields=()):
     ref, = (r for r in rows if r["kind"] == "native")
     guests = [r for r in rows if r["kind"] == "guest"]
     for g in guests:
         g["matches_reference_ids"] = g["output_ids"] == ref["output_ids"] if not g["issues"] and not ref["issues"] else None
     pairs, changes = [], []
     for rep in (1, 2):
-        p, n = [next(r for r in guests if r["mode"] == mode and r["repeat"] == rep) for mode in ("plain", "ngram")]
+        p, n = [next(r for r in guests if r["mode"] == mode and r["repeat"] == rep) for mode in ("plain", candidate)]
         delta = pair_reduction(p, n)
         changes.append(delta)
-        pairs.append({"repeat": rep, "plain_id": p["id"], "ngram_id": n["id"], "decode_reduction_percent": as_float(delta)})
+        pairs.append({"repeat": rep, "plain_id": p["id"], candidate + "_id": n["id"], "decode_reduction_percent": as_float(delta)})
     med = median(changes) if None not in changes else None
     arms = {}
-    for mode in ("plain", "ngram"):
+    for mode in ("plain", candidate):
         samples = [r for r in guests if r["mode"] == mode]
         arm = {"run_ids": [r["id"] for r in samples]}
         for field in ("output_tokens","decode_bytes_per_emitted_id","decode_bytes","prefill_bytes","drafted_tokens",
                       "accepted_tokens","unaccepted_draft_tokens","drafted_steps","verify_decodes","first_event_s","first_visible_s","last_visible_s",
-                      "process_exit_s","load_s","prefill_s","peak_rss_kib","decode_tokens_per_s"):
+                      "process_exit_s","load_s","prefill_s","peak_rss_kib","decode_tokens_per_s") + extra_fields:
             values = [r.get(field) for r in samples]
             arm["median_" + field] = median(values) if all(not r["issues"] for r in samples) and all(number(v) for v in values) else None
         arms[mode] = arm
     return {"pairs": pairs, "median_paired_decode_reduction_percent": as_float(med),
-            "at_least_15_percent": med >= 15 if med is not None else None,
-            "below_15_percent": med < 15 if med is not None else None, "arms": arms,
+            f"at_least_{threshold}_percent": med >= threshold if med is not None else None,
+            f"below_{threshold}_percent": med < threshold if med is not None else None, "arms": arms,
             "all_guest_ids_match_reference": conjunction(r["matches_reference_ids"] for r in guests),
             "all_exact_gold": conjunction(r.get("exact_gold") if not r["issues"] else None for r in rows),
             "all_ended_below_cap": conjunction(r.get("natural_stop") if not r["issues"] else None for r in rows)}
 
 
-def analyze(plan_path, plan_digest, raw_dir):
+def read_study(plan_path, plan_digest, raw_dir):
+    """Audit the shared controls, engine events and guest receipts for paired decode trials."""
     payload = plan_path.read_bytes()
     demand(sha(payload) == plan_digest, "Frozen plan digest mismatch")
     plan = json.loads(payload)
@@ -309,15 +312,19 @@ def analyze(plan_path, plan_digest, raw_dir):
                      if r["kind"] == "guest" and not r["issues"]}
     for r in rows:
         if len(settings_seen) > 1 and r.get("fixed_guest_settings"):
-            r["issues"].append("Effective guest settings vary outside the registered draft treatment")
+            r["issues"].append("Effective guest settings vary outside the registered treatment")
         r.pop("fixed_guest_settings", None)
-    by_prompt = {}
     for name in plan["prompts"]:
         subset = [r for r in rows if r["prompt"] == name]
         if len({r["prompt_tokens"] for r in subset if not r["issues"]}) > 1:
             for r in subset:
                 r["issues"].append("Rendered input length differs between runs of the same prompt")
-        by_prompt[name] = summarize(subset)
+    return plan, manifest, rows, records
+
+
+def analyze(plan_path, plan_digest, raw_dir):
+    plan, manifest, rows, records = read_study(plan_path, plan_digest, raw_dir)
+    by_prompt = {name: summarize([r for r in rows if r["prompt"] == name]) for name in plan["prompts"]}
     quote, structured = by_prompt["signed_notice"], by_prompt["branch_rota"]
     q, s = [d["median_paired_decode_reduction_percent"] for d in (quote, structured)]
     parity = conjunction(d["all_guest_ids_match_reference"] for d in by_prompt.values())
