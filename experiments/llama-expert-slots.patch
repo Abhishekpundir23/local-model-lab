@@ -1,0 +1,58 @@
+diff --git a/ggml/include/ggml-cpu.h b/ggml/include/ggml-cpu.h
+--- a/ggml/include/ggml-cpu.h
++++ b/ggml/include/ggml-cpu.h
+@@ -150,6 +150,12 @@
+     // respect to concurrent graph computation - register before compute starts.
+     GGML_BACKEND_API void ggml_cpu_set_expert_ready_hook(ggml_cpu_expert_ready_hook_t hook, void * user_data);
+ 
++    // Resolve a logical expert to its weight slice for single-threaded CPU mul_mat_id.
++    // The returned slice must keep src0's row layout and remain valid through the op.
++    // Register on the compute thread and pass NULL to restore ordinary addressing.
++    typedef const void * (*ggml_cpu_expert_data_hook_t)(const struct ggml_tensor * src0, int expert, void * user_data);
++    GGML_BACKEND_API void ggml_cpu_set_expert_data_hook(ggml_cpu_expert_data_hook_t hook, void * user_data);
++
+     GGML_BACKEND_API void ggml_cpu_fp32_to_fp32(const float *,       float *, int64_t);
+     GGML_BACKEND_API void ggml_cpu_fp32_to_i32 (const float *,     int32_t *, int64_t);
+     GGML_BACKEND_API void ggml_cpu_fp32_to_fp16(const float *, ggml_fp16_t *, int64_t);
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -63,6 +63,14 @@
+ void ggml_cpu_set_expert_ready_hook(ggml_cpu_expert_ready_hook_t hook, void * user_data) {
+     g_expert_ready_hook      = hook;
+     g_expert_ready_hook_data = user_data;
++}
++
++static _Thread_local ggml_cpu_expert_data_hook_t expert_data_hook = NULL;
++static _Thread_local void * expert_data_context = NULL;
++
++void ggml_cpu_set_expert_data_hook(ggml_cpu_expert_data_hook_t hook, void * user_data) {
++    expert_data_hook    = hook;
++    expert_data_context = user_data;
+ }
+ 
+ // Note: once we move threading into a separate C++ file
+@@ -1668,7 +1676,13 @@
+             g_expert_ready_hook(src0, cur_a, g_expert_ready_hook_data);
+         }
+ 
+-        const char * src0_cur = (const char *) src0->data + cur_a * nb02;
++        const char * src0_cur;
++        if (expert_data_hook) {
++            src0_cur = expert_data_hook(src0, cur_a, expert_data_context);
++            GGML_ASSERT(src0_cur != NULL);
++        } else {
++            src0_cur = (const char *) src0->data + cur_a * nb02;
++        }
+         const void * wdata = (src1->type == vec_dot_type) ? src1->data : params->wdata;
+         const size_t row_size = ggml_row_size(vec_dot_type, ne10);
+ 
+@@ -3336,6 +3350,8 @@
+ 
+     GGML_ASSERT(cplan);
+     GGML_ASSERT(cplan->n_threads > 0);
++    // Only worker zero runs on the thread that installed the slice resolver.
++    GGML_ASSERT(!expert_data_hook || cplan->n_threads == 1);
+     GGML_ASSERT(cplan->work_size == 0 || cplan->work_data != NULL);
+ 
+     int n_threads                               = cplan->n_threads;

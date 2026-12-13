@@ -21,6 +21,7 @@ SLOTS = 2
 PAYLOAD = SLOTS * ONE_PER_LAYER
 PLAIN_STEP = 6 * ONE_PER_LAYER
 LOOKUPS_PER_STEP = 6 * (SMALL_LAYERS + LARGE_LAYERS)
+POOL_SLOTS = SLOTS * (SMALL_LAYERS + LARGE_LAYERS) + (6 - SLOTS)
 
 
 def decode_diagnostics(samples):
@@ -47,19 +48,7 @@ def decode_diagnostics(samples):
             "mean_later_reader_ms": after_first("io_ms")}
 
 
-def check_cache(row, guest, samples):
-    """Reconcile all hit reports with the reader charges for individual emitted IDs."""
-    stderr = guest["engine_raw"]["stderr"]
-    measured = guest["measurement"].get("layer2_cache")
-    # Every decode call emits one ID in this experiment. Preserve its actual buffered bytes.
-    reads = [g["aligned_reader_bytes"] for g in row.pop("groups")]
-    row["reader_bytes_by_step"] = reads if row["kind"] == "guest" else None
-    if row["mode"] == "plain":
-        demand(measured is None and "bmoe: layer2" not in stderr, "Layer cache active in control")
-        if row["kind"] == "guest":
-            demand(all(b == PLAIN_STEP for b in reads), "Plain step did not read the full routed payload")
-        return
-
+def packed_counters(stderr, measured, n):
     lines = re.findall(r"^bmoe: layer2 slots=(\d+) payload_bytes=(\d+) lookups=(\d+) "
                        r"hits=(\d+) restored_bytes=(\d+) saved_bytes=(\d+)$", stderr, re.M)
     demand(len(lines) == 1, "Expected one layer-cache summary")
@@ -69,7 +58,53 @@ def check_cache(row, guest, samples):
     demand(cache["slots"] == SLOTS and cache["payload_bytes"] == PAYLOAD <= 320 * 2**20,
            "Incorrect slot count or packed allocation")
 
+    restored, saved = cache["restored_bytes"], cache["saved_bytes"]
+    # An entry already in the retained pair can stay in place, avoiding a second copy.
+    demand(PAYLOAD <= saved and 0 <= n * PAYLOAD - saved <= restored, "Impossible cache write volume")
+    copy = re.findall(r"^bmoe: layer2_copy_ns=(\d+)$", stderr, re.M)
+    demand(len(copy) == 1, "Missing or duplicated copy timer")
+    return cache, restored, {"copy_ns": int(copy[0]), "copy_ms_per_emitted_id": int(copy[0]) / (n * 1e6),
+                             "total_copy_bytes": restored + saved}
+
+
+def inplace_counters(stderr, measured, n):
+    lines = re.findall(r"^bmoe: inplace slots=(\d+) pool_slots=(\d+) pool_bytes=(\d+) lookups=(\d+) "
+                       r"hits=(\d+) reused_bytes=(\d+) mapped_slices=(\d+) copied_bytes=(\d+)$", stderr, re.M)
+    demand(len(lines) == 1, "Expected one in-place summary")
+    keys = ("slots", "pool_slots", "pool_bytes", "lookups", "hits", "reused_bytes", "mapped_slices", "copied_bytes")
+    cache = dict(zip(keys, map(int, lines[0])))
+    demand(cache == measured, "Observer disagrees with in-place counters")
+    # Four active work slots and two leases for each routed layer share the existing buffers.
+    demand(cache["slots"] == SLOTS and cache["pool_slots"] == POOL_SLOTS
+           and cache["pool_bytes"] == POOL_SLOTS * LARGE_BYTES, "Wrong in-place pool layout")
+    demand(cache["mapped_slices"] == 3 * LOOKUPS_PER_STEP * n and cache["copied_bytes"] == 0,
+           "Missing projection mapping or unexpected cache copy")
+    return cache, cache["reused_bytes"], {"total_copy_bytes": cache["copied_bytes"]}
+
+
+def check_cache(row, guest, samples):
+    """Reconcile all hit reports with the reader charges for individual emitted IDs."""
+    stderr = guest["engine_raw"]["stderr"]
+    packed = guest["measurement"].get("layer2_cache")
+    inplace = guest["measurement"].get("inplace_cache")
+    # Every decode call emits one ID in this experiment. Preserve its actual buffered bytes.
+    reads = [g["aligned_reader_bytes"] for g in row.pop("groups")]
+    row["reader_bytes_by_step"] = reads if row["kind"] == "guest" else None
+    if row["mode"] != "inplace":
+        demand(inplace is None and "bmoe: inplace" not in stderr, "Unexpected in-place cache")
+    if row["mode"] == "plain":
+        demand(packed is None and "bmoe: layer2" not in stderr, "Layer cache active in control")
+        if row["kind"] == "guest":
+            demand(all(b == PLAIN_STEP for b in reads), "Plain step did not read the full routed payload")
+        return
     n = row["output_tokens"]
+    if row["mode"] == "inplace":
+        demand(packed is None and "bmoe: layer2 slots=" not in stderr and "bmoe: layer2_copy_ns=" not in stderr,
+               "Packed cache counters present in in-place arm")
+        cache, reused, transfers = inplace_counters(stderr, inplace, n)
+    else:
+        cache, reused, transfers = packed_counters(stderr, packed, n)
+    demand(row["decode_bytes"] + reused == PLAIN_STEP * n, "Reused bytes do not explain reader reduction")
     steps = re.findall(r"^bmoe: layer2_step step=(\d+) hits=(\d+)$", stderr, re.M)
     demand([int(i) for i, _ in steps] == list(range(1, n + 1)), "Missing or duplicate step evidence")
     hits = [int(count) for _, count in steps]
@@ -90,17 +125,10 @@ def check_cache(row, guest, samples):
         large, remainder = divmod(extra, LARGE_BYTES - SMALL_BYTES)
         demand(remainder == 0 and 0 <= large <= SLOTS * LARGE_LAYERS
                and 0 <= count - large <= SLOTS * SMALL_LAYERS, "Impossible hit/reader byte combination")
-    restored, saved = cache["restored_bytes"], cache["saved_bytes"]
-    demand(row["decode_bytes"] + restored == PLAIN_STEP * n, "Restored bytes do not explain reader reduction")
-    # An entry already in the retained pair can stay in place, avoiding a second copy.
-    demand(PAYLOAD <= saved and 0 <= n * PAYLOAD - saved <= restored, "Impossible cache write volume")
-    copy = re.findall(r"^bmoe: layer2_copy_ns=(\d+)$", stderr, re.M)
-    demand(len(copy) == 1, "Missing or duplicated copy timer")
-    row.update(cache_hits_by_step=hits, **cache, cache_hit_pct=hit_pct, copy_ns=int(copy[0]),
-               copy_ms_per_emitted_id=int(copy[0]) / (n * 1e6), total_copy_bytes=restored + saved)
+    row.update(cache_hits_by_step=hits, **cache, cache_hit_pct=hit_pct, **transfers)
 
 
-def score_prompt(rows):
+def score_prompt(rows, candidate="layer2"):
     guests = [r for r in rows if r["kind"] == "guest"]
     valid = [r for r in guests if not r["issues"] and not r["io_issues"]]
     if len({r["prefill_bytes"] for r in valid}) > 1:
@@ -110,12 +138,14 @@ def score_prompt(rows):
               "lookups", "cache_hit_pct", "payload_bytes", "saved_bytes", "restored_bytes", "total_copy_bytes",
               "copy_ms_per_emitted_id", "first_step_mgmt_ms", "mean_later_mgmt_ms", "mean_later_reader_ms",
               "max_sampled_decode_anon_mib")
-    result = summarize(rows, candidate="layer2", threshold=8, extra_fields=fields)
+    if candidate == "inplace":
+        fields += ("pool_bytes", "pool_slots", "mapped_slices", "reused_bytes")
+    result = summarize(rows, candidate=candidate, threshold=8, extra_fields=fields)
     indexed = {r["id"]: r for r in guests}
     for field in ("peak_rss_kib", "max_sampled_decode_rss_mib", "max_sampled_decode_anon_mib"):
         differences = []
         for pair in result["pairs"]:
-            plain, cached = indexed[pair["plain_id"]], indexed[pair["layer2_id"]]
+            plain, cached = indexed[pair["plain_id"]], indexed[pair[candidate + "_id"]]
             if all(not r["issues"] and number(r.get(field)) for r in (plain, cached)):
                 difference = cached[field] - plain[field]
                 pair["added_" + field] = difference
@@ -124,7 +154,7 @@ def score_prompt(rows):
     return result
 
 
-def analyze(plan_path, plan_digest, raw_dir):
+def read_cache_study(plan_path, plan_digest, raw_dir):
     plan, manifest, rows, records = read_study(plan_path, plan_digest, raw_dir)
     settings = plan["settings"]
     demand(settings["layer_slots"] == SLOTS and settings["layer_payload_limit_mib"] == 320
@@ -147,6 +177,12 @@ def analyze(plan_path, plan_digest, raw_dir):
                 check_cache(row, guest, samples)
             except (ValueError, KeyError, TypeError, IndexError) as exc:
                 row["io_issues"].append(str(exc))
+    return plan, manifest, rows, records
+
+
+def analyze(plan_path, plan_digest, raw_dir):
+    plan, manifest, rows, records = read_cache_study(plan_path, plan_digest, raw_dir)
+    demand("inplace" not in plan["settings"], "Use slots_summary.py for the in-place comparison")
     prompts = {name: score_prompt([r for r in rows if r["prompt"] == name]) for name in plan["prompts"]}
     parity = conjunction(p["all_guest_ids_match_reference"] for p in prompts.values())
     threshold = conjunction(p["at_least_8_percent"] for p in prompts.values())

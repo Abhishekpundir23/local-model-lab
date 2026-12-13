@@ -27,8 +27,11 @@ def main():
                    help="maximum tokens in one prompt compute microbatch (default 16)")
     p.add_argument("--ngram-draft", type=int, metavar="N",
                    help="verify up to N prompt-lookup draft tokens after a three-token match")
-    p.add_argument("--layer2-cache", action="store_true",
-                   help="retain two experts per routed layer between consecutive decode steps")
+    cache = p.add_mutually_exclusive_group()
+    cache.add_argument("--layer2-cache", action="store_true",
+                       help="retain two experts per layer in separate buffers between decode steps")
+    cache.add_argument("--layer2-inplace", action="store_true",
+                       help="retain two experts per layer directly in the shared work buffers")
     p.add_argument("--cache-mib", type=int, default=2048)
     p.add_argument("--cache-policy", choices=("lru", "slru", "srrip", "slru8", "lru8-decode"),
                    help="request and verify a policy on a cache-policy-enabled streaming engine")
@@ -47,8 +50,11 @@ def main():
         p.error("--ngram-draft must be between 1 and 8 and smaller than --ubatch")
     if args.cache_policy and (args.mode != "stream" or args.cache_mib == 0):
         p.error("--cache-policy requires streaming mode and a nonzero cache")
-    if args.layer2_cache and (args.mode != "stream" or args.cache_mib or args.ngram_draft is not None):
-        p.error("--layer2-cache requires stream mode, --cache-mib 0 and plain single-token decoding")
+    if (args.layer2_cache or args.layer2_inplace) and (
+            args.mode != "stream" or args.cache_mib or args.ngram_draft is not None):
+        p.error("the two-expert layer caches require stream mode, --cache-mib 0 and plain single-token decoding")
+    if args.layer2_inplace and (args.threads != 1 or not args.buffered_experts):
+        p.error("--layer2-inplace requires --threads 1 and --buffered")
     if args.raw_dir:
         args.raw_dir.mkdir(parents=True, exist_ok=True)
         if any((args.raw_dir / name).exists() for name in ("engine.stdout", "engine.stderr", "engine.csv")):
@@ -76,6 +82,8 @@ def main():
                 cmd += ["--cache-policy", args.cache_policy]
             if args.layer2_cache:
                 cmd.append("--layer2-cache")
+            elif args.layer2_inplace:
+                cmd.append("--layer2-inplace")
         if args.ngram_draft is not None:
             cmd += ["--ngram", "--draft", str(args.ngram_draft), "--ngram-min-match", "3"]
         # Disallow process-environment overrides of this experiment's configuration.
@@ -191,6 +199,17 @@ def main():
             report["layer2_cache"] = dict(zip(counters, map(int, layer2[0])))
             if report["layer2_cache"]["slots"] != 2 or not prefill:
                 raise SystemExit("incorrect layer cache size or missing prefill measurements")
+        inplace = re.findall(r"^bmoe: inplace slots=(\d+) pool_slots=(\d+) pool_bytes=(\d+) lookups=(\d+) "
+                             r"hits=(\d+) reused_bytes=(\d+) mapped_slices=(\d+) copied_bytes=(\d+)$", stderr, re.M)
+        if len(inplace) != int(args.layer2_inplace):
+            raise SystemExit("unexpected or missing in-place cache counters")
+        if args.layer2_inplace:
+            counters = ("slots", "pool_slots", "pool_bytes", "lookups", "hits", "reused_bytes",
+                        "mapped_slices", "copied_bytes")
+            values = dict(zip(counters, map(int, inplace[0])))
+            if values["slots"] != 2 or values["pool_slots"] != 56 or not prefill:
+                raise SystemExit("incorrect in-place cache size or missing prefill measurements")
+            report["inplace_cache"] = values
         if args.raw_dir:
             report["token_arrivals_s"] = arrivals
         if args.ngram_draft is not None or args.raw_dir:

@@ -1,0 +1,466 @@
+diff --git a/cli/main.cpp b/cli/main.cpp
+--- a/cli/main.cpp
++++ b/cli/main.cpp
+@@ -439,6 +439,7 @@
+         "      --cache-mb N|auto   LRU expert cache budget in MiB (0=off, or >=%d); auto=size to device\n"
+         "      --cache-policy P    expert cache: lru (default), slru or slru8 (eight-token admission)\n"
+         "      --layer2-cache      keep two routed experts per layer for the next generated token\n"
++        "      --layer2-inplace    reuse two experts per layer in shared slots (greedy, -t 1, --no-odirect)\n"
+         "      --cache-floor-mb N  with --cache-mb auto: RAM to leave free (default 1536)\n"
+         "      --cache-ceil-mb N   with --cache-mb auto: upper bound on the budget (0 = no cap)\n"
+         "      --io-threads N      parallel expert-read lanes [1..%d] (default 4)\n"
+@@ -635,6 +636,8 @@
+             cfg.moe.enabled = true;
+         else if (a == "--layer2-cache")
+             cfg.moe.layer2_cache = true;
++        else if (a == "--layer2-inplace")
++            cfg.moe.layer2_inplace = true;
+         else if (a == "--cache-mb") {
+             const std::string v = next("--cache-mb");
+             if (v == "auto")
+@@ -740,8 +743,8 @@
+         return 1;
+     }
+ 
+-    if (cfg.moe.layer2_cache && (session_mode || !cfg.chatml)) {
+-        std::fprintf(stderr, "bmoe: --layer2-cache requires one-shot --chatml\n");
++    if (cfg.moe.uses_layer2() && (session_mode || !cfg.chatml)) {
++        std::fprintf(stderr, "bmoe: layer2 requires one-shot --chatml\n");
+         return 2;
+     }
+     ValidationResult vr = validate(cfg);
+diff --git a/core/include/bmoe/config.h b/core/include/bmoe/config.h
+--- a/core/include/bmoe/config.h
++++ b/core/include/bmoe/config.h
+@@ -46,6 +46,8 @@
+     // so validate() rejects the 1..cache_min_mb-1 band unless force_cache is set.
+     int cache_mb = 0;
+     bool layer2_cache = false; // keep two experts per layer in packed storage during decode
++    bool layer2_inplace = false; // retain two experts per layer in the shared projection buffers
++    bool uses_layer2() const { return layer2_cache || layer2_inplace; }
+     bool eight_token_admission = false; // retain a missed layer-expert only after recent demand
+     bool segmented_lru = false; // protect repeated demand hits in up to 80% of the cache bytes
+ 
+diff --git a/core/src/config.cpp b/core/src/config.cpp
+--- a/core/src/config.cpp
++++ b/core/src/config.cpp
+@@ -5,7 +5,9 @@
+ namespace bmoe {
+ 
+ const char * admission_config_error(const MoeStreamConfig & moe, const SpecConfig & spec, int n_ubatch) {
+-    if (moe.layer2_cache && (!moe.enabled || moe.cache_mb != 0 || moe.cache_auto || moe.segmented_lru ||
++    if (moe.layer2_inplace && (moe.layer2_cache || moe.o_direct))
++        return "layer2-inplace requires buffered reads and excludes layer2-cache";
++    if (moe.uses_layer2() && (!moe.enabled || moe.cache_mb != 0 || moe.cache_auto || moe.segmented_lru ||
+                              moe.overlap || moe.io_two_wave || moe.prefetch_layers || moe.predict_prefetch ||
+                              moe.route_ahead || moe.load_all || moe.drop_cold_frac != 0.0f || spec.enabled()))
+         return "layer2 requires serial demand-only expert streaming, zero LRU budget and no speculation or dropping";
+diff --git a/core/src/engine/session.cpp b/core/src/engine/session.cpp
+--- a/core/src/engine/session.cpp
++++ b/core/src/engine/session.cpp
+@@ -373,6 +373,8 @@
+     };
+ 
+     if (const char * reason = admission_config_error(cfg.moe, cfg.spec, cfg.n_ubatch)) return fail(reason);
++    if (cfg.moe.layer2_inplace && (cfg.n_threads != 1 || cfg.sampling.temp != 0.0f || !cfg.chatml))
++        return fail("layer2-inplace requires one CPU thread, temperature zero and ChatML");
+ 
+     // Create the session first so its Impl destructor owns backend teardown from this point
+     // on: any failure below returns nullptr, destroying `self`, which frees the backend once.
+@@ -642,7 +644,7 @@
+             }
+         }
+         if (n_bound == 0) return fail("no MoE expert tensors captured — is this a MoE model?");
+-        if (cfg.moe.layer2_cache && (im.arch != "deepseek2" || n_bound != 26 || n_expert != 64 ||
++        if (cfg.moe.uses_layer2() && (im.arch != "deepseek2" || n_bound != 26 || n_expert != 64 ||
+                                      gguf().n_expert_used != 6 || cfg.n_expert_used > 0))
+             return fail("layer2 requires the Kimi-VL-A3B routing layout with its native six experts");
+ 
+@@ -841,7 +843,7 @@
+     Impl & im = *impl_;
+     const MoeStreamConfig & moe = im.cfg.moe;
+     llama_context * ctx = im.ctx.get();
+-    if (moe.layer2_cache) im.source.clear_layer2();
++    if (moe.uses_layer2()) im.source.clear_layer2();
+ 
+     // Before anything is written about what this run did, say what it was.
+     if (sink && !im.info_sent) {
+@@ -1133,7 +1135,8 @@
+         std::fprintf(stderr, "bmoe: expert prefill read_bytes=%llu\n",
+                      static_cast<unsigned long long>(st0.read_bytes - prefill_start_bytes));
+         im.source.report_admission("prefill");
+-        if (moe.layer2_cache && !im.source.begin_layer2()) return fail("layer2 allocation failed");
++        if (moe.uses_layer2() && !im.source.begin_layer2(moe.layer2_inplace))
++            return fail("layer2 initialization failed");
+         tally.prev_bytes = (long long) st0.read_bytes;
+         tally.prev_io_s = st0.read_seconds;
+         tally.prev_mgmt_s = st0.mgmt_seconds;
+@@ -1264,7 +1267,9 @@
+         const double overhead = secs(loop_mark, s0); // everything since the previous decode returned
+         loop_overhead_s += overhead;
+         trace_begin(n_past, /*n_tokens*/ 1 + n_draft, /*phase*/ 1);
++        if (moe.layer2_inplace) im.source.set_inplace_hook(true);
+         int dec = llama_decode(ctx, step);
++        if (moe.layer2_inplace) im.source.set_inplace_hook(false);
+         auto s1 = clock_t_::now();
+         loop_mark = s1; // the next token's overhead is measured from here
+         const uint64_t f1 = pio::major_faults();
+@@ -1274,11 +1279,12 @@
+                 res.cancelled = true;
+                 break;
+             }
++            if (moe.layer2_inplace && im.source.fatal()) return fail("in-place expert read or mapping failed");
+             if (moe.overlap && im.source.fatal()) return fail("expert stream I/O failed during overlap decode");
+             return fail("decode failed during generation");
+         }
+         trace_flush(); // outside the s0..s1 bracket: the trace's own writes must not bill wall_ms
+-        if (moe.layer2_cache && !im.source.finish_layer2_step(n_gen + 1))
++        if (moe.uses_layer2() && !im.source.finish_layer2_step(n_gen + 1))
+             return fail("layer2 requires one complete six-expert routing per layer and token");
+         ++im.mtp_decodes;
+ 
+@@ -1448,7 +1454,7 @@
+     s.cpu_s_per_token = n_gen ? tally.cpu_seconds / n_gen : 0.0;
+     if (moe.enabled) {
+         im.source.report_admission("complete");
+-        if (moe.layer2_cache) im.source.report_layer2();
++        if (moe.uses_layer2()) im.source.report_layer2();
+         IExpertSource::Stats st = im.source.stats();
+         s.moe_read_mib = tally.read_bytes / (1024.0 * 1024.0);
+         s.moe_io_seconds = tally.io_seconds;
+diff --git a/core/src/moe/expert_stream_source.cpp b/core/src/moe/expert_stream_source.cpp
+--- a/core/src/moe/expert_stream_source.cpp
++++ b/core/src/moe/expert_stream_source.cpp
+@@ -133,6 +133,7 @@
+         // slices are ever valid. Absent slots (max_full[p] == 0) get no buffer.
+         for (int p = 0; p < MoeRecipe::max_exps; ++p) {
+             if (max_full[p] == 0) continue;
++            slot_stride_[p] = max_full[p] / n_expert_;
+             slot_[p] = pio::alloc_aligned(align_, max_full[p]);
+             if (!slot_[p]) {
+                 std::fprintf(stderr, "bmoe: slot alloc %zu failed\n", max_full[p]);
+@@ -918,17 +919,37 @@
+ 
+ void ExpertStreamSource::clear_layer2() {
+     layer2_.clear(); // Empty during prompt processing, including any single-token tail.
++    inplace_ = false;
++    batch_ = {};
++    for (auto & tag : tags_) tag = {};
++    reused_bytes_ = mapped_slices_ = 0;
+     layer2_payload_ = 0;
+     layer2_step_ = 0;
+     layer2_restored_ = layer2_saved_ = layer2_copy_ns_ = 0;
+     chits_ = clookups_ = layer2_prior_hits_ = 0;
+ }
+ 
+-bool ExpertStreamSource::begin_layer2() {
++bool ExpertStreamSource::begin_layer2(bool inplace) {
++    inplace_ = inplace;
++    int next = 0;
++    if (inplace_) {
++        static_assert(MoeRecipe::max_exps == 3, "in-place mapping requires split projections");
++        if (n_expert_ != 64 || cache_max_ || load_all_ || overlap_) return false;
++        for (int p = 0; p < 3; ++p) {
++            if (!slot_[p] || !slot_stride_[p]) return false;
++            layer2_payload_ += pool_slots * slot_stride_[p];
++        }
++    }
+     layer2_.resize(n_layer_);
+     for (int il = 0; il < n_layer_; ++il) {
+         if (!layers_[il].bound) continue;
+         const size_t bytes = entry_bytes(il);
++        if (inplace_) {
++            for (const auto & proj : layers_[il].proj)
++                if (!proj.tensor || !proj.nb2) return false;
++            for (auto & slot : layer2_[il].slots) slot.physical = next++;
++            continue;
++        }
+         for (auto & slot : layer2_[il].slots) {
+             slot.data.reset(new (std::nothrow) char[bytes]);
+             if (!slot.data) {
+@@ -938,10 +959,107 @@
+             layer2_payload_ += bytes;
+         }
+     }
++    if (inplace_) {
++        for (auto & physical : scratch_) physical = next++;
++        if (next != pool_slots) return false;
++    }
+     return true;
+ }
+ 
+-// The GGML matmul always consumes canonical slots. Copy only this expert's
++char * ExpertStreamSource::slot_address(int p, int physical) const {
++    // Projection sizes can vary between layers. A fixed maximum stride prevents
++    // writes to a large slice from overlapping a retained, smaller slice.
++    return static_cast<char *>(slot_[p]) + physical * slot_stride_[p];
++}
++
++bool ExpertStreamSource::plan_inplace(int il, const int32_t * ids) {
++    if (batch_.layer >= 0 && batch_.consumed != all_slices) return false;
++    batch_ = {};
++    for (int i = 0; i < 6; ++i) {
++        if (ids[i] < 0 || ids[i] >= n_expert_ || std::find(ids, ids + i, ids[i]) != ids + i) return false;
++        batch_.ids[i] = ids[i];
++        batch_.physical[i] = -1;
++    }
++
++    // Reserve hits at ANY rank before assigning a single miss. Even if both
++    // old selections moved to the tail, their bytes must survive this matmul.
++    int free_slots[6], nfree = 0;
++    for (const auto & old : layer2_[il].slots) {
++        if (old.physical < 0 || old.physical >= pool_slots) return false;
++        const auto & tag = tags_[old.physical];
++        if (layer2_step_ && (old.id < 0 || !tag.retained || tag.layer != il || tag.expert != old.id)) return false;
++        const auto rank = std::find(ids, ids + 6, old.id) - ids;
++        if (rank < 6) {
++            if (batch_.physical[rank] != -1) return false;
++            batch_.physical[rank] = old.physical;
++        } else {
++            free_slots[nfree++] = old.physical;
++        }
++    }
++    for (int physical : scratch_) {
++        if (physical < 0 || physical >= pool_slots || tags_[physical].retained) return false;
++        free_slots[nfree++] = physical;
++    }
++    uint64_t occupied = 0;
++    for (int & physical : batch_.physical) {
++        if (physical == -1) {
++            if (!nfree) return false;
++            physical = free_slots[--nfree];
++        }
++        const uint64_t bit = uint64_t{1} << physical;
++        if (occupied & bit) return false;
++        occupied |= bit;
++    }
++    return nfree == 0;
++}
++
++void ExpertStreamSource::publish_inplace(int il) {
++    auto & layer = layer2_[il];
++    for (int i = 0; i < 6; ++i) {
++        const int physical = batch_.physical[i];
++        tags_[physical] = {il, batch_.ids[i], i < 2};
++        if (i < 2) {
++            layer.slots[i].id = batch_.ids[i];
++            layer.slots[i].physical = physical;
++        } else {
++            scratch_[i - 2] = physical;
++        }
++    }
++    layer.last_step = layer2_step_ + 1;
++    batch_.layer = il;
++}
++
++void ExpertStreamSource::set_inplace_hook(bool enable) {
++    ggml_cpu_set_expert_data_hook(enable ? resolve_slice : nullptr, enable ? this : nullptr);
++}
++
++// The graph still routes by original expert ID. Only the base address consumed
++// by the single-threaded CPU kernel changes, once per projection and expert.
++const void * ExpertStreamSource::resolve_slice(const ggml_tensor * tensor, int expert, void * user_data) {
++    auto & s = *static_cast<ExpertStreamSource *>(user_data);
++    auto & b = s.batch_;
++    if (s.inplace_ && !s.fatal() && b.layer >= 0) {
++        for (int p = 0; p < 3; ++p) {
++            if (s.layers_[b.layer].proj[p].tensor != tensor) continue;
++            for (int i = 0; i < 6; ++i) {
++                if (b.ids[i] != expert) continue;
++                const int physical = b.physical[i];
++                const auto & tag = s.tags_[physical];
++                const unsigned bit = 1u << (3 * i + p);
++                if (tag.layer != b.layer || tag.expert != expert || (b.consumed & bit)) break;
++                b.consumed |= bit;
++                ++s.mapped_slices_;
++                return s.slot_address(p, physical);
++            }
++            break;
++        }
++    }
++    std::fprintf(stderr, "bmoe: invalid in-place mapping for layer=%d expert=%d\n", b.layer, expert);
++    s.fatal_.store(true);
++    return nullptr; // kernel must reject an unpublished, stale or duplicate mapping
++}
++
++// In packed mode GGML consumes canonical slots. Copy only this expert's
+ // projection slices, packed back-to-back with their layer's actual strides.
+ void ExpertStreamSource::transfer_expert(int il, int id, KeptExpert & kept, bool restore) {
+     char * packed = kept.data.get();
+@@ -978,6 +1096,11 @@
+ 
+ bool ExpertStreamSource::finish_layer2_step(int step) {
+     if (step != layer2_step_ + 1 || fatal()) return false;
++    if (inplace_ && (batch_.consumed != all_slices || clookups_ != 26LL * 6 * step ||
++                     mapped_slices_ != 3 * clookups_ || chits_ - layer2_prior_hits_ > (step == 1 ? 0 : 52))) {
++        fatal_.store(true);
++        return false;
++    }
+     for (int il = 0; il < n_layer_; ++il)
+         if (layers_[il].bound && layer2_[il].last_step != step) return false;
+     std::fprintf(stderr, "bmoe: layer2_step step=%d hits=%lld\n", step, chits_ - layer2_prior_hits_);
+@@ -987,6 +1110,13 @@
+ }
+ 
+ void ExpertStreamSource::report_layer2() const {
++    if (inplace_) {
++        std::fprintf(stderr,
++                     "bmoe: inplace slots=2 pool_slots=%d pool_bytes=%zu lookups=%lld hits=%lld reused_bytes=%lld "
++                     "mapped_slices=%lld copied_bytes=0\n",
++                     pool_slots, layer2_payload_, clookups_, chits_, reused_bytes_, mapped_slices_);
++        return;
++    }
+     std::fprintf(stderr,
+                  "bmoe: layer2 slots=2 payload_bytes=%zu lookups=%lld hits=%lld restored_bytes=%lld saved_bytes=%lld\n",
+                  layer2_payload_, clookups_, chits_, layer2_restored_, layer2_saved_);
+@@ -1091,6 +1221,10 @@
+     // Cache-management work (vm commit + LRU bookkeeping, then eviction below) is timed into
+     // mgmt_ns_ so the metrics can split it out of the compute residual instead of hiding it there.
+     const auto tm0 = clock_t_::now();
++    if (inplace_ && !plan_inplace(il, ids)) {
++        fatal_.store(true);
++        return false;
++    }
+ 
+     // Integrate / discard any speculative prefetch before this layer's real staging touches the
+     // cache. After this returns no spec read is in flight and completed ones are resident hits. The
+@@ -1104,13 +1238,16 @@
+         if (last_il_ < 0 || il <= last_il_) ++admission_step_;
+     }
+ 
+-    auto stage = [&](int e) -> bool {
++    auto stage = [&](int e, int rank) -> bool {
+         if (cache_max_ == 0) {
+             if (keep_two) {
+                 ++clookups_;
+                 for (auto & kept : layer2_[il].slots) {
+                     if (kept.id != e) continue;
+-                    transfer_expert(il, e, kept, true);
++                    if (inplace_)
++                        reused_bytes_ += entry_bytes(il);
++                    else
++                        transfer_expert(il, e, kept, true);
+                     ++chits_;
+                     return true;
+                 }
+@@ -1118,7 +1255,8 @@
+             for (int p = 0; p < MoeRecipe::max_exps; ++p) {
+                 const uint64_t slice = L.proj[p].nb2;
+                 if (slice == 0) continue; // absent slot in a fused layout
+-                jobs_.push_back({(char *) slot_[p] + (uint64_t) e * slice, L.proj[p].file_off + (uint64_t) e * slice,
++                char * dst = inplace_ ? slot_address(p, batch_.physical[rank]) : (char *) slot_[p] + e * slice;
++                jobs_.push_back({dst, L.proj[p].file_off + (uint64_t) e * slice,
+                                  slice, -1, (int16_t) L.proj[p].file_idx, e, (int16_t) il, (int8_t) p, 0});
+             }
+             return true;
+@@ -1165,14 +1303,14 @@
+         }
+         seen_[e] = 1;
+         ++n_unique;
+-        if (!stage(e)) return false;
++        if (!stage(e, i)) return false;
+     }
+     if (load_all_) {
+         for (int e = 0; e < n_expert_; ++e) {
+             if (seen_[e]) continue;
+             seen_[e] = 1;
+             ++n_unique;
+-            if (!stage(e)) return false;
++            if (!stage(e, -1)) return false;
+         }
+     }
+     if (eight_token_admission_) {
+@@ -1191,7 +1329,10 @@
+     if (io_threads_ <= 1 || njobs <= 1) {
+         for (size_t i = 0; i < njobs; ++i) {
+             const IoJob & j = jobs_[i];
+-            if (!read_slice(0, j)) return false;
++            if (!read_slice(0, j)) {
++                if (inplace_) fatal_.store(true);
++                return false;
++            }
+         }
+     } else {
+         uint64_t my_gen;
+@@ -1209,7 +1350,10 @@
+             std::unique_lock<std::mutex> lk(io_mtx_);
+             io_cv_done_.wait(lk, [&] { return done_cnt_ == njobs || io_stop_; });
+         }
+-        if (io_err_.load()) return false;
++        if (io_err_.load()) {
++            if (inplace_) fatal_.store(true);
++            return false;
++        }
+     }
+     read_ns_.fetch_add((long long) std::chrono::duration_cast<std::chrono::nanoseconds>(clock_t_::now() - t0).count());
+ 
+@@ -1217,7 +1361,10 @@
+         // All hit copies and all miss reads have completed. Defer replacement
+         // until here so an early miss cannot displace a later hit in the batch.
+         const auto start = clock_t_::now();
+-        keep_first_two(il, ids);
++        if (inplace_)
++            publish_inplace(il);
++        else
++            keep_first_two(il, ids);
+         mgmt_ns_.fetch_add(std::chrono::duration_cast<std::chrono::nanoseconds>(clock_t_::now() - start).count());
+     }
+     if (cache_max_) {
+diff --git a/core/src/moe/expert_stream_source.h b/core/src/moe/expert_stream_source.h
+--- a/core/src/moe/expert_stream_source.h
++++ b/core/src/moe/expert_stream_source.h
+@@ -83,7 +83,8 @@
+     uint64_t expert_bytes(int il) const override;
+     Stats stats() const override;
+     void report_admission(const char * phase) const;
+-    bool begin_layer2();
++    bool begin_layer2(bool inplace);
++    void set_inplace_hook(bool enable);
+     bool finish_layer2_step(int step);
+     void report_layer2() const;
+     void clear_layer2();
+@@ -240,9 +241,11 @@
+     // shared-slot mode (cache off): one full-size slot per projection, reused by layers
+     void * slot_[MoeRecipe::max_exps] = {nullptr, nullptr, nullptr};
+ 
+-    // Each packed slot belongs to one layer. Shared slots still serve the actual matmul.
++    // Packed mode owns data. In-place mode holds only a physical index in slot_.
++    size_t slot_stride_[MoeRecipe::max_exps] = {};
+     struct KeptExpert {
+         int id = -1;
++        int physical = -1;
+         std::unique_ptr<char[]> data;
+     };
+     struct KeptLayer {
+@@ -256,6 +259,31 @@
+     long long layer2_prior_hits_ = 0;
+     void transfer_expert(int il, int id, KeptExpert & kept, bool restore);
+     void keep_first_two(int il, const int32_t * ids);
++
++    // During single-token decode 26 layers lease two positions each. Four positions
++    // circulate between layers. Every projection uses the same permutation.
++    static constexpr int pool_slots = 26 * 2 + 4;
++    static constexpr unsigned all_slices = (1u << (6 * 3)) - 1;
++    struct SlotTag {
++        int layer = -1;
++        int expert = -1;
++        bool retained = false;
++    };
++    struct InplaceBatch {
++        int layer = -1; // unpublished until every demand read succeeds
++        int ids[6] = {};
++        int physical[6] = {};
++        unsigned consumed = 0;
++    };
++    bool inplace_ = false;
++    SlotTag tags_[pool_slots];
++    int scratch_[4] = {};
++    InplaceBatch batch_;
++    long long reused_bytes_ = 0, mapped_slices_ = 0;
++    bool plan_inplace(int il, const int32_t * ids);
++    void publish_inplace(int il);
++    char * slot_address(int p, int physical) const;
++    static const void * resolve_slice(const ggml_tensor * tensor, int expert, void * user_data);
+ 
+     // LRU mode (cache on): per-(layer, projection) reserved buffers
+     size_t cache_max_ = 0; // live budget in bytes; only an explicit set_cache_budget() moves it

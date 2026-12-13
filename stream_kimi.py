@@ -42,14 +42,18 @@ OPTIONS = ["-DCMAKE_BUILD_TYPE=Release", "-DBMOE_BUILD_TESTS=OFF", "-DGGML_NATIV
 PATCHES = [KIT / "experiments" / name for name in ("bigmoe-kimi.patch", "llama-lazy-mmap.patch")]
 DOCUMENT_PATCHES = [KIT / "experiments" / name for name in
                     ("kimi-segmented-cache.patch", "kimi-slru8.patch", "kimi-independent-prefix.patch")]
+INPLACE_PATCHES = [KIT / "experiments" / name for name in
+                   ("kimi-layer2.patch", "llama-expert-slots.patch", "kimi-slots.patch")]
 
 
-def build_engine(cache, offline, document_mode=False):
+def build_engine(cache, offline, document_mode=False, layer2_inplace=False):
     # Native compilation targets the actual CPU. Distinguish caches copied from other hosts.
     cpu = Path("/proc/cpuinfo").read_text().split("\n\n")[0]
     isa = "\n".join(line for line in cpu.splitlines() if line.startswith(("flags", "model name")))
     key = hashlib.sha256((BIGMOE + LLAMA + "\n".join(OPTIONS) + isa).encode())
-    patches = PATCHES + DOCUMENT_PATCHES if document_mode else PATCHES
+    patches = PATCHES + DOCUMENT_PATCHES if document_mode or layer2_inplace else PATCHES
+    if layer2_inplace:
+        patches += INPLACE_PATCHES
     for patch in patches:
         key.update(patch.read_bytes())
     work = cache / ("kimi-stream-" + key.hexdigest()[:20])
@@ -70,7 +74,7 @@ def build_engine(cache, offline, document_mode=False):
             llama.parent.mkdir(exist_ok=True)
             (stage / f"llama.cpp-{LLAMA}").replace(llama)
             for patch in patches:
-                directory = llama if patch.name == "llama-lazy-mmap.patch" else src
+                directory = llama if patch.name.startswith("llama-") else src
                 subprocess.run(["patch", "--batch", "--forward", "-p1", "-i", str(patch)],
                                cwd=directory, check=True, stdout=sys.stderr)
             src.rename(work)
@@ -132,9 +136,11 @@ def run_settings(engine, model, args):
         cmd.append("--no-odirect")
     if args.prompt_lookup:
         cmd.extend(["--ngram", "--draft", "3", "--ngram-min-match", "3"])
+    if args.layer2_inplace:
+        cmd.append("--layer2-inplace")
     env = {k: v for k, v in os.environ.items() if not k.startswith("BMOE_")}
-    print(f"Generating with Kimi on {args.threads} CPU thread(s), {args.cache_mib} MiB expert cache …",
-          file=sys.stderr, flush=True)
+    cache = "two experts per layer in place" if args.layer2_inplace else f"{args.cache_mib} MiB expert cache"
+    print(f"Generating with Kimi on {args.threads} CPU thread(s), {cache} …", file=sys.stderr, flush=True)
     return cmd, env
 
 
@@ -185,6 +191,16 @@ def answer(engine, model, args):
     check_engine_log(logs, args.buffered)
     if not count:
         raise RuntimeError(f"Patched streaming output was missing.\n{logs[-1500:]}")
+    if args.layer2_inplace:
+        # Each token selects six experts at 26 layers, with three projections per expert.
+        lookups = count * 26 * 6
+        mode = re.search(r"expert streaming ON\s+n_expert=64 o_direct=0 io_threads=4 cache=0 MiB", logs)
+        summary = re.search(r"^bmoe: inplace slots=2 pool_slots=56 pool_bytes=353239040 "
+                            rf"lookups={lookups} hits=\d+ reused_bytes=\d+ "
+                            rf"mapped_slices={lookups * 3} copied_bytes=0$", logs, re.M)
+        if not mode or not summary:
+            raise RuntimeError("The engine did not confirm in-place expert reads for every token. "
+                               "Omit --engine to build the matching version.")
     if interactive:
         print()
     else:
@@ -302,32 +318,42 @@ def main():
     p.add_argument("--cache-dir", type=Path, default=Path.home() / ".cache" / "local-model-lab")
     p.add_argument("--engine", type=Path, help="use an already built, patched bmoe-cli executable")
     p.add_argument("--offline", action="store_true", help="use only cached sources, engine and weights")
-    p.add_argument("--cache-mib", type=int, help="explicit expert cache in MiB, 0 or at least 1500 (default 2048, document 0)")
+    p.add_argument("--cache-mib", type=int, help="explicit expert cache in MiB, 0 or at least 1500 (default 2048, document or in-place 0)")
     p.add_argument("--buffered", action=argparse.BooleanOptionalAction,
-                   help="use buffered expert reads (default direct, document buffered)")
-    p.add_argument("--threads", type=int, help="CPU threads (default up to 4, document 1)")
+                   help="use buffered expert reads (default direct, document or in-place buffered)")
+    p.add_argument("--threads", type=int, help="CPU threads (default up to 4, document or in-place 1)")
     p.add_argument("--tokens", type=int, help="maximum output tokens per answer (default 64, document 32)")
-    p.add_argument("--ubatch", type=int, help="maximum prompt tokens computed together (default 16, document 64)")
+    p.add_argument("--ubatch", type=int, help="maximum prompt tokens computed together (default 16, document or in-place 64)")
     p.add_argument("--prompt-lookup", action="store_true",
                    help="use matching text from the prompt or answer so far to propose up to three tokens for Kimi to verify")
+    p.add_argument("--layer2-inplace", action="store_true",
+                   help="experimental one-shot reuse of two experts per layer in existing buffers "
+                        "(one CPU thread, buffered reads, zero separate cache, default --ubatch 64)")
     args = p.parse_args()
     if sys.platform != "linux" or platform.machine().lower() not in ("x86_64", "amd64"):
         p.error("the prototype targets Linux x86-64")
     doc_mode = args.document is not None
+    if args.layer2_inplace:
+        if doc_mode or args.ask_again or args.prompt_lookup:
+            p.error("--layer2-inplace requires a single prompt without --document, --ask-again or --prompt-lookup")
+        if args.threads not in (None, 1) or args.cache_mib not in (None, 0) or args.buffered is False:
+            p.error("--layer2-inplace requires --threads 1, --cache-mib 0 and --buffered. "
+                    "Omit these options to use those defaults.")
     if args.ask_again and not doc_mode:
         p.error("--ask-again requires --document")
     if not all(q.strip() for q in [args.question, *args.ask_again]):
         p.error("each question must be nonempty")
+    low_memory = doc_mode or args.layer2_inplace
     if args.cache_mib is None:
-        args.cache_mib = 0 if doc_mode else 2048
+        args.cache_mib = 0 if low_memory else 2048
     if args.ubatch is None:
-        args.ubatch = 64 if doc_mode else 16
+        args.ubatch = 64 if low_memory else 16
     if args.tokens is None:
         args.tokens = 32 if doc_mode else 64
     if args.threads is None:
-        args.threads = 1 if doc_mode else min(4, os.cpu_count() or 1)
+        args.threads = 1 if low_memory else min(4, os.cpu_count() or 1)
     if args.buffered is None:
-        args.buffered = doc_mode
+        args.buffered = low_memory
     if args.cache_mib < 0 or args.threads < 1 or not 1 <= args.tokens < 512:
         p.error("cache MiB must be nonnegative, threads positive and tokens between 1 and 511")
     if not 1 <= args.ubatch <= 512:
@@ -355,7 +381,7 @@ def main():
             if not engine.is_file() or not os.access(engine, os.X_OK):
                 p.error("--engine must point to an executable patched bmoe-cli")
         else:
-            engine = build_engine(cache, args.offline, doc_mode)
+            engine = build_engine(cache, args.offline, doc_mode, args.layer2_inplace)
         model = get_weights(cache, args.offline)
     if doc_mode:
         answer_document(engine, model, args, document)

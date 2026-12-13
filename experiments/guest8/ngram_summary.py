@@ -46,6 +46,8 @@ def verify_command(argv, cell, plan):
         values.update({"--draft": "3", "--ngram-min-match": "3"})
     if cell["mode"] == "layer2":
         flags.add("--layer2-cache")
+    if cell["mode"] == "inplace":
+        flags.add("--layer2-inplace")
     args = iter(argv[1:])
     for arg in args:
         if arg in flags:
@@ -264,7 +266,7 @@ def summarize(rows, candidate="ngram", threshold=15, extra_fields=()):
         pairs.append({"repeat": rep, "plain_id": p["id"], candidate + "_id": n["id"], "decode_reduction_percent": as_float(delta)})
     med = median(changes) if None not in changes else None
     arms = {}
-    for mode in ("plain", candidate):
+    for mode in ["plain", *sorted({r["mode"] for r in guests} - {"plain"})]:
         samples = [r for r in guests if r["mode"] == mode]
         arm = {"run_ids": [r["id"] for r in samples]}
         for field in ("output_tokens","decode_bytes_per_emitted_id","decode_bytes","prefill_bytes","drafted_tokens",

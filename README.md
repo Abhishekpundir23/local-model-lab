@@ -44,6 +44,8 @@ The first question processes the whole document. Later questions reuse the porti
 
 For a verbatim quotation, add `--prompt-lookup` to let Kimi verify up to three likely next tokens together. In an 8 GiB guest this saved 29.7% of expert reads per generated token on an exact quote. It increased reads by 7.2% on a handover label that required combining facts from different sentences. The option is off by default. [Answers, timings and reproduction commands](experiments/guest8/PROMPT-LOOKUP.md)
 
+For a single prompt, `--layer2-inplace` lets Kimi read two retained experts per layer from its existing work buffers. This experimental option builds a separate engine, uses one CPU thread and buffered reads, and works offline after setup. On two tasks in the 8 GiB guest, it cut expert reads during generation by 13–14% but took longer from first to last text in all four comparisons. Leave it off for normal use. [Results and offline replay](experiments/guest8/INPLACE.md)
+
 ## The research
 
 - [A 284 MiB Kimi cache cut expert reads by 10–13% and delayed both answers in the 8 GiB guest](experiments/guest8/LAYER-CACHE.md)

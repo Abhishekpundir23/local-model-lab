@@ -25,21 +25,22 @@ def load_plan(args):
     plan = json.loads(args.plan.read_text())
     settings = {"context": 512, "generate": 64, "threads": 1, "ubatch": 64,
                 "io_threads": 4, "cache_mib": 0}
-    if "layer_slots" in plan["settings"]:
+    inplace = plan["settings"].get("inplace") is True
+    if "layer_slots" in plan["settings"] or inplace:
         if {"draft", "ngram_min_match", "ngram_max_match"} & plan["settings"].keys():
             raise ValueError("the layer cache study excludes prompt lookup")
         settings["layer_slots"] = 2
-        candidate = "layer2"
+        modes = ("plain", "layer2", "inplace") if inplace else ("plain", "layer2")
     else:
         settings.update(draft=3, ngram_min_match=3)
-        candidate = "ngram"
+        modes = ("plain", "ngram")
     if any(plan["settings"].get(k) != v for k, v in settings.items()):
         raise ValueError("unexpected frozen settings")
     cells = plan["order"]
     expected = {(prompt, "native", "plain", 0) for prompt in plan["prompts"]}
     expected.update((prompt, "guest", mode, rep) for prompt in plan["prompts"]
-                    for mode in ("plain", candidate) for rep in (1, 2))
-    if (len(plan["prompts"]) != 2 or len(cells) != 10 or len({c["id"] for c in cells}) != 10
+                    for mode in modes for rep in (1, 2))
+    if (len(plan["prompts"]) != 2 or len(cells) != len(expected) or len({c["id"] for c in cells}) != len(cells)
             or any(not re.fullmatch(r"[a-zA-Z0-9_-]+", c["id"]) for c in cells)
             or {(c["prompt"], c["kind"], c["mode"], c["repeat"]) for c in cells} != expected):
         raise ValueError("unrecognized study design")
@@ -58,6 +59,8 @@ def measure_command(args, plan, cell, raw):
         cmd += ["--ngram-draft", str(cfg["draft"])]
     elif cell["mode"] == "layer2":
         cmd.append("--layer2-cache")
+    elif cell["mode"] == "inplace":
+        cmd.append("--layer2-inplace")
     return cmd
 
 
@@ -100,6 +103,7 @@ def run_cell(args):
                 or speculation["draft_max"] != (3 if is_ngram else 0)
                 or speculation["min_match"] != (3 if is_ngram else 0)
                 or ("layer2_cache" in m) != (cell["mode"] == "layer2")
+                or ("inplace_cache" in m) != (cell["mode"] == "inplace")
                 or set(item["engine_raw"]) != {"stdout", "stderr", "csv"}):
             raise ValueError("native settings or artifacts differ from plan")
         if streamed and (m["expert_opened_direct_io"] is not False or m["expert_cache_mib"] != 0
