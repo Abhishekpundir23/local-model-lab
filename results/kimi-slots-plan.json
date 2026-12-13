@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "title": "Can the CPU read retained Kimi experts in place and eliminate the packed cache's first-step cost?",
+  "frozen_utc": "2026-12-13T10:36:51.314370+00:00",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "7fe9a6b3b8b22e356c5c2f517658fd62d2a7381df7e119aacec6f73d45874d73",
+    "patch_sha256": "fe65ef667c4f5c760ff8018f4c5a712cc4a22704b2e2f91f9a47b1904fcdf071",
+    "packed_patch_sha256": "cf84eaf053e58212a23c612bc01f85bed6c2d0ac54608fbd269fe5cb84f77f8f",
+    "kernel_patch_sha256": "b42abd8987aa2868b3d25adcf730d4e849d3ab5fc18a7027f53403f5d9a6b3fb"
+  },
+  "settings": {
+    "context": 512,
+    "generate": 64,
+    "threads": 1,
+    "ubatch": 64,
+    "io_threads": 4,
+    "cache_mib": 0,
+    "guest_ram_mib": 8192,
+    "guest_vcpus": 1,
+    "swap_devices": 0,
+    "expert_io": "buffered",
+    "dense_weights": "anon",
+    "sampling": "greedy",
+    "request_format": "one independent one-shot ChatML user message per process",
+    "layer_slots": 2,
+    "layer_payload_limit_mib": 320,
+    "prompt_lookup": false,
+    "inplace": true,
+    "pool_slots": 56,
+    "pool_bytes": 353239040
+  },
+  "prompts": {
+    "parcel_desk": {
+      "message": "A volunteer is sorting parcels at Bayberry Apartments. Use this afternoon's handover log to write the collection slip for Mina Rao. The morning log is on file for reference. It lists an envelope at the front office for a different resident with the same surname. The evening caretaker has a separate key to the bicycle store and will be checking deliveries there tomorrow.\n\nThe afternoon log says that Mina Rao's parcel is a long cardboard tube. The porter placed all tubes in locker B17. The desk closes at 19:00 but the last collection for large items, including tubes, is at 18:30. The desk asks everyone collecting a tube to bring a photo ID. The building manager handles damaged parcels separately.\n\nReturn just one line using the resident's full name, the locker code alone, the last allowed collection time and the required document. Replace the placeholders exactly as shown.\nName=<name> | Locker=<code> | By=<HH:MM> | Bring=<document>",
+      "expected": "Name=Mina Rao | Locker=B17 | By=18:30 | Bring=photo ID"
+    },
+    "ferry_board": {
+      "message": "The ferry office at Windlass Bay is preparing the public board for Sunday. The summer timetable lists a sightseeing loop every morning. That loop has ended for the season. A freighter also calls at noon, but its movements go on a separate staff board. The two passenger services still running on Sunday are listed below. All times are local.\n\nThe afternoon ferry to Pearl Island leaves at 15:25. A contractor is painting the west ramp, so the Pearl Island boat now boards at Pier 3. Its sailing time is unchanged. The morning ferry to Gull Point leaves at 08:50 and boards at Pier 1. In the event of rain the ticket desk opens inside the terminal. Each passenger needs a ticket before entering the boarding area.\n\nWrite the Sunday passenger board in departure order, earliest first. Use one line per ferry with this exact format, replacing the placeholders. Include the word Pier and its number. Do not add a heading, bullets or final punctuation.\n<HH:MM> to <destination> from Pier <number>",
+      "expected": "08:50 to Gull Point from Pier 1\n15:25 to Pearl Island from Pier 3"
+    }
+  },
+  "order": [
+    {
+      "id": "ref-parcel_desk",
+      "kind": "native",
+      "prompt": "parcel_desk",
+      "mode": "plain",
+      "repeat": 0
+    },
+    {
+      "id": "ref-ferry_board",
+      "kind": "native",
+      "prompt": "ferry_board",
+      "mode": "plain",
+      "repeat": 0
+    },
+    {
+      "id": "guest-parcel_desk-r1-plain",
+      "kind": "guest",
+      "prompt": "parcel_desk",
+      "mode": "plain",
+      "repeat": 1
+    },
+    {
+      "id": "guest-parcel_desk-r1-layer2",
+      "kind": "guest",
+      "prompt": "parcel_desk",
+      "mode": "layer2",
+      "repeat": 1
+    },
+    {
+      "id": "guest-parcel_desk-r1-inplace",
+      "kind": "guest",
+      "prompt": "parcel_desk",
+      "mode": "inplace",
+      "repeat": 1
+    },
+    {
+      "id": "guest-ferry_board-r1-inplace",
+      "kind": "guest",
+      "prompt": "ferry_board",
+      "mode": "inplace",
+      "repeat": 1
+    },
+    {
+      "id": "guest-ferry_board-r1-plain",
+      "kind": "guest",
+      "prompt": "ferry_board",
+      "mode": "plain",
+      "repeat": 1
+    },
+    {
+      "id": "guest-ferry_board-r1-layer2",
+      "kind": "guest",
+      "prompt": "ferry_board",
+      "mode": "layer2",
+      "repeat": 1
+    },
+    {
+      "id": "guest-ferry_board-r2-layer2",
+      "kind": "guest",
+      "prompt": "ferry_board",
+      "mode": "layer2",
+      "repeat": 2
+    },
+    {
+      "id": "guest-ferry_board-r2-plain",
+      "kind": "guest",
+      "prompt": "ferry_board",
+      "mode": "plain",
+      "repeat": 2
+    },
+    {
+      "id": "guest-ferry_board-r2-inplace",
+      "kind": "guest",
+      "prompt": "ferry_board",
+      "mode": "inplace",
+      "repeat": 2
+    },
+    {
+      "id": "guest-parcel_desk-r2-inplace",
+      "kind": "guest",
+      "prompt": "parcel_desk",
+      "mode": "inplace",
+      "repeat": 2
+    },
+    {
+      "id": "guest-parcel_desk-r2-layer2",
+      "kind": "guest",
+      "prompt": "parcel_desk",
+      "mode": "layer2",
+      "repeat": 2
+    },
+    {
+      "id": "guest-parcel_desk-r2-plain",
+      "kind": "guest",
+      "prompt": "parcel_desk",
+      "mode": "plain",
+      "repeat": 2
+    }
+  ],
+  "basis": [
+    "The earlier two-expert cache (b8958fe) reduced buffered reader requests on both tasks but the first step spent more than seven seconds in cache management on median. Today use fresh tasks and one binary with three streaming modes. We isolate the placement of the weights from the causal rule deciding which weights to keep.",
+    "Plain reloads every selected expert using shared projection buffers. Packed (--layer2-cache) keeps two experts per layer in separate payload buffers. In-place (--layer2-inplace) reuses 56 positions in the existing 64-position projection buffers. It reserves 52 positions across 26 layers and cycles four transient positions. The CPU resolves a logical expert ID to a physical slot at multiplication. Misses read into those slots directly. No cache-to-work-buffer payload copies are needed.",
+    "Both retention methods start empty after prefill. They keep the first two of the six native router choices at each layer for the next output step. Neither uses future tokens, draft tokens, extra weights, prompt lookup, dropping, conventional LRU caching or a change to quantization."
+  ],
+  "design": [
+    "First run two ordinary mmap greedy host controls, one per input. Then run twelve buffered streaming cells in the specified order. Each condition appears twice per prompt, reversing that prompt's order in the second repetition. Use a fresh process and a fresh 8 GiB one-vCPU zero-swap guest for each streamed cell. One process at a time. Request host file eviction before each launch. Other storage caches may stay warm.",
+    "Use the pinned text-only Kimi-VL-A3B-Instruct Q4_K_M, the same patched AVX2 engine, one CPU inference thread, temperature zero, 64-token prompt microbatches, 512-token context, 64 output cap and a single ChatML user message. Use four buffered readers with anonymous dense weights for streaming. Only the cache flag varies across guest arms.",
+    "Preserve all native events, actual commands, raw answers, token IDs, reader and host counters, hardware, clocks and logs. Retain infrastructure interruptions when resuming. No tuning or outcome-dependent retries on the held-out prompts. Compare by repetition within each prompt. Do not pool the tasks."
+  ],
+  "criteria": {
+    "primary_management": "For each task take the median of the two paired 100*(1 - inplace first-step mgmt_ms / packed first-step mgmt_ms) from the first CSV row. Require at least 90% on each. Management includes bookkeeping and cache copies. Process launch and prefill are outside this timer.",
+    "primary_bytes": "For each task take the median of the two paired 100*(1 - inplace bytes per output ID / plain bytes per output ID). Require at least 8% on each. Count actual buffered reader bytes during decode, including the first token, divided by the full emitted ID count. Also require identical per-step hit counts and reader bytes between packed and in-place within each pair.",
+    "primary_equivalence": "Require all twelve streamed output ID vectors to equal the corresponding ordinary mmap host reference in full. The joint prediction requires all three primary criteria. Any valid measured miss falsifies it. Mark invalid or missing endpoints unassessable without replacing observations.",
+    "secondary": "Separately predict that on each task the median paired reduction in first-to-last visible answer time reaches at least 5% versus plain streaming. Use 100*(1 - inplace interval / plain interval) for each matched repetition. Report absolute time from engine launch to first visible text, complete visible answer and process exit, without guest boot, plus reader and management times after the first emitted ID. No warm session.",
+    "quality": "Check exact visible text after trimming only outer whitespace, and report any empty answers, output caps or errors. Score quality separately from token parity.",
+    "validity": "Check model and code identities, guest isolation and flags, original CSV, timing events and equal prefill counts. Both caches retain a logical payload of 297730048 bytes. The in-place pool spans 56 maximum-width positions already allocated for prefill. Require 156 lookups and 468 mapped projection slices per in-place output ID, zero cache-copy bytes, and no first-step hits. Verify actual saved bytes from layer-dependent sizes. Report peak RSS, anonymous memory samples, swap and whole-boot host input separately. Reader bytes include cache hits in the filesystem. Device traffic is unmeasured."
+  }
+}
