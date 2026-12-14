@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "title": "One-pass prompt processing for Kimi in 8 GiB with matched ordinary mmap and streaming controls",
+  "frozen_utc": "2026-12-14T10:09:32.643876+00:00",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "7fe9a6b3b8b22e356c5c2f517658fd62d2a7381df7e119aacec6f73d45874d73",
+    "patch_sha256": "fe65ef667c4f5c760ff8018f4c5a712cc4a22704b2e2f91f9a47b1904fcdf071",
+    "packed_patch_sha256": "cf84eaf053e58212a23c612bc01f85bed6c2d0ac54608fbd269fe5cb84f77f8f",
+    "kernel_patch_sha256": "b42abd8987aa2868b3d25adcf730d4e849d3ab5fc18a7027f53403f5d9a6b3fb"
+  },
+  "settings": {
+    "onepass": true,
+    "context": 512,
+    "generate": 64,
+    "threads": 1,
+    "ubatches": [
+      64,
+      512
+    ],
+    "io_threads": 4,
+    "cache_mib": 0,
+    "guest_ram_mib": 8192,
+    "guest_vcpus": 1,
+    "swap_devices": 0,
+    "expert_io": "buffered",
+    "dense_weights": "anon",
+    "sampling": "greedy",
+    "request_format": "one independent one-shot ChatML user message per process",
+    "prefill_byte_ceiling": 9527361536,
+    "plain_decode_bytes_per_id": 893190144
+  },
+  "prompts": {
+    "seed_library": {
+      "message": "Read the handover for the Eastbridge seed library. After reading it, make the collection reminder for the neighbourhood garden club. The club members plan to start planting on Saturday. They need to know when and where they can pick up the reserved packets before the planting day.\n\nOn Monday the volunteers sorted the spring stock into seed packets and trays. The community kitchen ordered four trays of basil seedlings. A volunteer will deliver those trays on Thursday and the kitchen does not need to collect anything. The seed packets for the garden club are on a separate shelf in the library store.\n\nThe first email offered the garden club a Friday collection at the Park Lane branch at 16:30. A burst water pipe forced that branch to close the reading room. The old email is still attached to the booking record because it includes the list of vegetable varieties. A printed calendar in the office has the same outdated collection details.\n\nThe organiser has now signed off a replacement booking. The garden club must collect its packets from the Hill Street branch on Thursday at 17:20. The librarian holding that booking is Noor Vale. Noor will place the box behind the counter. The club does not need to bring a receipt. The organiser asked the library to keep the exact branch name on the reminder.\n\nThe children’s gardening group has a different booking for Friday at 15:45 at the Market Square branch. Its sunflower packets will travel in a smaller envelope. Both groups will receive a printed planting guide when they arrive.\n\nReturn just the neighbourhood garden club's confirmed weekday, time in 24-hour format and full branch name. Use the word branch. Follow this format with no extra words or punctuation.\n<weekday> at <HH:MM> | <branch name>",
+      "expected": "Thursday at 17:20 | Hill Street branch"
+    },
+    "tool_return": {
+      "message": "The River Hall repair group shares a tool cupboard with the public library. Write the two-line return list for the courier who is collecting borrowed items for the library this afternoon. All dates in this note refer to today unless a different day is given. The driver already knows the street address.\n\nAt the start of the morning, Jo checked the blue inventory binder. It included a sewing machine, a label printer and a paper cutter. The sewing machine belongs to River Hall and stays in the costume room. The library supplied the printer and the cutter. A yellow trolley beside the lift belongs to the caretaker. Neither the trolley nor its folding handle is on loan.\n\nThe printer was originally marked for return at 13:00 from Room 8. During the morning the events team moved it to Room 2 for a short class. The teacher needs the label printer until the class ends. The library approved a new pickup at 16:10 from Room 2. A volunteer has already packed the spare labels and cable in its case.\n\nThe paper cutter was checked by the booking clerk and is ready to go from Room 5 at 14:35. Its collection time has never changed. The clerk also noted that a box of blank paper in Room 5 was donated to the group. It should stay on the shelf. The public desk will close at 17:00 and a separate delivery tomorrow will bring a replacement library card.\n\nList only the two items the library courier must collect today, in pickup order, earliest first. Use the final approved pickup details. Write each item name in lowercase and use the room number alone after the word Room. Use exactly this pattern for each line with no bullets, heading or closing punctuation.\n<HH:MM> | <item name> | Room <number>",
+      "expected": "14:35 | paper cutter | Room 5\n16:10 | label printer | Room 2"
+    }
+  },
+  "order": [
+    {
+      "id": "ref-seed_library-mmap64",
+      "kind": "native",
+      "prompt": "seed_library",
+      "mode": "mmap64",
+      "ubatch": 64,
+      "repeat": 0
+    },
+    {
+      "id": "ref-seed_library-mmap512",
+      "kind": "native",
+      "prompt": "seed_library",
+      "mode": "mmap512",
+      "ubatch": 512,
+      "repeat": 0
+    },
+    {
+      "id": "ref-tool_return-mmap512",
+      "kind": "native",
+      "prompt": "tool_return",
+      "mode": "mmap512",
+      "ubatch": 512,
+      "repeat": 0
+    },
+    {
+      "id": "ref-tool_return-mmap64",
+      "kind": "native",
+      "prompt": "tool_return",
+      "mode": "mmap64",
+      "ubatch": 64,
+      "repeat": 0
+    },
+    {
+      "id": "guest-seed_library-r1-stream64",
+      "kind": "guest",
+      "prompt": "seed_library",
+      "mode": "stream64",
+      "ubatch": 64,
+      "repeat": 1
+    },
+    {
+      "id": "guest-seed_library-r1-stream512",
+      "kind": "guest",
+      "prompt": "seed_library",
+      "mode": "stream512",
+      "ubatch": 512,
+      "repeat": 1
+    },
+    {
+      "id": "guest-seed_library-r1-mmap512",
+      "kind": "guest",
+      "prompt": "seed_library",
+      "mode": "mmap512",
+      "ubatch": 512,
+      "repeat": 1
+    },
+    {
+      "id": "guest-tool_return-r1-mmap512",
+      "kind": "guest",
+      "prompt": "tool_return",
+      "mode": "mmap512",
+      "ubatch": 512,
+      "repeat": 1
+    },
+    {
+      "id": "guest-tool_return-r1-stream512",
+      "kind": "guest",
+      "prompt": "tool_return",
+      "mode": "stream512",
+      "ubatch": 512,
+      "repeat": 1
+    },
+    {
+      "id": "guest-tool_return-r1-stream64",
+      "kind": "guest",
+      "prompt": "tool_return",
+      "mode": "stream64",
+      "ubatch": 64,
+      "repeat": 1
+    },
+    {
+      "id": "guest-tool_return-r2-stream64",
+      "kind": "guest",
+      "prompt": "tool_return",
+      "mode": "stream64",
+      "ubatch": 64,
+      "repeat": 2
+    },
+    {
+      "id": "guest-tool_return-r2-stream512",
+      "kind": "guest",
+      "prompt": "tool_return",
+      "mode": "stream512",
+      "ubatch": 512,
+      "repeat": 2
+    },
+    {
+      "id": "guest-tool_return-r2-mmap512",
+      "kind": "guest",
+      "prompt": "tool_return",
+      "mode": "mmap512",
+      "ubatch": 512,
+      "repeat": 2
+    },
+    {
+      "id": "guest-seed_library-r2-mmap512",
+      "kind": "guest",
+      "prompt": "seed_library",
+      "mode": "mmap512",
+      "ubatch": 512,
+      "repeat": 2
+    },
+    {
+      "id": "guest-seed_library-r2-stream512",
+      "kind": "guest",
+      "prompt": "seed_library",
+      "mode": "stream512",
+      "ubatch": 512,
+      "repeat": 2
+    },
+    {
+      "id": "guest-seed_library-r2-stream64",
+      "kind": "guest",
+      "prompt": "seed_library",
+      "mode": "stream64",
+      "ubatch": 64,
+      "repeat": 2
+    }
+  ],
+  "rationale": [
+    "The previous 16-to-64 microbatch test reduced repeated prompt reads but 64 still required about 25 GiB on the most recent 217-226 token tasks. Today test the single-pass limit with two new longer documents, plus a matched 8 GiB ordinary mmap arm at the full width. No new engine or weights.",
+    "A layer sees the routed selections for every known prompt token in a microbatch. It deduplicates each expert before issuing reads. With the whole prompt in one microbatch each of the 64 experts per routed layer should be read at most once. The ceiling is 64*(14*5226496 + 12*6307840) bytes. Only expert projections count. No access to future output IDs, approximation, speculation, retained expert cache or expert dropping.",
+    "The width changes how floating-point work is grouped, so ordinary host mmap controls run at BOTH widths. Use one AVX2 binary from the in-place study with optional cache features disabled. The model and prompt remain identical across modes."
+  ],
+  "design": [
+    "Run four native ordinary mmap controls on the larger host. Then run twelve separate one-vCPU 8 GiB Linux boots. Each document gets two repetitions reversing the order of stream64, stream512 and mmap512. One engine at a time. Each launch requests host model eviction with POSIX_FADV_DONTNEED. Other caches may stay warm. No warm sessions.",
+    "Record every attempt, command, engine log, rendered prompt length, IDs, raw text, first and final visible update, process exit, peak RSS, swap and I/O. Inference clocks start at process launch after boot. Host block counts include guest startup and shutdown. Mmap has no expert reader counter. Physical device I/O is unmeasured.",
+    "No retuning, substitution or outcome-dependent retries. Set a 1200 second per-cell limit. Retain any infrastructure interruptions on resume. A recorded failure is terminal. Do not substitute native host timings for failed guest mmap timings. An invalid or missing required observation leaves that endpoint unassessed. Other comparisons remain independent."
+  ],
+  "criteria": {
+    "primary": "Require all the following on EACH task. For stream512 both prefill byte counts must be <= 9527361536 and both process peaks <= 3 GiB with zero swap. The median paired reduction in prefill bytes per rendered input token vs stream64 must reach 70%. All four streamed output ID sequences must match their own width's native mmap reference and agree across widths.",
+    "secondary": "Require at least 15% median paired reduction in time to first visible text from launch for stream512 vs stream64 on each task. Report final visible and exit times separately. Score separately from primary.",
+    "mmap": "Separately require all four guest mmap512 outputs to match native mmap512 and guest stream512, and at least 10% median paired reduction in time to first visible text for stream512 vs guest mmap512 on each task. Earlier narrow guest mappings sometimes failed. A failed guest mmap prevents its comparison and leaves the streaming comparison intact.",
+    "calculation": "Compute reductions within prompt and repetition as 100*(1-candidate/control), then take the median of the two paired changes per prompt. No pooling. Keep timing claims separate from expert-byte savings. Count expert reader bytes from engine telemetry, including filesystem cache hits. Check plain generation reads of 893190144 bytes per output ID separately.",
+    "quality": "Exact visible answer after removing only outer whitespace. Report empty responses, cap hits, failures and exact scores separately from ID equivalence. Check effective width, same input length, zero swap, one CPU and completed fresh boots."
+  }
+}
