@@ -32,12 +32,18 @@ def csv_fields(line):
     return dict(word.split("=", 1) for word in line.split() if "=" in word)
 
 
+def execution(cell):
+    # A one-pass guest can use ordinary mmap as well as buffered streaming.
+    streamed = cell["kind"] == "guest" and cell["mode"] not in ("mmap64", "mmap512")
+    return streamed, cell["mode"] == "ngram", cell.get("ubatch", 64)
+
+
 def verify_command(argv, cell, plan):
     """Reconstruct the native command, permitting only the registered options."""
-    streamed, lookup = cell["kind"] == "guest", cell["mode"] == "ngram"
+    streamed, lookup, width = execution(cell)
     flags = {"--progress", "--chatml"}
     values = {"-n": "64", "-p": plan["prompts"][cell["prompt"]]["message"], "-c": "512",
-              "--ubatch": "64", "-t": "1", "--temp": "0"}
+              "--ubatch": str(width), "-t": "1", "--temp": "0"}
     if streamed:
         flags.update(("--moe-stream", "--no-odirect"))
         values.update({"--cache-mb": "0", "--dense-weights": "anon", "--io-threads": "4"})
@@ -162,7 +168,7 @@ def audit_cell(cell, attempts, plan, identity):
     row.update(receipt_status=r.get("status"), host_start=r.get("host_before", {}).get("utc"),
                host_end=r.get("host_after", {}).get("utc"), host_child_usage=r.get("host_child_usage_delta"),
                failure=g.get("error") or r.get("error"))
-    streamed, lookup = cell["kind"] == "guest", cell["mode"] == "ngram"
+    streamed, lookup, width = execution(cell)
     try:
         hashes = {k: a["sha256"].get(k) for k in ("boot.log", "guest.json")}
         demand(None not in hashes.values() and r["attempt"] == a["name"] and r["artifacts_sha256"] == hashes,
@@ -173,7 +179,7 @@ def audit_cell(cell, attempts, plan, identity):
         demand(r["status"] == "complete" and r["boot_exit"] == g["measurement_exit"] == 0 and not g.get("error"),
                "Measurement did not finish")
         demand(r["host_model_fadvise"]["ok"] is True, "Host model-cache advisory failed")
-        if streamed:
+        if cell["kind"] == "guest":
             snapshots = [g["guest_before"], g["guest_after"]]
             for snap in snapshots:
                 mem = snap["memory_kib"]
@@ -204,7 +210,7 @@ def audit_cell(cell, attempts, plan, identity):
         trailers = [l for l in lines if l.startswith("# summary ")]
         demand(len(trailers) == 1, "Missing or ambiguous native summary")
         summary = csv_fields(trailers[0])
-        wanted = {"arch": "deepseek2", "n_expert": "64", "n_expert_used": "6", "n_ctx": "512", "n_ubatch": "64",
+        wanted = {"arch": "deepseek2", "n_expert": "64", "n_expert_used": "6", "n_ctx": "512", "n_ubatch": str(width),
                   "threads": "1", "temp": "0", "chatml": "1", "cache_mb": "0", "drop_cold_frac": "0",
                   "moe_stream": str(int(streamed)), "spec": "ngram" if lookup else "off",
                   "spec_draft_max": "3" if lookup else "0", "ngram_min_match": "3" if lookup else "0",
@@ -213,16 +219,22 @@ def audit_cell(cell, attempts, plan, identity):
         limits = {k: int(v) for k,v in re.findall(r"^llama_context: (n_batch|n_ubatch)\s*=\s*(\d+)\s*$",
                                                   raw["stderr"], re.M)}
         demand(all(cfg.get(k) == v for k,v in wanted.items()) and int(summary["experts_dropped"]) == 0
-               and limits == m["runtime_batch_limits"] == {"n_batch": 512, "n_ubatch": 64},
+               and limits == m["runtime_batch_limits"] == {"n_batch": 512, "n_ubatch": width}
+               and m["ubatch"] == width and m["threads"] == 1 and m["context_tokens"] == 512,
                "Raw engine settings or routing do not match the plan")
+        if cell["kind"] == "guest":
+            varied = {"spec", "spec_draft_max", "ngram_min_match"}
+            if plan["settings"].get("onepass"):
+                varied.update(("n_ubatch", "moe_stream", "io_threads", "predict_spec_max"))
+            row["fixed_guest_settings"] = {k: v for k, v in cfg.items() if k not in varied}
+            demand(m["max_observed_process_swap_kib_at_token_event"] == m["host_swap_devices"] == 0,
+                   "Unexpected guest swap")
         if streamed:
-            row["fixed_guest_settings"] = {
-                k: v for k,v in cfg.items() if k not in ("spec", "spec_draft_max", "ngram_min_match")
-            }
             demand(re.search(r"expert streaming ON\s+n_expert=64 o_direct=0 io_threads=4 cache=0 MiB", raw["stderr"])
-                   and m["expert_cache_mib"] == 0 and m["expert_opened_direct_io"] is False
-                   and m["max_observed_process_swap_kib_at_token_event"] == m["host_swap_devices"] == 0,
-                   "Unexpected guest reader mode or swap")
+                   and m["expert_cache_mib"] == 0 and m["expert_opened_direct_io"] is False,
+                   "Unexpected guest reader mode")
+        else:
+            demand("expert streaming ON" not in raw["stderr"], "Unexpected streaming in ordinary mmap")
         ids, answer, visible = reconstruct(raw, m, 64)
         demand(0 < int(summary["n_prompt"]) == m["prompt_tokens"] <= 512 - 64, "Rendered prompt length mismatch")
         row.update(prompt_tokens=m["prompt_tokens"], output_ids=ids, output_tokens=len(ids), answer=answer,

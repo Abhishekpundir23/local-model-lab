@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare prompt lookup or a two-expert layer cache with plain Kimi decoding."""
+"""Run paired Kimi prompt and decoding trials with native references and fresh guests."""
 import argparse
 import fcntl
 import json
@@ -26,7 +26,16 @@ def load_plan(args):
     settings = {"context": 512, "generate": 64, "threads": 1, "ubatch": 64,
                 "io_threads": 4, "cache_mib": 0}
     inplace = plan["settings"].get("inplace") is True
-    if "layer_slots" in plan["settings"] or inplace:
+    onepass = plan["settings"].get("onepass") is True
+    references = ("plain",)
+    if onepass:
+        del settings["ubatch"]
+        settings["ubatches"] = [64, 512]
+        references = ("mmap64", "mmap512")
+        modes = ("stream64", "stream512", "mmap512")
+        if {"draft", "layer_slots", "inplace"} & plan["settings"].keys():
+            raise ValueError("one-pass prefill excludes prompt lookup and layer caching")
+    elif "layer_slots" in plan["settings"] or inplace:
         if {"draft", "ngram_min_match", "ngram_max_match"} & plan["settings"].keys():
             raise ValueError("the layer cache study excludes prompt lookup")
         settings["layer_slots"] = 2
@@ -37,23 +46,34 @@ def load_plan(args):
     if any(plan["settings"].get(k) != v for k, v in settings.items()):
         raise ValueError("unexpected frozen settings")
     cells = plan["order"]
-    expected = {(prompt, "native", "plain", 0) for prompt in plan["prompts"]}
+    expected = {(prompt, "native", mode, 0) for prompt in plan["prompts"] for mode in references}
     expected.update((prompt, "guest", mode, rep) for prompt in plan["prompts"]
                     for mode in modes for rep in (1, 2))
     if (len(plan["prompts"]) != 2 or len(cells) != len(expected) or len({c["id"] for c in cells}) != len(cells)
             or any(not re.fullmatch(r"[a-zA-Z0-9_-]+", c["id"]) for c in cells)
             or {(c["prompt"], c["kind"], c["mode"], c["repeat"]) for c in cells} != expected):
         raise ValueError("unrecognized study design")
+    for c in cells:
+        if onepass:
+            if c.get("ubatch") != (512 if c["mode"].endswith("512") else 64):
+                raise ValueError("mode and microbatch disagree")
+        elif "ubatch" in c:
+            raise ValueError("unexpected microbatch override")
     return plan
+
+
+def is_streamed(cell):
+    return cell["kind"] == "guest" and cell["mode"] != "mmap512"
 
 
 def measure_command(args, plan, cell, raw):
     cfg = plan["settings"]
     cmd = [sys.executable, "-B", str(common.MEASURE), str(args.engine), str(args.model),
-           "stream" if cell["kind"] == "guest" else "resident", plan["prompts"][cell["prompt"]]["message"],
-           "--generate", str(cfg["generate"]), "--threads", str(cfg["threads"]), "--ubatch", str(cfg["ubatch"]),
+           "stream" if is_streamed(cell) else "resident", plan["prompts"][cell["prompt"]]["message"],
+           "--generate", str(cfg["generate"]), "--threads", str(cfg["threads"]),
+           "--ubatch", str(cell["ubatch"] if "ubatch" in cell else cfg["ubatch"]),
            "--raw-dir", str(raw)]
-    if cell["kind"] == "guest":
+    if is_streamed(cell):
         cmd += ["--buffered", "--cache-mib", str(cfg["cache_mib"])]
     if cell["mode"] == "ngram":
         cmd += ["--ngram-draft", str(cfg["draft"])]
@@ -67,7 +87,7 @@ def measure_command(args, plan, cell, raw):
 def run_cell(args):
     plan = load_plan(args)
     cell = next(c for c in plan["order"] if c["id"] == args.cell)
-    streamed = cell["kind"] == "guest"
+    streamed = is_streamed(cell)
     before = common.snapshot()
     item = {"cell": cell, "kind": "local" if args.on_this_host else cell["kind"],
             "plan_sha256": args.plan_sha256, "guest_before": before, "measurement_exit": 1}
@@ -78,7 +98,7 @@ def run_cell(args):
             with args.model.open("rb") as model:
                 os.posix_fadvise(model.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
             item["local_model_fadvise_ok"] = True
-        elif streamed and (before["logical_cpus"] != 1 or before["kernel"] != "6.12.113"
+        elif cell["kind"] == "guest" and (before["logical_cpus"] != 1 or before["kernel"] != "6.12.113"
                            or not 7 * 2**20 < before["memory_kib"]["MemTotal"] <= 8 * 2**20
                            or before["memory_kib"]["SwapTotal"] != 0 or before["swap_devices"]):
             raise ValueError("unexpected guest CPU, kernel, memory or swap")
@@ -97,7 +117,8 @@ def run_cell(args):
         item["measurement"] = m
         speculation = m["speculation"]
         is_ngram = cell["mode"] == "ngram"
-        if (m["runtime_batch_limits"] != {"n_batch": 512, "n_ubatch": 64}
+        if (m["runtime_batch_limits"] != {"n_batch": 512, "n_ubatch": cell.get("ubatch", 64)}
+                or m["mode"] != ("stream" if streamed else "resident")
                 or m["prompt_tokens"] + m["n_predict"] > 512 or m["experts_dropped"] != 0
                 or speculation["source"] != ("ngram" if is_ngram else "off")
                 or speculation["draft_max"] != (3 if is_ngram else 0)

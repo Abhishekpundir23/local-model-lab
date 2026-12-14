@@ -57,7 +57,7 @@ def main():
         p.error("--layer2-inplace requires --threads 1 and --buffered")
     if args.raw_dir:
         args.raw_dir.mkdir(parents=True, exist_ok=True)
-        if any((args.raw_dir / name).exists() for name in ("engine.stdout", "engine.stderr", "engine.csv")):
+        if any((args.raw_dir / name).exists() for name in ("engine.stdout", "engine.stderr", "engine.csv", "engine.failure")):
             p.error("--raw-dir already contains an engine log")
     if args.drop_file_cache:
         with args.model.open("rb") as fp:
@@ -142,6 +142,15 @@ def main():
             if csv.exists():
                 (args.raw_dir / "engine.csv").write_bytes(csv.read_bytes())
         if proc.returncode:
+            if args.raw_dir:
+                # Keep partial output and wait4 counters even when no CSV summary was written.
+                failure = {"engine_argv": cmd, "returncode": proc.returncode, "wall_process_s": elapsed,
+                           "peak_process_rss_kib": usage.ru_maxrss, "filesystem_input_blocks_512b": usage.ru_inblock,
+                           "max_observed_process_swap_kib_at_token_event": max(sampled_swap, default=None),
+                           "output_token_ids": tokens, "visible_answer": answer, "token_arrivals_s": arrivals,
+                           "wall_to_first_visible_text_s": first_visible,
+                           "wall_to_last_visible_text_update_s": last_visible_update}
+                (args.raw_dir / "engine.failure").write_text(json.dumps(failure), encoding="utf-8")
             raise SystemExit(f"bmoe-cli exited {proc.returncode}\n{stderr[-5000:]}")
         stream = re.search(r"expert streaming ON +n_expert=(\d+) o_direct=(\d+) io_threads=(\d+) cache=(\d+) MiB", stderr)
         if args.mode == "stream" and not stream:

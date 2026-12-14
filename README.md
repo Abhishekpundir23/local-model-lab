@@ -31,7 +31,14 @@ python3 stream_kimi.py "Write a short notice that Tuesday pickup moves to Room B
 
 The default expert cache is 2,048 MiB. The successful 8 GiB guest used `--cache-mib 0 --buffered` because its virtual filesystem rejected direct reads. Add `--offline` after setup. The experiment uses a 512-token context and caps replies at 64 tokens by default. [Comparisons and build details](experiments/KIMI-STREAM.md)
 
-For document questions, adding `--ubatch 64` to that zero-cache configuration reduced the first-word wait by 4–12 seconds on two 273-token inputs in the guest. Both answers matched the references exactly. [Timings and reproducible document test](experiments/guest8/PREFILL-BATCH.md)
+For a single document and question, try the seed-library example below or set `PROMPT` to your own text. With the 64-token reply allowance, the input must fit in 440 tokens including chat formatting.
+
+```sh
+PROMPT=$(python3 -c 'import json; print(json.load(open("results/kimi-onepass-plan.json"))["prompts"]["seed_library"]["message"])')
+python3 stream_kimi.py --threads 1 --buffered --cache-mib 0 --ubatch 512 "$PROMPT"
+```
+
+On two documents in an 8 GiB guest, processing the whole prompt together cut expert reads during prompt processing by 79% compared with 64-token groups. First text appeared 17–20% sooner in paired comparisons, though the wait was still 108–120 seconds. All streamed outputs matched the larger host's reference tokens. Only one document got the exact requested answer. [Single-pass test, mmap failures and offline replay](experiments/guest8/ONE-PASS.md) · [Earlier 16 vs 64 comparison](experiments/guest8/PREFILL-BATCH.md)
 
 To ask several independent questions about the same short text file, keep the model open for the whole set. Replace `notice.txt` with your own UTF-8 document.
 

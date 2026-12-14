@@ -8,12 +8,13 @@ import tempfile
 
 import layer2_summary
 import ngram_summary
+import onepass_summary
 import slots_summary
 from ngram_summary import demand
 from prefill_batch_summary import sha
 
 RESULTS = Path(__file__).resolve().parents[2] / "results"
-SCORERS = {"ngram": ngram_summary, "layer2": layer2_summary, "slots": slots_summary}
+SCORERS = {"ngram": ngram_summary, "layer2": layer2_summary, "slots": slots_summary, "onepass": onepass_summary}
 
 
 def serialized(value):
