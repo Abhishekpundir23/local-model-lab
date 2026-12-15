@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "title": "Can two frequently selected Kimi experts survive skipped tokens and reduce decode reads?",
+  "kind": "Fixed-route causal replay, no inference",
+  "frozen_utc": "2026-12-15 09:50:50 UTC",
+  "origin": {
+    "repository": "Abhishekpundir23/local-model-lab",
+    "revision": "970d1bb9f011b27b03b5a716b01225b6412be091",
+    "model": {
+      "file": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+      "quantizer_revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+      "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+    },
+    "trace_capture": "Greedy text inference with llama.cpp b12939 (0df40737c), as described in experiments/TRACE.md. Raw per-token IDs and six chosen experts for each of 26 routed layers are in the JSONL captures.",
+    "files": {
+      "results/routes/coding-replay.json": {
+        "git_blob": "7265d34b6acd5d02ee5b735cfdbd8f1cc47af538",
+        "bytes": 16417,
+        "sha256": "b52f25d95ede0bbc73dea099a91c7e5c7eaa696a1ca28ffc4f7769172a292d24"
+      },
+      "results/routes/coding.jsonl": {
+        "git_blob": "26b104e3e8225a55c201772f92195411f12dcf13",
+        "bytes": 368723,
+        "sha256": "c8154df065e6e470041f7fd9edb2a1e5e765ae4c01c40396eceb2662780cac94"
+      },
+      "results/routes/cooking-replay.json": {
+        "git_blob": "09ff935e7985a0ebe5fd739a6e0b930f5d2414b4",
+        "bytes": 16342,
+        "sha256": "1344f5cd667e4db8815a17d1a492ea59c5ff82e45ef27f7cf93433d5f7ffc094"
+      },
+      "results/routes/cooking.jsonl": {
+        "git_blob": "3703e83ed29023e27359d109970d8442e4782f75",
+        "bytes": 342814,
+        "sha256": "decdcf5c4a255f80279b0646f088d7146c74ce163b70329410c04ef2b046b645"
+      },
+      "results/routes/editing-replay.json": {
+        "git_blob": "2a52da4c0158dbf8bbd8f70ac7a14780166bd8f2",
+        "bytes": 16402,
+        "sha256": "d2414790a32a3ff1ebfbd42b60f6df894e2a58d3a558b680fc18f044e9ce83c1"
+      },
+      "results/routes/editing.jsonl": {
+        "git_blob": "bf38171e7c0f9aaabfaa65c5589fb3f587ffc6ff",
+        "bytes": 430570,
+        "sha256": "5d5d063488a6d49eca546da01583eb63330ea96507d5971a9441abd5e88acef9"
+      }
+    },
+    "messages": {
+      "cooking": "Explain to a friend in six short steps how to cook a simple pot of rice. Include the measurement, timing, and how to tell when it is done.",
+      "editing": "Rewrite the following as a warm, clear notice for a public library in two short paragraphs. Tell people what changes, what stays the same, and who to contact. The West Hall closes on the 14th for three weeks. All children's sessions move to Room B at the same times. The desk takes returns and answers questions Monday to Saturday.",
+      "coding": "Write a Python function that groups a list of names by their first letter, ignoring case. Skip empty strings, keep the original names in each group, and show an example with four entries. Explain the expected output."
+    }
+  },
+  "split": {
+    "development": "cooking",
+    "evaluation": [
+      "editing",
+      "coding"
+    ],
+    "qualification": "These public traces have appeared in earlier studies. Editing and coding are held out from design and tuning of this rule only. Freeze before fetching their routing rows. Do not tune after scoring."
+  },
+  "settings": {
+    "layers": 26,
+    "experts_per_layer": 64,
+    "selected": 6,
+    "retained_per_layer": 2,
+    "decode_tokens": 96,
+    "expert_payload_bytes_per_step": 893190144,
+    "retained_bytes": 297730048,
+    "max_position_bytes": 6307840,
+    "available_positions": 64,
+    "score_numerator": 7,
+    "score_denominator": 8,
+    "increment": 64
+  },
+  "design": [
+    "Run the three policies on each complete 96-step decode trace in recorded order. Every layer starts empty with all counters zero after the prompt. Include the cold first step. No prompt warming, dropping, speculative reads, lookahead or cross-prompt state. Use per-layer encoded bytes from that trace's GGUF replay header.",
+    "An expert hit requires the exact layer and ID already present before this layer's current six selections. Charge all six misses or hits before deciding what to retain. No weight may be retained unless it was resident or just read. Reuse the same two payload positions per layer across generated tokens.",
+    "Control first_two keeps the first two of the current six in router order, as in the in-place streamer. It needs 52 retained and four shared positions. The matched current_only control chooses the highest scores from the current six and needs the same 56 positions.",
+    "Candidate survive chooses from the union of the current six and the prior retained pair. Two extra shared positions allow a wholly new set of six to be read without evicting either prior resident. It uses 58 positions in the existing 64-position work buffers. This is a feasibility model, not a compiled kernel.",
+    "After charging the step, update all 64 scores in the layer with floor(7*score/8), then add 64 to each selected expert. Keep scores for absent experts even when their weights are absent. Break equal scores by current router rank, with unrequested experts ranked last, then by ascending expert ID. Choose the top two eligible IDs. No rescoring or fitting between traces."
+  ],
+  "criteria": {
+    "primary": "Require >=5% lower total requested decode payload per token for survive vs first_two on EACH evaluation prompt. Compute 100*(control-candidate)/control separately, using exact integer byte totals over all 96 IDs. A miss on either prompt falsifies the joint prediction.",
+    "secondary": "Require >=3% lower payload per token for survive vs current_only on EACH evaluation prompt. This isolates the value of allowing skipped-token survival. Report hits after at least one skipped token and the frequency of retaining unrequested experts.",
+    "validity": "Check unique six IDs in range, complete layer order, contiguous token indices, weights geometry, count of full decode steps, equal requests, cold first misses, and no uncharged insertions. Do not replace observations. Record per-step misses, bytes and raw output IDs. An invalid trace leaves its endpoints unassessable.",
+    "scope": "Count logical routed expert bytes only. No timing, peak RSS, physical I/O, swap, hardware or answer quality measurements for this replay. Record them as unmeasured. The replay consumes fixed token IDs and cannot demonstrate engine parity or improved quality."
+  }
+}
