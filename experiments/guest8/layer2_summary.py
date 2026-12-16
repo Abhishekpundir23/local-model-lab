@@ -90,7 +90,8 @@ def check_cache(row, guest, samples):
     # Every decode call emits one ID in this experiment. Preserve its actual buffered bytes.
     reads = [g["aligned_reader_bytes"] for g in row.pop("groups")]
     row["reader_bytes_by_step"] = reads if row["kind"] == "guest" else None
-    if row["mode"] != "inplace":
+    in_place = row["mode"] in ("inplace", "ranked")
+    if not in_place:
         demand(inplace is None and "bmoe: inplace" not in stderr, "Unexpected in-place cache")
     if row["mode"] == "plain":
         demand(packed is None and "bmoe: layer2" not in stderr, "Layer cache active in control")
@@ -98,7 +99,7 @@ def check_cache(row, guest, samples):
             demand(all(b == PLAIN_STEP for b in reads), "Plain step did not read the full routed payload")
         return
     n = row["output_tokens"]
-    if row["mode"] == "inplace":
+    if in_place:
         demand(packed is None and "bmoe: layer2 slots=" not in stderr and "bmoe: layer2_copy_ns=" not in stderr,
                "Packed cache counters present in in-place arm")
         cache, reused, transfers = inplace_counters(stderr, inplace, n)

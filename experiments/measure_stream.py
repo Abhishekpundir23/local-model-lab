@@ -32,6 +32,10 @@ def main():
                        help="retain two experts per layer in separate buffers between decode steps")
     cache.add_argument("--layer2-inplace", action="store_true",
                        help="retain two experts per layer directly in the shared work buffers")
+    p.add_argument("--layer2-trace", action="store_true",
+                   help="record selected and retained experts for --layer2-inplace in the raw engine log")
+    p.add_argument("--layer2-ranked", action="store_true",
+                   help="rank the current six experts by recent demand for --layer2-inplace")
     p.add_argument("--cache-mib", type=int, default=2048)
     p.add_argument("--cache-policy", choices=("lru", "slru", "srrip", "slru8", "lru8-decode"),
                    help="request and verify a policy on a cache-policy-enabled streaming engine")
@@ -55,6 +59,8 @@ def main():
         p.error("the two-expert layer caches require stream mode, --cache-mib 0 and plain single-token decoding")
     if args.layer2_inplace and (args.threads != 1 or not args.buffered_experts):
         p.error("--layer2-inplace requires --threads 1 and --buffered")
+    if (args.layer2_trace or args.layer2_ranked) and not args.layer2_inplace:
+        p.error("--layer2-trace and --layer2-ranked require --layer2-inplace")
     if args.raw_dir:
         args.raw_dir.mkdir(parents=True, exist_ok=True)
         if any((args.raw_dir / name).exists() for name in ("engine.stdout", "engine.stderr", "engine.csv", "engine.failure")):
@@ -84,6 +90,10 @@ def main():
                 cmd.append("--layer2-cache")
             elif args.layer2_inplace:
                 cmd.append("--layer2-inplace")
+                if args.layer2_trace:
+                    cmd.append("--layer2-trace")
+                if args.layer2_ranked:
+                    cmd.append("--layer2-ranked")
         if args.ngram_draft is not None:
             cmd += ["--ngram", "--draft", str(args.ngram_draft), "--ngram-min-match", "3"]
         # Disallow process-environment overrides of this experiment's configuration.
@@ -219,6 +229,19 @@ def main():
             if values["slots"] != 2 or values["pool_slots"] != 56 or not prefill:
                 raise SystemExit("incorrect in-place cache size or missing prefill measurements")
             report["inplace_cache"] = values
+        traces = re.findall(r"^bmoe: retention_trace .*$", stderr, re.M)
+        route_rows = re.findall(r"^bmoe: retention step=(\d+) layer=(\d+) ", stderr, re.M)
+        if args.layer2_trace:
+            policy = "current_only" if args.layer2_ranked else "first_two"
+            count = 26 * len(tokens)
+            if (traces != [f"bmoe: retention_trace policy={policy} rows={count}"]
+                    or len(route_rows) != count
+                    or any((int(step), int(layer)) != (i // 26 + 1, i % 26 + 1)
+                           for i, (step, layer) in enumerate(route_rows))):
+                raise SystemExit("incorrect retention policy, row count or step/layer sequence")
+            report["retention_trace"] = {"policy": policy, "rows": count}
+        elif traces or route_rows:
+            raise SystemExit("unexpected retention trace")
         if args.raw_dir:
             report["token_arrivals_s"] = arrivals
         if args.ngram_draft is not None or args.raw_dir:

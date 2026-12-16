@@ -27,19 +27,25 @@ def load_plan(args):
                 "io_threads": 4, "cache_mib": 0}
     inplace = plan["settings"].get("inplace") is True
     onepass = plan["settings"].get("onepass") is True
+    ranked = plan["settings"].get("ranked") is True
     references = ("plain",)
     if onepass:
         del settings["ubatch"]
         settings["ubatches"] = [64, 512]
         references = ("mmap64", "mmap512")
         modes = ("stream64", "stream512", "mmap512")
-        if {"draft", "layer_slots", "inplace"} & plan["settings"].keys():
+        if {"draft", "layer_slots", "inplace", "ranked"} & plan["settings"].keys():
             raise ValueError("one-pass prefill excludes prompt lookup and layer caching")
-    elif "layer_slots" in plan["settings"] or inplace:
+    elif "layer_slots" in plan["settings"] or inplace or ranked:
         if {"draft", "ngram_min_match", "ngram_max_match"} & plan["settings"].keys():
             raise ValueError("the layer cache study excludes prompt lookup")
         settings["layer_slots"] = 2
-        modes = ("plain", "layer2", "inplace") if inplace else ("plain", "layer2")
+        if ranked:
+            settings.update(ubatch=512, layer_payload_limit_mib=320, prompt_lookup=False,
+                            inplace=True, pool_slots=56, pool_bytes=353239040)
+            modes = ("plain", "inplace", "ranked")
+        else:
+            modes = ("plain", "layer2", "inplace") if inplace else ("plain", "layer2")
     else:
         settings.update(draft=3, ngram_min_match=3)
         modes = ("plain", "ngram")
@@ -57,6 +63,9 @@ def load_plan(args):
         if onepass:
             if c.get("ubatch") != (512 if c["mode"].endswith("512") else 64):
                 raise ValueError("mode and microbatch disagree")
+        elif ranked:
+            if c.get("ubatch") != settings["ubatch"]:
+                raise ValueError("ranking study requires the same width in all cells")
         elif "ubatch" in c:
             raise ValueError("unexpected microbatch override")
     return plan
@@ -79,8 +88,12 @@ def measure_command(args, plan, cell, raw):
         cmd += ["--ngram-draft", str(cfg["draft"])]
     elif cell["mode"] == "layer2":
         cmd.append("--layer2-cache")
-    elif cell["mode"] == "inplace":
+    elif cell["mode"] in ("inplace", "ranked"):
         cmd.append("--layer2-inplace")
+        if cfg.get("ranked"):
+            cmd.append("--layer2-trace")
+        if cell["mode"] == "ranked":
+            cmd.append("--layer2-ranked")
     return cmd
 
 
@@ -117,6 +130,11 @@ def run_cell(args):
         item["measurement"] = m
         speculation = m["speculation"]
         is_ngram = cell["mode"] == "ngram"
+        inplace = cell["mode"] in ("inplace", "ranked")
+        trace = None
+        if inplace and plan["settings"].get("ranked"):
+            trace = {"policy": "current_only" if cell["mode"] == "ranked" else "first_two",
+                     "rows": 26 * len(m["output_token_ids"])}
         if (m["runtime_batch_limits"] != {"n_batch": 512, "n_ubatch": cell.get("ubatch", 64)}
                 or m["mode"] != ("stream" if streamed else "resident")
                 or m["prompt_tokens"] + m["n_predict"] > 512 or m["experts_dropped"] != 0
@@ -124,7 +142,7 @@ def run_cell(args):
                 or speculation["draft_max"] != (3 if is_ngram else 0)
                 or speculation["min_match"] != (3 if is_ngram else 0)
                 or ("layer2_cache" in m) != (cell["mode"] == "layer2")
-                or ("inplace_cache" in m) != (cell["mode"] == "inplace")
+                or ("inplace_cache" in m) != inplace or m.get("retention_trace") != trace
                 or set(item["engine_raw"]) != {"stdout", "stderr", "csv"}):
             raise ValueError("native settings or artifacts differ from plan")
         if streamed and (m["expert_opened_direct_io"] is not False or m["expert_cache_mib"] != 0

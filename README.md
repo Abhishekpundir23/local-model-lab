@@ -53,6 +53,8 @@ For a verbatim quotation, add `--prompt-lookup` to let Kimi verify up to three l
 
 For a single prompt, `--layer2-inplace` lets Kimi read two retained experts per layer from its existing work buffers. This experimental option builds a separate engine, uses one CPU thread and buffered reads, and works offline after setup. On two tasks in the 8 GiB guest, it cut expert reads during generation by 13–14% but took longer from first to last text in all four comparisons. Leave it off for normal use. [Results and offline replay](experiments/guest8/INPLACE.md)
 
+A [follow-up with longer answers](experiments/guest8/RANKED.md) tested which two experts to keep. Ranking them by recent use saved a further 3.07% and 5.48% of requested bytes per token. It missed the 4% target on one task. All 12 streamed answers matched the reference tokens, including a capitalization error. First text still took 51–53 seconds with ranking. This patch is for research builds only.
+
 ## The research
 
 - [A 284 MiB Kimi cache cut expert reads by 10–13% and delayed both answers in the 8 GiB guest](experiments/guest8/LAYER-CACHE.md)

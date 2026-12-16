@@ -52,8 +52,12 @@ def verify_command(argv, cell, plan):
         values.update({"--draft": "3", "--ngram-min-match": "3"})
     if cell["mode"] == "layer2":
         flags.add("--layer2-cache")
-    if cell["mode"] == "inplace":
+    if cell["mode"] in ("inplace", "ranked"):
         flags.add("--layer2-inplace")
+        if plan["settings"].get("ranked"):
+            flags.add("--layer2-trace")
+        if cell["mode"] == "ranked":
+            flags.add("--layer2-ranked")
     args = iter(argv[1:])
     for arg in args:
         if arg in flags:

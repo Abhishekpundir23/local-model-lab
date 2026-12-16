@@ -1,0 +1,189 @@
+diff --git a/cli/main.cpp b/cli/main.cpp
+--- a/cli/main.cpp
++++ b/cli/main.cpp
+@@ -440,6 +440,8 @@
+         "      --cache-policy P    expert cache: lru (default), slru or slru8 (eight-token admission)\n"
+         "      --layer2-cache      keep two routed experts per layer for the next generated token\n"
+         "      --layer2-inplace    reuse two experts per layer in shared slots (greedy, -t 1, --no-odirect)\n"
++        "      --layer2-ranked     retain the two highest recent-demand scores among the current six (in-place only)\n"
++        "      --layer2-trace      record in-place decode routes and retained IDs on stderr after generation\n"
+         "      --cache-floor-mb N  with --cache-mb auto: RAM to leave free (default 1536)\n"
+         "      --cache-ceil-mb N   with --cache-mb auto: upper bound on the budget (0 = no cap)\n"
+         "      --io-threads N      parallel expert-read lanes [1..%d] (default 4)\n"
+@@ -638,6 +640,10 @@
+             cfg.moe.layer2_cache = true;
+         else if (a == "--layer2-inplace")
+             cfg.moe.layer2_inplace = true;
++        else if (a == "--layer2-ranked")
++            cfg.moe.layer2_ranked = true;
++        else if (a == "--layer2-trace")
++            cfg.moe.layer2_trace = true;
+         else if (a == "--cache-mb") {
+             const std::string v = next("--cache-mb");
+             if (v == "auto")
+diff --git a/core/include/bmoe/config.h b/core/include/bmoe/config.h
+--- a/core/include/bmoe/config.h
++++ b/core/include/bmoe/config.h
+@@ -47,6 +47,8 @@
+     int cache_mb = 0;
+     bool layer2_cache = false; // keep two experts per layer in packed storage during decode
+     bool layer2_inplace = false; // retain two experts per layer in the shared projection buffers
++    bool layer2_ranked = false;
++    bool layer2_trace = false;
+     bool uses_layer2() const { return layer2_cache || layer2_inplace; }
+     bool eight_token_admission = false; // retain a missed layer-expert only after recent demand
+     bool segmented_lru = false; // protect repeated demand hits in up to 80% of the cache bytes
+diff --git a/core/src/config.cpp b/core/src/config.cpp
+--- a/core/src/config.cpp
++++ b/core/src/config.cpp
+@@ -5,6 +5,8 @@
+ namespace bmoe {
+ 
+ const char * admission_config_error(const MoeStreamConfig & moe, const SpecConfig & spec, int n_ubatch) {
++    if ((moe.layer2_ranked || moe.layer2_trace) && !moe.layer2_inplace)
++        return "layer2-ranked and layer2-trace require layer2-inplace";
+     if (moe.layer2_inplace && (moe.layer2_cache || moe.o_direct))
+         return "layer2-inplace requires buffered reads and excludes layer2-cache";
+     if (moe.uses_layer2() && (!moe.enabled || moe.cache_mb != 0 || moe.cache_auto || moe.segmented_lru ||
+diff --git a/core/src/engine/session.cpp b/core/src/engine/session.cpp
+--- a/core/src/engine/session.cpp
++++ b/core/src/engine/session.cpp
+@@ -1135,7 +1135,8 @@
+         std::fprintf(stderr, "bmoe: expert prefill read_bytes=%llu\n",
+                      static_cast<unsigned long long>(st0.read_bytes - prefill_start_bytes));
+         im.source.report_admission("prefill");
+-        if (moe.uses_layer2() && !im.source.begin_layer2(moe.layer2_inplace))
++        if (moe.uses_layer2() && !im.source.begin_layer2(moe.layer2_inplace, moe.layer2_ranked,
++                                                         moe.layer2_trace ? req.n_predict : 0))
+             return fail("layer2 initialization failed");
+         tally.prev_bytes = (long long) st0.read_bytes;
+         tally.prev_io_s = st0.read_seconds;
+diff --git a/core/src/moe/expert_stream_source.h b/core/src/moe/expert_stream_source.h
+--- a/core/src/moe/expert_stream_source.h
++++ b/core/src/moe/expert_stream_source.h
+@@ -83,7 +83,7 @@
+     uint64_t expert_bytes(int il) const override;
+     Stats stats() const override;
+     void report_admission(const char * phase) const;
+-    bool begin_layer2(bool inplace);
++    bool begin_layer2(bool inplace, bool ranked, int trace_steps);
+     void set_inplace_hook(bool enable);
+     bool finish_layer2_step(int step);
+     void report_layer2() const;
+@@ -250,6 +250,7 @@
+     };
+     struct KeptLayer {
+         KeptExpert slots[2];
++        uint16_t scores[64] = {};
+         int last_step = 0;
+     };
+     std::vector<KeptLayer> layer2_;
+@@ -275,6 +276,13 @@
+         int physical[6] = {};
+         unsigned consumed = 0;
+     };
++    struct RetentionRow {
++        int step, layer;
++        int ids[6], keep[2];
++    };
++    std::vector<RetentionRow> retention_rows_;
++    bool ranked_ = false;
++    bool trace_ = false;
+     bool inplace_ = false;
+     SlotTag tags_[pool_slots];
+     int scratch_[4] = {};
+diff --git a/core/src/moe/expert_stream_source.cpp b/core/src/moe/expert_stream_source.cpp
+--- a/core/src/moe/expert_stream_source.cpp
++++ b/core/src/moe/expert_stream_source.cpp
+@@ -919,7 +919,8 @@
+ 
+ void ExpertStreamSource::clear_layer2() {
+     layer2_.clear(); // Empty during prompt processing, including any single-token tail.
+-    inplace_ = false;
++    inplace_ = ranked_ = trace_ = false;
++    retention_rows_.clear();
+     batch_ = {};
+     for (auto & tag : tags_) tag = {};
+     reused_bytes_ = mapped_slices_ = 0;
+@@ -929,8 +930,11 @@
+     chits_ = clookups_ = layer2_prior_hits_ = 0;
+ }
+ 
+-bool ExpertStreamSource::begin_layer2(bool inplace) {
++bool ExpertStreamSource::begin_layer2(bool inplace, bool ranked, int trace_steps) {
+     inplace_ = inplace;
++    ranked_ = ranked;
++    trace_ = trace_steps > 0;
++    if (trace_) retention_rows_.reserve(size_t(trace_steps) * 26);
+     int next = 0;
+     if (inplace_) {
+         static_assert(MoeRecipe::max_exps == 3, "in-place mapping requires split projections");
+@@ -1015,15 +1019,45 @@
+ 
+ void ExpertStreamSource::publish_inplace(int il) {
+     auto & layer = layer2_[il];
++    // The current six are already paid for. Change retention only, never the
++    // order of the current matrix multiplications or the router's selection.
++    int first = 0, second = 1;
++    if (ranked_) {
++        // Scores start empty after prefill and never exceed 512.
++        for (auto & score : layer.scores) score = (7 * score) / 8;
++        for (int id : batch_.ids) layer.scores[id] += 64;
++        auto higher = [&](int a, int b) { return layer.scores[batch_.ids[a]] > layer.scores[batch_.ids[b]]; };
++        // Strict comparisons preserve gate order on ties.
++        if (higher(second, first)) std::swap(first, second);
++        for (int i = 2; i < 6; ++i) {
++            if (higher(i, first)) {
++                second = first;
++                first = i;
++            } else if (higher(i, second)) {
++                second = i;
++            }
++        }
++    }
++    int free = 0;
+     for (int i = 0; i < 6; ++i) {
+         const int physical = batch_.physical[i];
+-        tags_[physical] = {il, batch_.ids[i], i < 2};
+-        if (i < 2) {
+-            layer.slots[i].id = batch_.ids[i];
+-            layer.slots[i].physical = physical;
++        const bool retain = i == first || i == second;
++        tags_[physical] = {il, batch_.ids[i], retain};
++        if (retain) {
++            auto & slot = layer.slots[i == first ? 0 : 1];
++            slot.id = batch_.ids[i];
++            slot.physical = physical;
+         } else {
+-            scratch_[i - 2] = physical;
+-        }
++            scratch_[free++] = physical;
++        }
++    }
++    if (trace_) {
++        RetentionRow row = {};
++        row.layer = il;
++        row.step = layer2_step_ + 1;
++        for (int i = 0; i < 6; ++i) row.ids[i] = batch_.ids[i];
++        for (int i = 0; i < 2; ++i) row.keep[i] = layer.slots[i].id;
++        retention_rows_.push_back(row);
+     }
+     layer.last_step = layer2_step_ + 1;
+     batch_.layer = il;
+@@ -1110,6 +1144,16 @@
+ }
+ 
+ void ExpertStreamSource::report_layer2() const {
++    if (trace_) {
++        // Defer formatting and writing until the last token has been emitted.
++        std::fprintf(stderr, "bmoe: retention_trace policy=%s rows=%zu\n",
++                     ranked_ ? "current_only" : "first_two", retention_rows_.size());
++        for (const auto & row : retention_rows_) {
++            const auto & id = row.ids;
++            std::fprintf(stderr, "bmoe: retention step=%d layer=%d ids=%d,%d,%d,%d,%d,%d keep=%d,%d\n",
++                         row.step, row.layer, id[0], id[1], id[2], id[3], id[4], id[5], row.keep[0], row.keep[1]);
++        }
++    }
+     if (inplace_) {
+         std::fprintf(stderr,
+                      "bmoe: inplace slots=2 pool_slots=%d pool_bytes=%zu lookups=%lld hits=%lld reused_bytes=%lld "
