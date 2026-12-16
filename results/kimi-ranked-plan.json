@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "title": "Live Kimi cache selection from the current six experts after one-pass prompt processing",
+  "frozen_utc": "2026-12-16T10:32:04.879133+00:00",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "f871ff48a94ab924a63ca94b075fa19e6f1fb94aa8fdd783c7451ccd0d1e45a5",
+    "patch_sha256": "76e85bd66f566beffc5b2ae7411495677bc05d96900353860cf488d520467753",
+    "packed_patch_sha256": "cf84eaf053e58212a23c612bc01f85bed6c2d0ac54608fbd269fe5cb84f77f8f",
+    "kernel_patch_sha256": "b42abd8987aa2868b3d25adcf730d4e849d3ab5fc18a7027f53403f5d9a6b3fb",
+    "inplace_patch_sha256": "fe65ef667c4f5c760ff8018f4c5a712cc4a22704b2e2f91f9a47b1904fcdf071"
+  },
+  "settings": {
+    "context": 512,
+    "generate": 64,
+    "threads": 1,
+    "ubatch": 512,
+    "io_threads": 4,
+    "cache_mib": 0,
+    "guest_ram_mib": 8192,
+    "guest_vcpus": 1,
+    "swap_devices": 0,
+    "expert_io": "buffered",
+    "dense_weights": "anon",
+    "sampling": "greedy",
+    "request_format": "one independent one-shot ChatML user message per process",
+    "layer_slots": 2,
+    "layer_payload_limit_mib": 320,
+    "prompt_lookup": false,
+    "inplace": true,
+    "pool_slots": 56,
+    "pool_bytes": 353239040,
+    "ranked": true
+  },
+  "prompts": {
+    "staff_board": {
+      "message": "The community theatre is printing a desk rota for its Saturday open day. Use the final staff notes to make the notice that visitors will see. Each duty has one person. The early draft appeared in the volunteer newsletter before two people traded jobs. The draft lists Ben at the costume desk and Leah at the box office. Ignore that draft.\n\nThe stage manager has confirmed the following four assignments. The costume desk opens at 13:15 with Leah West. The box office opens at 09:30 with Ben Cho. Maya Bell opens the prop room at 11:40. At 15:20 Owen Fox opens the book stall. The hall closes at five. A technician will check the stage lights at 10:00 but that is a staff appointment. Please leave it off the public list. There will be no further changes to these names or times.\n\nList just the four public desks in chronological order of opening. Use the exact duty names from the confirmed notes, in lowercase. Write one line for each desk with the person's full name, following this template. No heading or extra text.\n<HH:MM> | <duty> | <full name>",
+      "expected": "09:30 | box office | Ben Cho\n11:40 | prop room | Maya Bell\n13:15 | costume desk | Leah West\n15:20 | book stall | Owen Fox"
+    },
+    "garden_notice": {
+      "message": "A volunteer is preparing an accessible copy of a printed bulletin for the Brookfield allotments. Three separate notices are stored together. The office wants only the paragraph about collecting water. The old schedule at the bottom of the sheet was included by accident. Do not use it to change any of the current wording.\n\nGate repair\nThe north gate will be painted on Monday. People with bicycles can enter through the main gate. Please leave the path clear for anyone using a trolley.\n\nWater collection\nThe lower tap will be closed on Tuesday while we replace a pipe. Please fill your watering cans at the upper tap beside the green shed. Leave the lids on the rain barrels so that birds can drink safely from the shallow trays.\n\nOld schedule\nLast month the lower tap was closed on Thursday. The temporary water tank was removed on Friday. The plumber has already collected the empty crates and folded the ground sheets.\n\nCopy only the complete paragraph under Water collection, word for word, including all three sentences. Return a single paragraph with the same punctuation. Do not include the heading, quotation marks or any commentary.",
+      "expected": "The lower tap will be closed on Tuesday while we replace a pipe. Please fill your watering cans at the upper tap beside the green shed. Leave the lids on the rain barrels so that birds can drink safely from the shallow trays."
+    }
+  },
+  "order": [
+    {
+      "id": "ref-staff_board",
+      "kind": "native",
+      "prompt": "staff_board",
+      "repeat": 0,
+      "mode": "plain",
+      "ubatch": 512
+    },
+    {
+      "id": "ref-garden_notice",
+      "kind": "native",
+      "prompt": "garden_notice",
+      "repeat": 0,
+      "mode": "plain",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-staff_board-r1-inplace",
+      "kind": "guest",
+      "prompt": "staff_board",
+      "repeat": 1,
+      "mode": "inplace",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-staff_board-r1-plain",
+      "kind": "guest",
+      "prompt": "staff_board",
+      "repeat": 1,
+      "mode": "plain",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-staff_board-r1-ranked",
+      "kind": "guest",
+      "prompt": "staff_board",
+      "repeat": 1,
+      "mode": "ranked",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-garden_notice-r1-ranked",
+      "kind": "guest",
+      "prompt": "garden_notice",
+      "repeat": 1,
+      "mode": "ranked",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-garden_notice-r1-inplace",
+      "kind": "guest",
+      "prompt": "garden_notice",
+      "repeat": 1,
+      "mode": "inplace",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-garden_notice-r1-plain",
+      "kind": "guest",
+      "prompt": "garden_notice",
+      "repeat": 1,
+      "mode": "plain",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-garden_notice-r2-plain",
+      "kind": "guest",
+      "prompt": "garden_notice",
+      "repeat": 2,
+      "mode": "plain",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-garden_notice-r2-inplace",
+      "kind": "guest",
+      "prompt": "garden_notice",
+      "repeat": 2,
+      "mode": "inplace",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-garden_notice-r2-ranked",
+      "kind": "guest",
+      "prompt": "garden_notice",
+      "repeat": 2,
+      "mode": "ranked",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-staff_board-r2-ranked",
+      "kind": "guest",
+      "prompt": "staff_board",
+      "repeat": 2,
+      "mode": "ranked",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-staff_board-r2-plain",
+      "kind": "guest",
+      "prompt": "staff_board",
+      "repeat": 2,
+      "mode": "plain",
+      "ubatch": 512
+    },
+    {
+      "id": "guest-staff_board-r2-inplace",
+      "kind": "guest",
+      "prompt": "staff_board",
+      "repeat": 2,
+      "mode": "inplace",
+      "ubatch": 512
+    }
+  ],
+  "basis": [
+    "The December 15 fixed-route replay suggested 4.50% and 5.43% lower decode bytes when ranking only current selections instead of always keeping the first pair. Test that rule in the live in-place engine on two new documents, one reordering structured facts and one copying a passage. Never use the scored cases for tuning.",
+    "The guest uses one-pass prompt processing at width 512, then starts every expert cache and score empty. At each of 26 routed layers the model selects six of 64 experts. The plain control reads all six on demand, the first-two control (inplace) keeps the first two router selections, and ranked retains the highest two scores among these six. Both caches reuse the same 56 positions in existing work buffers. Four positions circulate. Every hit must be present before the current demand.",
+    "Only after serving all six, update all 64 scores in that layer to floor(7*score/8), then add 64 to each chosen expert. Ties favor earlier router rank. No prefetch, speculation, extra payload allocation, separate LRU, prompt warming, expert dropping or change to router order. Scores for absent weights may persist but their payload cannot return without a paid read."
+  ],
+  "design": [
+    "First obtain ordinary mmap greedy text references on the larger native host, one per document. Then execute 12 independent one-vCPU 8 GiB zero-swap Linux guest processes in the fixed order, reversing each document's mode order on repetition two. Native controls are for correctness only. The recent wide guest mmap study failed during all four guest mmap launches and no physical budget PC is attached.",
+    "All 14 sessions use the same AVX2 CPU executable, quantized weights, one inference thread, ChatML, 512 context, output cap 64 and microbatch limit 512. Use four buffered readers and anonymous dense weights for streaming. No warm session. Request host file eviction using POSIX_FADV_DONTNEED before each attempt. Lower caches may remain warm.",
+    "Both in-place arms record ordered selections and retained IDs in memory during decode, printed to stderr after token output. The plain control has no retention logging. Store commands, bootstrap evidence, hardware, original outputs, timing, token events, read counters and failures. Timeout after 1200 seconds per cell. Resume only infrastructure interruptions, retaining all attempts. Do not replace failed terminal measurements."
+  ],
+  "criteria": {
+    "primary": "On EACH prompt require at least 4% lower median paired expert reader bytes per emitted output ID for ranked vs inplace. Require all 12 guest ID sequences equal their full same-weight host references. For each document require one identical ordered router trace across both repetitions of both cache rules, all kept pairs verified, and exact hits and bytes at every step. Ranked peak process RSS must be at most 3 GiB in each run and swap zero. The joint prediction requires all components on both tasks.",
+    "secondary": "Independently predict at least 5% shorter interval from first to last visible answer text for ranked vs plain on each task, by median paired reduction. Also report the interval change vs inplace and reader savings vs plain separately. Measure launch to first non-whitespace text, final visible answer update and process exit after guest boot.",
+    "method": "Within each task and repetition compute 100*(1-candidate/control), then take the median of the two changes. Divide total decode reader bytes including the initial cold step by all emitted IDs. No pooling. Check equal prompt bytes and input length per task. Any failed or invalid measurement leaves dependent endpoints unassessed.",
+    "accounting": "The cold expert payload is 893190144 bytes per step. Derive hit savings from recorded layer selections and the per-expert sizes in results/routes/coding-replay.json, checked against the original CSV. Record host child input including guest boot separately. Requests include filesystem cache hits. Physical SSD traffic is unmeasured.",
+    "quality": "Require exact visible text after trimming only outer whitespace for the separate task rubric. Report errors, caps and empty answers independently of token and routing equivalence."
+  }
+}
