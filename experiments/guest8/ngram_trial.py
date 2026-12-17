@@ -19,6 +19,31 @@ SCRIPT = Path(__file__).resolve()
 DEFAULT_PLAN = HERE.parents[1] / "results/kimi-ngram-plan.json"
 
 
+def check_resume_design(plan):
+    """Bind each restart to one earlier save in the same document."""
+    docs, cells = plan["documents"], plan["order"]
+    expected, sources = set(), {}
+    for pair in docs.values():
+        prior, reopen = pair["prior"], pair["reopen"]
+        expected.update((p, "native", "plain", 0) for p in (prior, reopen))
+        expected.update((prior, "guest", mode, 1) for mode in ("plain", "save"))
+        expected.update((reopen, "guest", mode, rep) for mode in ("plain", "load") for rep in (1, 2))
+        sources[reopen] = prior
+    if (len(docs) != 2 or len(cells) != len(expected) or len(expected) != 16
+            or set(plan["prompts"]) != {x[0] for x in expected}
+            or len({c["id"] for c in cells}) != len(cells)
+            or {(c["prompt"], c["kind"], c["mode"], c["repeat"]) for c in cells} != expected):
+        raise ValueError("invalid restart study design")
+    saves = {}
+    for c in cells:
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+", c["id"]) or c["ubatch"] != 512:
+            raise ValueError("invalid cell or width")
+        if c["mode"] == "save":
+            saves[c["prompt"]] = c["id"]
+        if c["mode"] == "load" and c["source"] != saves[sources[c["prompt"]]]:
+            raise ValueError("snapshot must come from this document's prior request")
+
+
 def load_plan(args):
     if common.digest(args.plan) != args.plan_sha256:
         raise ValueError("plan bytes differ from preregistration")
@@ -28,6 +53,13 @@ def load_plan(args):
     inplace = plan["settings"].get("inplace") is True
     onepass = plan["settings"].get("onepass") is True
     ranked = plan["settings"].get("ranked") is True
+    if plan["settings"].get("resume_kv") is True:
+        settings.update(ubatch=512, io_threads=4, guest_ram_mib=8192, guest_vcpus=1, swap_devices=0)
+        if (any(plan["settings"].get(k) != v for k, v in settings.items()) or
+                {"draft", "layer_slots", "inplace", "ranked", "onepass"} & plan["settings"].keys()):
+            raise ValueError("unexpected restart settings")
+        check_resume_design(plan)
+        return plan
     references = ("plain",)
     if onepass:
         del settings["ubatch"]
@@ -75,7 +107,7 @@ def is_streamed(cell):
     return cell["kind"] == "guest" and cell["mode"] != "mmap512"
 
 
-def measure_command(args, plan, cell, raw):
+def measure_command(args, plan, cell, raw, local_hash=None):
     cfg = plan["settings"]
     cmd = [sys.executable, "-B", str(common.MEASURE), str(args.engine), str(args.model),
            "stream" if is_streamed(cell) else "resident", plan["prompts"][cell["prompt"]]["message"],
@@ -86,6 +118,21 @@ def measure_command(args, plan, cell, raw):
         cmd += ["--buffered", "--cache-mib", str(cfg["cache_mib"])]
     if cell["mode"] == "ngram":
         cmd += ["--ngram-draft", str(cfg["draft"])]
+    elif cell["mode"] == "save":
+        cmd += ["--kv-save", str(args.result.with_suffix(".kv")) if args.on_this_host else "/out/prompt.kv"]
+    elif cell["mode"] == "load":
+        if not args.saved_result:
+            raise ValueError("load requires a trusted earlier --saved-result")
+        prior = json.loads(args.saved_result.read_bytes())
+        saved = next(c for c in plan["order"] if c["id"] == cell["source"])
+        if (prior["cell"] != saved or prior["plan_sha256"] != args.plan_sha256 or prior.get("error")
+                or prior["measurement_exit"] or prior.get("local_engine_sha256") != local_hash):
+            raise ValueError("earlier save differs in prompt, plan, status or local build")
+        kv = prior["measurement"]["kv_file"]
+        if kv["action"] != "save" or not re.fullmatch("[0-9a-f]{64}", kv["sha256"]):
+            raise ValueError("missing private snapshot digest")
+        path = args.saved_result.with_suffix(".kv") if args.on_this_host else args.saved_result.with_name("prompt.kv")
+        cmd += ["--kv-load", str(path), "--kv-sha256", kv["sha256"]]
     elif cell["mode"] == "layer2":
         cmd.append("--layer2-cache")
     elif cell["mode"] in ("inplace", "ranked"):
@@ -117,7 +164,7 @@ def run_cell(args):
             raise ValueError("unexpected guest CPU, kernel, memory or swap")
         with tempfile.TemporaryDirectory() as folder:
             raw = Path(folder)
-            cmd = measure_command(args, plan, cell, raw)
+            cmd = measure_command(args, plan, cell, raw, item.get("local_engine_sha256"))
             item["command"] = cmd
             result = subprocess.run(cmd, capture_output=True, text=True)
             item["measurement_exit"] = result.returncode
@@ -156,7 +203,7 @@ def run_cell(args):
     return int("error" in item)
 
 
-def host_command(args, cell, target):
+def host_command(args, cell, target, saved_dir=None):
     guest = cell["kind"] == "guest"
 
     def visible(path):
@@ -166,6 +213,9 @@ def host_command(args, cell, target):
            "--plan", visible(args.plan), "--plan-sha256", args.plan_sha256, "--engine", visible(args.engine),
            "--model", visible(args.model), "--cell", cell["id"],
            "--result", "/out/guest.json" if guest else str(target/"guest.json")]
+    if cell["mode"] == "load":
+        source = saved_dir or args.output_dir/cell["source"]/"attempt-01"  # dry run
+        cmd += ["--saved-result", visible(source/"guest.json")]
     if guest:
         return [sys.executable, "-B", str(HERE/"guest8.py"), "run", "--build", str(args.build),
                 "--share", str(args.share), "--output-dir", str(target), "--", *cmd]
@@ -180,6 +230,18 @@ def attempt(args, cell, target, identity, lock):
     initial = common.host_usage()
     start = time.perf_counter()
     try:
+        if cell["mode"] == "load":
+            source = args.output_dir/cell["source"]
+            saved = next(c for c in json.loads(args.plan.read_bytes())["order"] if c["id"] == cell["source"])
+            prior = common.existing_result(sorted(source.glob("attempt-*")), saved, identity)
+            if not prior or prior["status"] != "complete":
+                raise ValueError("cannot restore without a successful prior save")
+            folder = source/prior["attempt"]
+            cmd = host_command(args, cell, target, folder)
+            receipt["command"] = cmd
+            with (folder/"prompt.kv").open("rb") as fp:
+                os.posix_fadvise(fp.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+            receipt["host_kv_fadvise"] = {"ok": True}
         with args.model.open("rb") as f:
             os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
         receipt["host_model_fadvise"] = {"ok": True}
@@ -277,6 +339,7 @@ def main():
     host.add_argument("--timeout", type=int, default=1200)
     cell.add_argument("--cell", required=True)
     cell.add_argument("--result", type=Path, required=True)
+    cell.add_argument("--saved-result", type=Path, help="trusted prior save receipt for this restart")
     cell.add_argument("--on-this-host", action="store_true", help="measure locally outside the registered guest design")
     args = parser.parse_args()
     try:

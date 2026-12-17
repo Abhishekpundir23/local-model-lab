@@ -1,0 +1,211 @@
+diff --git a/cli/main.cpp b/cli/main.cpp
+--- a/cli/main.cpp
++++ b/cli/main.cpp
+@@ -385,7 +385,9 @@
+         "                          320 MiB, falling to 80 MiB at 512.\n"
+         "      --chatml            wrap the prompt in the model family's chat turn (gemma/chatml)\n"
+         "      --no-think          render the chat template with reasoning disabled\n"
+-        "      --progress          emit machine telemetry (one JSON line per token)\n"
++        "      --progress          emit per-token JSON and log one-shot chat input IDs to stderr\n"
++        "      --kv-save PATH      create a private prompt-only snapshot before sampling (Linux)\n"
++        "      --kv-load PATH      reuse a trusted snapshot verified for this build, model and settings\n"
+         "      --session           keep the model loaded and serve JSON prompt requests from stdin\n"
+         "      --csv PATH          also write per-token metrics as CSV\n"
+         "      --route-trace PATH  diagnostics: write the per-step per-layer MoE routing trace\n"
+@@ -617,6 +619,14 @@
+             cfg.spec.ngram_min_match = std::atoi(next("--ngram-min-match"));
+         else if (a == "--chatml")
+             cfg.chatml = true;
++        else if (a == "--kv-save" || a == "--kv-load") {
++            const char * path = next(a.c_str());
++            if (!*path || !cfg.kv_save.empty() || !cfg.kv_load.empty()) {
++                std::fprintf(stderr, "bmoe: supply exactly one nonempty KV file option\n");
++                return 2;
++            }
++            (a == "--kv-save" ? cfg.kv_save : cfg.kv_load) = path;
++        }
+         else if (a == "--no-think")
+             cfg.think = false;
+         else if (a == "--progress")
+@@ -749,6 +759,10 @@
+         return 1;
+     }
+ 
++    if ((!cfg.kv_save.empty() || !cfg.kv_load.empty()) && (session_mode || !cfg.chatml || cfg.spec.enabled())) {
++        std::fprintf(stderr, "bmoe: KV files require one-shot --chatml without speculation\n");
++        return 2;
++    }
+     if (cfg.moe.uses_layer2() && (session_mode || !cfg.chatml)) {
+         std::fprintf(stderr, "bmoe: layer2 requires one-shot --chatml\n");
+         return 2;
+diff --git a/core/include/bmoe/config.h b/core/include/bmoe/config.h
+--- a/core/include/bmoe/config.h
++++ b/core/include/bmoe/config.h
+@@ -346,6 +346,7 @@
+     SamplingConfig sampling; // greedy by default (temp <= 0); opt-in stochastic decoding
+     MoeStreamConfig moe;
+     SpecConfig spec; // self-speculative decoding (MTP head or n-gram lookup); off by default
++    std::string kv_save, kv_load; // experimental single-request prompt snapshot (trusted local files only)
+ };
+ 
+ // Validation result: ok plus a human-readable reason when not.
+diff --git a/core/include/bmoe/session.h b/core/include/bmoe/session.h
+--- a/core/include/bmoe/session.h
++++ b/core/include/bmoe/session.h
+@@ -99,6 +99,7 @@
+     bool independent = false;
+     // Optional prompt audit after suffix truncation. The token array lives only for this call.
+     std::function<void(const int32_t * ids, int full_tokens, int reused_tokens)> on_prompt;
++    std::string kv_save, kv_load; // mutually exclusive, for a fresh one-shot session
+ };
+ 
+ class Session {
+diff --git a/core/src/engine/runtime.cpp b/core/src/engine/runtime.cpp
+--- a/core/src/engine/runtime.cpp
++++ b/core/src/engine/runtime.cpp
+@@ -1,6 +1,7 @@
+ #include "bmoe/runtime.h"
+ #include "bmoe/session.h"
+ 
++#include <cstdio>
+ #include <string>
+ 
+ namespace bmoe {
+@@ -54,6 +55,18 @@
+     req.n_predict = cfg.n_predict;
+     req.think = cfg.think;
+     req.clear_kv = true;
++    req.kv_save = cfg.kv_save;
++    req.kv_load = cfg.kv_load;
++    if (cfg.chatml && cfg.progress) {
++        req.on_prompt = [](const int32_t * ids, int full, int reused) {
++            std::string list;
++            for (int i = 0; i < full; ++i) {
++                if (i) list += ',';
++                list += std::to_string(ids[i]);
++            }
++            std::fprintf(stderr, "bmoe: kv_input full_tokens=%d reused_tokens=%d ids=%s\n", full, reused, list.c_str());
++        };
++    }
+     // Only --progress reads the per-token parsed answer; the plain path writes `piece` as it goes,
+     // and a benchmark run reads neither. Building it re-parses the whole generation every token, so
+     // an unread one is O(n²) of nothing. The final answer is parsed once at the end either way.
+diff --git a/core/src/engine/session.cpp b/core/src/engine/session.cpp
+--- a/core/src/engine/session.cpp
++++ b/core/src/engine/session.cpp
+@@ -32,6 +32,11 @@
+ #include <unordered_set>
+ #include <utility>
+ #include <vector>
++#ifdef __linux__
++#include <fcntl.h>
++#include <sys/stat.h>
++#include <unistd.h>
++#endif
+ 
+ namespace bmoe {
+ 
+@@ -40,6 +45,36 @@
+ using clock_t_ = std::chrono::steady_clock;
+ double secs(clock_t_::time_point a, clock_t_::time_point b) {
+     return std::chrono::duration<double>(b - a).count();
++}
++
++// The caller verifies the snapshot digest, model, engine and settings before loading.
++// llama.cpp opens a path. Bind that path to a prechecked descriptor in a private directory
++// so saving never truncates a preexisting file. No generated token is serialized.
++size_t prompt_file(llama_context * ctx, const std::string & path, bool save, std::vector<llama_token> & ids) {
++#ifdef __linux__
++    const int flags = save ? O_WRONLY | O_CREAT | O_EXCL : O_RDONLY | O_NONBLOCK;
++    const int fd = open(path.c_str(), flags | O_CLOEXEC | O_NOFOLLOW, 0600);
++    if (fd < 0) return 0;
++    const std::string name = "/proc/self/fd/" + std::to_string(fd);
++    struct stat st{};
++    size_t bytes = 0;
++    if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && (st.st_mode & 07777) == 0600 && st.st_nlink == 1) {
++        if (save) {
++            bytes = llama_state_seq_save_file(ctx, name.c_str(), 0, ids.data(), ids.size());
++            if (fsync(fd) != 0 || fstat(fd, &st) != 0) bytes = 0;
++        } else {
++            size_t count = 0;
++            bytes = llama_state_seq_load_file(ctx, name.c_str(), 0, ids.data(), ids.size(), &count);
++            if (count == 0 || count > ids.size()) bytes = 0;
++            else ids.resize(count);
++        }
++        if (bytes != static_cast<size_t>(st.st_size)) bytes = 0;
++    }
++    if (close(fd) != 0) bytes = 0;
++    return bytes;
++#else
++    return 0;
++#endif
+ }
+ 
+ // Fill an explicitly-allocated batch with `n` tokens at consecutive positions on sequence 0.
+@@ -970,11 +1005,26 @@
+         }
+     };
+ 
++    // Verify the serialized sequence before delegating to the normal token-prefix check.
++    const bool saving = !req.kv_save.empty(), loading = !req.kv_load.empty();
++    size_t restored_bytes = 0, restored_tokens = 0;
++    if ((saving || loading) && (!chat_on || !req.clear_kv || im.cfg.spec.enabled() || (saving && loading)))
++        return fail("KV files require a fresh chat request without speculation");
++    if (loading) {
++        std::vector<llama_token> ids(im.cfg.n_ctx);
++        restored_bytes = prompt_file(ctx, req.kv_load, false, ids);
++        if (!restored_bytes || llama_memory_seq_pos_min(llama_get_memory(ctx), 0) != 0 ||
++            llama_memory_seq_pos_max(llama_get_memory(ctx), 0) != static_cast<llama_pos>(ids.size()) - 1 ||
++            std::any_of(ids.begin(), ids.end(), [&](llama_token id) { return id < 0 || id >= im.n_vocab; }))
++            return fail("cannot restore a complete private prompt snapshot");
++        restored_tokens = ids.size();
++        im.kv_tokens = std::move(ids);
++    }
++
+     // Reuse the KV prefix already decoded from earlier turns (chat mode only): find how many
+     // leading tokens still match the cache, drop the divergent tail, and prefill only the suffix.
+-    // Keeping at least one token to decode means a turn is never a no-op. clear_kv leaves
+-    // kv_tokens empty, so n_common = 0 and this reduces to a full prefill — the one-shot path the
+-    // byte-identity gates exercise stays unchanged.
++    // Keeping at least one token to decode regenerates logits, even for identical prompts.
++    // Without restoration or earlier turns, the cache is empty and prefill starts at zero.
+     size_t n_common = 0;
+     if (chat_on && !im.kv_tokens.empty()) {
+         const size_t max_common = tokens.size() > 0 ? tokens.size() - 1 : 0;
+@@ -984,6 +1034,7 @@
+             // SWA-style memory (e.g. Gemma) can refuse a partial removal; fall back to a full
+             // re-prefill in that case rather than continuing from an inconsistent cache.
+             if (!llama_memory_seq_rm(llama_get_memory(ctx), 0, (llama_pos) n_common, -1)) {
++                if (loading) return fail("cannot truncate the restored KV suffix");
+                 llama_memory_clear(llama_get_memory(ctx), true);
+                 n_common = 0;
+             }
+@@ -998,6 +1049,12 @@
+             llama_memory_clear(llama_get_memory(im.ctx_dft.get()), true);
+     }
+ 
++    if (loading) {
++        if (llama_memory_seq_pos_max(llama_get_memory(ctx), 0) != static_cast<llama_pos>(n_common) - 1)
++            return fail("restored prefix position mismatch");
++        std::fprintf(stderr, "bmoe: kv_file action=load stored_tokens=%zu reused_tokens=%zu evaluated_tokens=%zu file_bytes=%zu\n",
++                     restored_tokens, n_common, tokens.size() - n_common, restored_bytes);
++    }
+     if (req.on_prompt) req.on_prompt(tokens.data(), n_prompt, static_cast<int>(n_common));
+ 
+     // Roll this turn back to the state before it started: drop the KV added this turn, forget the
+@@ -1115,6 +1172,15 @@
+     // has actually got, so calling it before prefill would warn about a gap that is about to close.
+     if (mtp_on) common_speculative_begin(im.mtp.get(), /*seq_id*/ 0, tokens);
+     const double prefill_seconds = secs(t_prefill0, clock_t_::now());
++    if (saving) {
++        if (llama_memory_seq_pos_min(llama_get_memory(ctx), 0) != 0 ||
++            llama_memory_seq_pos_max(llama_get_memory(ctx), 0) != n_prompt - 1)
++            return fail("prompt KV is incomplete");
++        const size_t bytes = prompt_file(ctx, req.kv_save, true, tokens);
++        if (!bytes) return fail("cannot create a new private prompt snapshot");
++        std::fprintf(stderr, "bmoe: kv_file action=save stored_tokens=%d reused_tokens=0 evaluated_tokens=%d file_bytes=%zu\n",
++                     n_prompt, n_prompt, bytes);
++    }
+     const float * logits = llama_get_logits_ith(ctx, -1);
+ 
+     // ── greedy generation ──

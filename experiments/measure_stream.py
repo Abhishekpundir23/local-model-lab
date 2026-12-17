@@ -2,14 +2,38 @@
 """Run one CPU inference process and retain its output token IDs and timings (Linux)."""
 import argparse
 from csv import DictReader
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import stat
+import struct
 import subprocess
 import sys
 import tempfile
 import time
+
+
+def snapshot_identity(path, expected=None):
+    """Validate a private, locally made llama.cpp sequence and hash it in one pass."""
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600:
+        raise ValueError("expected a private regular KV file")
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        header = f.read(12)
+        magic, version, count = struct.unpack("<III", header)
+        if (magic, version) != (0x67677371, 2) or not 0 < count <= 512:
+            raise ValueError("unexpected sequence format or token count")
+        raw = f.read(4 * count)
+        ids = list(struct.unpack(f"<{count}i", raw))
+        digest.update(header + raw)
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    if expected is not None and digest.hexdigest() != expected:
+        raise ValueError("KV file differs from original save")
+    return ids, digest.hexdigest(), info.st_size
 
 
 def main():
@@ -36,6 +60,10 @@ def main():
                    help="record selected and retained experts for --layer2-inplace in the raw engine log")
     p.add_argument("--layer2-ranked", action="store_true",
                    help="rank the current six experts by recent demand for --layer2-inplace")
+    kv = p.add_mutually_exclusive_group()
+    kv.add_argument("--kv-save", type=Path, help="write a private prompt snapshot in a fresh path")
+    kv.add_argument("--kv-load", type=Path, help="restore a trusted snapshot from this engine and model")
+    p.add_argument("--kv-sha256", help="digest recorded when saving, required for --kv-load")
     p.add_argument("--cache-mib", type=int, default=2048)
     p.add_argument("--cache-policy", choices=("lru", "slru", "srrip", "slru8", "lru8-decode"),
                    help="request and verify a policy on a cache-policy-enabled streaming engine")
@@ -61,6 +89,12 @@ def main():
         p.error("--layer2-inplace requires --threads 1 and --buffered")
     if (args.layer2_trace or args.layer2_ranked) and not args.layer2_inplace:
         p.error("--layer2-trace and --layer2-ranked require --layer2-inplace")
+    if bool(args.kv_load) != bool(args.kv_sha256):
+        p.error("--kv-load and --kv-sha256 must be used together")
+    kv_path = args.kv_load or args.kv_save
+    if kv_path and (args.mode != "stream" or args.threads != 1 or args.cache_mib or not args.buffered_experts
+                    or args.ngram_draft or args.layer2_cache or args.layer2_inplace or args.ubatch != 512):
+        p.error("KV study requires plain buffered streaming, --threads 1 --cache-mib 0 --ubatch 512")
     if args.raw_dir:
         args.raw_dir.mkdir(parents=True, exist_ok=True)
         if any((args.raw_dir / name).exists() for name in ("engine.stdout", "engine.stderr", "engine.csv", "engine.failure")):
@@ -96,9 +130,17 @@ def main():
                     cmd.append("--layer2-ranked")
         if args.ngram_draft is not None:
             cmd += ["--ngram", "--draft", str(args.ngram_draft), "--ngram-min-match", "3"]
+        if kv_path:
+            action = "load" if args.kv_load else "save"
+            cmd += ["--kv-" + action, str(kv_path)]
         # Disallow process-environment overrides of this experiment's configuration.
         env = {k: v for k, v in os.environ.items() if not k.startswith("BMOE_")}
         start = time.perf_counter()
+        verify_s = seal_s = 0
+        if args.kv_load:
+            # Include validation in all user-facing clocks. No free cache warming.
+            stored, sha256, file_size = snapshot_identity(kv_path, args.kv_sha256)
+            verify_s = time.perf_counter() - start
         with tempfile.TemporaryFile(mode="w+") as error:
             proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=error, text=True,
                                     encoding="utf-8", errors="replace")
@@ -209,6 +251,29 @@ def main():
         }
         if report["experts_dropped"] != 0:
             raise SystemExit("unexpected approximate routing")
+        inputs = re.findall(r"^bmoe: kv_input full_tokens=(\d+) reused_tokens=(\d+) ids=([0-9,]+)$", stderr, re.M)
+        if inputs or kv_path:
+            (full, reused, ids), = inputs
+            ids = list(map(int, ids.split(",")))
+            evaluated = report["prompt_tokens"]  # Native CSV reports just the evaluated suffix.
+            if len(ids) != int(full) or int(reused) + evaluated != len(ids) or evaluated < 1:
+                raise SystemExit("inconsistent prompt trace")
+            report.update(prompt_tokens=len(ids), evaluated_tokens=evaluated, input_ids=ids,
+                          reused_tokens=int(reused))
+        if kv_path:
+            if args.kv_save:
+                seal_start = time.perf_counter()
+                stored, sha256, file_size = snapshot_identity(kv_path)
+                seal_s = time.perf_counter() - seal_start
+                if stored != ids:
+                    raise SystemExit("saved input IDs differ from prompt")
+            line = (f"bmoe: kv_file action={action} stored_tokens={len(stored)} reused_tokens={reused} "
+                    f"evaluated_tokens={evaluated} file_bytes={file_size}")
+            if [s for s in stderr.splitlines() if s.startswith("bmoe: kv_file")] != [line]:
+                raise SystemExit("missing or inconsistent KV file counters")
+            report["kv_file"] = dict(action=action, stored_tokens=len(stored), reused_tokens=int(reused),
+                                     evaluated_tokens=evaluated, file_bytes=file_size, sha256=sha256,
+                                     path=str(kv_path), verify_s=verify_s, seal_s=seal_s)
         layer2 = re.findall(r"^bmoe: layer2 slots=(\d+) payload_bytes=(\d+) lookups=(\d+) "
                             r"hits=(\d+) restored_bytes=(\d+) saved_bytes=(\d+)$", stderr, re.M)
         if len(layer2) != int(args.layer2_cache):

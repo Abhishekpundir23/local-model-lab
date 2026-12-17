@@ -52,6 +52,10 @@ def verify_command(argv, cell, plan):
         values.update({"--draft": "3", "--ngram-min-match": "3"})
     if cell["mode"] == "layer2":
         flags.add("--layer2-cache")
+    if cell["mode"] in ("save", "load") and plan["settings"].get("resume_kv"):
+        # File identity, source receipt and path are checked in audit_prompt_state.
+        name = "--kv-" + cell["mode"]
+        values[name] = argv[argv.index(name) + 1]
     if cell["mode"] in ("inplace", "ranked"):
         flags.add("--layer2-inplace")
         if plan["settings"].get("ranked"):
@@ -71,6 +75,46 @@ def verify_command(argv, cell, plan):
         else:
             raise ValueError(f"Unexpected native option {arg}")
     demand(not flags and not values and argv.count("-m") == argv.count("--csv") == 1, "Incomplete engine command")
+
+
+def audit_prompt_state(row, cell, receipt, guest):
+    """Check full rendered input separately from the native CSV's evaluated suffix."""
+    m, log = guest["measurement"], guest["engine_raw"]["stderr"]
+    ids = m["input_ids"]
+    n, used, evaluated = m["prompt_tokens"], m["reused_tokens"], m["evaluated_tokens"]
+    demand(valid_ids(ids) and n == len(ids) == used + evaluated and n + 64 + 8 <= 512
+           and evaluated > 0 and used >= 0, "Invalid full input or reused token count")
+    text = f"bmoe: kv_input full_tokens={n} reused_tokens={used} ids=" + ",".join(map(str, ids))
+    demand([s for s in log.splitlines() if s.startswith("bmoe: kv_input")] == [text],
+           "Native input trace differs from measurement")
+    row.update(input_ids=ids, reused_tokens=used, evaluated_tokens=evaluated)
+    lines = [s for s in log.splitlines() if s.startswith("bmoe: kv_file")]
+    action = cell["mode"]
+    if action == "plain":
+        demand(not lines and not used and "kv_file" not in m, "Unexpected snapshot in control")
+        return
+    kv = m["kv_file"]
+    path = Path(kv["path"])
+    def value(args, key):
+        demand(args.count(key) == 1, f"Missing or duplicated {key}")
+        return args[args.index(key) + 1]
+    expected = (f"bmoe: kv_file action={action} stored_tokens={kv['stored_tokens']} reused_tokens={used} "
+                f"evaluated_tokens={evaluated} file_bytes={kv['file_bytes']}")
+    demand(lines == [expected] and kv["action"] == action and kv["file_bytes"] > 12 + 4*kv["stored_tokens"]
+           and kv["reused_tokens"] == used and kv["evaluated_tokens"] == evaluated
+           and re.fullmatch("[0-9a-f]{64}", kv["sha256"]) and min(kv["seal_s"], kv["verify_s"]) >= 0
+           and all(value(args, "--kv-" + action) == str(path) for args in (guest["command"], m["engine_argv"])),
+           "Snapshot telemetry, path or receipt mismatch")
+    if action == "save":
+        demand(path == Path("/out/prompt.kv") and not used and kv["stored_tokens"] == n and not kv["verify_s"],
+               "Saved snapshot differs from input")
+    else:
+        source = Path(value(receipt["command"], "--saved-result"))
+        demand(action == "load" and receipt["host_kv_fadvise"]["ok"] and source.is_relative_to("/host")
+               and source.name == "guest.json" and source.parent.parent.name == cell["source"]
+               and re.fullmatch(r"attempt-\d+", source.parent.name) and path == source.with_name("prompt.kv")
+               and value(guest["command"], "--kv-sha256") == kv["sha256"] and not kv["seal_s"]
+               and kv["verify_s"] <= m["wall_to_first_token_event_s"] + .00011, "Wrong snapshot source or clock")
 
 
 def reconstruct(raw, m, cap):
@@ -240,7 +284,10 @@ def audit_cell(cell, attempts, plan, identity):
         else:
             demand("expert streaming ON" not in raw["stderr"], "Unexpected streaming in ordinary mmap")
         ids, answer, visible = reconstruct(raw, m, 64)
-        demand(0 < int(summary["n_prompt"]) == m["prompt_tokens"] <= 512 - 64, "Rendered prompt length mismatch")
+        if plan["settings"].get("resume_kv"):
+            audit_prompt_state(row, cell, r, g)
+        demand(0 < int(summary["n_prompt"]) == row.get("evaluated_tokens", m["prompt_tokens"]) <= 512 - 64,
+               "Rendered prompt length mismatch")
         row.update(prompt_tokens=m["prompt_tokens"], output_ids=ids, output_tokens=len(ids), answer=answer,
                    exact_gold=answer.strip() == expected["expected"], nonempty=bool(answer.strip()), natural_stop=len(ids) < 64,
                    load_s=m["load_s"], prefill_s=m["prefill_s"], decode_tokens_per_s=m["engine_decode_tok_s"],
