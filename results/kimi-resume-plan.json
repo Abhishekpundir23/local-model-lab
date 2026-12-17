@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "title": "Can a saved Kimi attention state shorten the wait after a cold restart?",
+  "frozen_utc": "2026-12-17T10:37:32.884613+00:00",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "1f86e74cb19ca7c70760d8f3678873f0a88be257cba07461b42762d79b226e14",
+    "packed_patch_sha256": "cf84eaf053e58212a23c612bc01f85bed6c2d0ac54608fbd269fe5cb84f77f8f",
+    "kernel_patch_sha256": "b42abd8987aa2868b3d25adcf730d4e849d3ab5fc18a7027f53403f5d9a6b3fb",
+    "inplace_patch_sha256": "fe65ef667c4f5c760ff8018f4c5a712cc4a22704b2e2f91f9a47b1904fcdf071",
+    "ranked_patch_sha256": "76e85bd66f566beffc5b2ae7411495677bc05d96900353860cf488d520467753",
+    "patch_sha256": "c3306042eba3f736e2b81c0c3fba23f4032fb60f628a8baa6d505218bb15eb1f"
+  },
+  "settings": {
+    "context": 512,
+    "generate": 64,
+    "threads": 1,
+    "ubatch": 512,
+    "io_threads": 4,
+    "cache_mib": 0,
+    "guest_ram_mib": 8192,
+    "guest_vcpus": 1,
+    "swap_devices": 0,
+    "expert_io": "buffered",
+    "dense_weights": "anon",
+    "sampling": "greedy",
+    "request_format": "one independent one-shot ChatML user message per process",
+    "prompt_lookup": false,
+    "resume_kv": true
+  },
+  "documents": {
+    "harbor": {
+      "prior": "harbor_prior",
+      "reopen": "harbor_reopen"
+    },
+    "clinic": {
+      "prior": "clinic_prior",
+      "reopen": "clinic_reopen"
+    }
+  },
+  "prompts": {
+    "harbor_prior": {
+      "message": "You are helping a visitor use this ferry terminal handbook. Answer the question using only the handbook. Copy just the requested place name, including its final word. No explanation or punctuation.\n\nHarbor terminal handbook\nThe terminal serves three islands from the same building. Everyone passes through the glass doors facing the bus stop. The round window on the right sells foot passenger tickets. Large items are weighed at the separate freight counter. The small desk behind the window is for staff use only.\n\nBefore boarding\nTo borrow a folding wheelchair, ask at the Willow Desk. The ramp by the sorting office is closed until the next inspection. Passengers cycling to the islands should take the painted lane past the ticket queue and lock their bicycles at the rail. The porters can supply straps and a paper label for a heavy case. Never leave a case on the stairs.\n\nWhile waiting\nFamilies with children can wait in the quiet room above the cafe. There is a lift behind the display of tide tables. Collect a free island walking map from the Cedar Kiosk. The postcards beside it are for sale. The noticeboard lists the sailing times for each day. A yellow light means that boarding has been delayed. Listen for the announcement before going outside.\n\nOn arrival\nDrivers meeting the boat must use the upper car park. The short lane beside the pier is reserved for emergency vehicles and the volunteer rescue crew. Lost items are kept in the harbor office until the end of the following week.\n\nQuestion: Where can I borrow a folding wheelchair?",
+      "expected": "Willow Desk"
+    },
+    "harbor_reopen": {
+      "message": "You are helping a visitor use this ferry terminal handbook. Answer the question using only the handbook. Copy just the requested place name, including its final word. No explanation or punctuation.\n\nHarbor terminal handbook\nThe terminal serves three islands from the same building. Everyone passes through the glass doors facing the bus stop. The round window on the right sells foot passenger tickets. Large items are weighed at the separate freight counter. The small desk behind the window is for staff use only.\n\nBefore boarding\nTo borrow a folding wheelchair, ask at the Willow Desk. The ramp by the sorting office is closed until the next inspection. Passengers cycling to the islands should take the painted lane past the ticket queue and lock their bicycles at the rail. The porters can supply straps and a paper label for a heavy case. Never leave a case on the stairs.\n\nWhile waiting\nFamilies with children can wait in the quiet room above the cafe. There is a lift behind the display of tide tables. Collect a free island walking map from the Cedar Kiosk. The postcards beside it are for sale. The noticeboard lists the sailing times for each day. A yellow light means that boarding has been delayed. Listen for the announcement before going outside.\n\nOn arrival\nDrivers meeting the boat must use the upper car park. The short lane beside the pier is reserved for emergency vehicles and the volunteer rescue crew. Lost items are kept in the harbor office until the end of the following week.\n\nQuestion: Where can I collect a free island walking map?",
+      "expected": "Cedar Kiosk"
+    },
+    "clinic_prior": {
+      "message": "Read this bicycle repair clinic notice. Reply with just the final volunteer check-in location and time, in this format: Room X at HH:MM. No punctuation after the time.\n\nWinter repair clinic\nWe are opening the workshop for a Saturday repair event. Residents can bring a bicycle for a safety inspection and learn how to fix a puncture. Parts from the community store are available until supplies run out. Do not promise a new tyre to anyone who has not spoken to the mechanic.\n\nHow to get there\nThe main entrance faces the railway bridge. Visitors who arrive early should leave the path to the side gate clear. The building has a lift next to the parcel lockers. The library next door is holding its own event, so please do not use its entrance or ask the librarians for tools.\n\nRoles\nTwo people will label bicycles and record the names of their owners. Another person will count spare tubes at the beginning and end of the day. Volunteers who are new to repairs should work in pairs. The mechanic will demonstrate each operation at a bench before anyone handles a bicycle. The public queue opens at 10:30 and closes as soon as all appointments are taken.\n\nReminders\nThe kitchen has a kettle and a tap for drinking water. Bring your own mug. Put worn chains in the metal bin and keep cardboard packaging dry. A courier will collect the recycling after the last repair.\n\nFinal volunteer check-in\nThe coordinator confirms that volunteers must report to Room B at 09:15. Use the east staircase.\n\nWhere and when must volunteers check in?",
+      "expected": "Room B at 09:15"
+    },
+    "clinic_reopen": {
+      "message": "Read this bicycle repair clinic notice. Reply with just the final volunteer check-in location and time, in this format: Room X at HH:MM. No punctuation after the time.\n\nWinter repair clinic\nWe are opening the workshop for a Saturday repair event. Residents can bring a bicycle for a safety inspection and learn how to fix a puncture. Parts from the community store are available until supplies run out. Do not promise a new tyre to anyone who has not spoken to the mechanic.\n\nHow to get there\nThe main entrance faces the railway bridge. Visitors who arrive early should leave the path to the side gate clear. The building has a lift next to the parcel lockers. The library next door is holding its own event, so please do not use its entrance or ask the librarians for tools.\n\nRoles\nTwo people will label bicycles and record the names of their owners. Another person will count spare tubes at the beginning and end of the day. Volunteers who are new to repairs should work in pairs. The mechanic will demonstrate each operation at a bench before anyone handles a bicycle. The public queue opens at 10:30 and closes as soon as all appointments are taken.\n\nReminders\nThe kitchen has a kettle and a tap for drinking water. Bring your own mug. Put worn chains in the metal bin and keep cardboard packaging dry. A courier will collect the recycling after the last repair.\n\nFinal volunteer check-in\nThe coordinator confirms that volunteers must report to Room F at 08:40. Use the west staircase.\n\nWhere and when must volunteers check in?",
+      "expected": "Room F at 08:40"
+    }
+  },
+  "order": [
+    {
+      "id": "ref-harbor_prior",
+      "prompt": "harbor_prior",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "ref-harbor_reopen",
+      "prompt": "harbor_reopen",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "ref-clinic_prior",
+      "prompt": "clinic_prior",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "ref-clinic_reopen",
+      "prompt": "clinic_reopen",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-harbor_prior-r1-plain",
+      "prompt": "harbor_prior",
+      "kind": "guest",
+      "mode": "plain",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-harbor_prior-r1-save",
+      "prompt": "harbor_prior",
+      "kind": "guest",
+      "mode": "save",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-clinic_prior-r1-save",
+      "prompt": "clinic_prior",
+      "kind": "guest",
+      "mode": "save",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-clinic_prior-r1-plain",
+      "prompt": "clinic_prior",
+      "kind": "guest",
+      "mode": "plain",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-harbor_reopen-r1-load",
+      "prompt": "harbor_reopen",
+      "kind": "guest",
+      "mode": "load",
+      "repeat": 1,
+      "ubatch": 512,
+      "source": "guest-harbor_prior-r1-save"
+    },
+    {
+      "id": "guest-harbor_reopen-r1-plain",
+      "prompt": "harbor_reopen",
+      "kind": "guest",
+      "mode": "plain",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-clinic_reopen-r1-plain",
+      "prompt": "clinic_reopen",
+      "kind": "guest",
+      "mode": "plain",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-clinic_reopen-r1-load",
+      "prompt": "clinic_reopen",
+      "kind": "guest",
+      "mode": "load",
+      "repeat": 1,
+      "ubatch": 512,
+      "source": "guest-clinic_prior-r1-save"
+    },
+    {
+      "id": "guest-clinic_reopen-r2-load",
+      "prompt": "clinic_reopen",
+      "kind": "guest",
+      "mode": "load",
+      "repeat": 2,
+      "ubatch": 512,
+      "source": "guest-clinic_prior-r1-save"
+    },
+    {
+      "id": "guest-clinic_reopen-r2-plain",
+      "prompt": "clinic_reopen",
+      "kind": "guest",
+      "mode": "plain",
+      "repeat": 2,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-harbor_reopen-r2-plain",
+      "prompt": "harbor_reopen",
+      "kind": "guest",
+      "mode": "plain",
+      "repeat": 2,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-harbor_reopen-r2-load",
+      "prompt": "harbor_reopen",
+      "kind": "guest",
+      "mode": "load",
+      "repeat": 2,
+      "ubatch": 512,
+      "source": "guest-harbor_prior-r1-save"
+    }
+  ],
+  "design": [
+    "The previous one-pass runs spent most of their time before visible text. Live session reuse helped earlier, but it required keeping the process open. Test a local document visited again after a full shutdown. No physical budget PC is available. Use one CPU in each new 8192 MiB Linux guest with no swap and buffered streaming. Keep the same AVX2 executable, weights, one-pass width 512, user-only ChatML, greedy sampling and 64 output limit in all 16 runs.",
+    "Use four independent ordinary mmap references on the larger host for token equivalence. On two new synthetic documents, compare the initial question with and without writing a snapshot in two independent guests per document. Then test plain versus restore twice in opposite orders on the later request. One document gets a new question. In the other, a changed late instruction replaces both the room and the time, with the same question. Score the current text only. No future question or answer is used at save time.",
+    "Save only sequence 0 prompt state and its exact IDs after prefill and before sampling. No generated token or answer is eligible. Check the private file digest from this same run before restoring. Compute the exact common token prefix independently from both input traces and keep at most the new length minus one. Discard the divergent tail. No additional expert cache, prompt lookup, prefetch, dropping or changes to routing.",
+    "Request eviction of model and any input snapshot with POSIX_FADV_DONTNEED before launch. Lower caches are uncontrolled. All sessions are fresh processes. Clocks exclude boot. Measure to the first non-whitespace update, last visible update and exit. For load include the entire SHA verification and restore. For save include the file write and sync before first visible text plus record the post-exit digest cost separately. Keep raw receipts, stdout, stderr, CSV, output IDs, input IDs, sorted trial order and failures. Do not publish private state files. Allow 1200 s per launch. Resume infrastructure interruptions only, never replace a terminal failure."
+  ],
+  "criteria": {
+    "primary": "Require on EACH document at least 25% shorter median paired time to first visible text on reopening with a verified file versus plain. Require all guest output IDs to match their full same-weight host references, including the initial visit, identical full prompt IDs per question, all restores to verify exactly the maximal permitted positive prefix and all guests at most 3 GiB process peak RSS with zero swap.",
+    "secondary": "Independently require at least 15% lower median paired charged prefill bytes on EACH reopened document. Count expert requests plus two complete snapshot reads on restore, one for verification and one for loading. File bytes modeled from measured length. Record host child input including boot separately. No claim about physical device reads.",
+    "method": "Compute each reduction as 100*(1-load/plain) for the same reopened prompt and repeat, then take the median of the two reductions. Do not pool documents. Report final visible latency and total two-visit cost using initial process exit plus save sealing if applicable plus reopened final text. Each initial arm is observed once and reused for both repeat calculations. Report missing or invalid endpoints as unassessed. Report reader bytes during decode separately.",
+    "quality": "Compare visible answers after trimming outer whitespace only against the four expected strings. Report mistakes, empty text and output caps independently of agreement. In particular check for the previous room and time after revision."
+  }
+}
