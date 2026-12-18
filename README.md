@@ -51,6 +51,8 @@ The first question processes the whole document. Later questions reuse the porti
 
 If you need to close the model between visits, we tested [saving the document's attention state to disk](experiments/guest8/RESUME.md). In an 8 GiB guest, snapshots under 10 MiB cut the wait for first text by 48–56% on two return visits. Median waits were still 46–52 seconds. This requires a research build. The snapshot and logs contain the original input, so keep them private.
 
+For those return visits, we also [compared three ways of loading Kimi](experiments/guest8/DENSE.md). Leaving the shared weights mapped and fetching experts on demand used 2.09–2.12 GiB of peak process memory. Mapping the whole model used 4.58–7.68 GiB. All modes gave the same answers. The two documents had already been processed and saved.
+
 For a verbatim quotation, add `--prompt-lookup` to let Kimi verify up to three likely next tokens together. In an 8 GiB guest this saved 29.7% of expert reads per generated token on an exact quote. It increased reads by 7.2% on a handover label that required combining facts from different sentences. The option is off by default. [Answers, timings and reproduction commands](experiments/guest8/PROMPT-LOOKUP.md)
 
 For a single prompt, `--layer2-inplace` lets Kimi read two retained experts per layer from its existing work buffers. This experimental option builds a separate engine, uses one CPU thread and buffered reads, and works offline after setup. On two tasks in the 8 GiB guest, it cut expert reads during generation by 13–14% but took longer from first to last text in all four comparisons. Leave it off for normal use. [Results and offline replay](experiments/guest8/INPLACE.md)

@@ -65,6 +65,8 @@ def main():
     kv.add_argument("--kv-load", type=Path, help="restore a trusted snapshot from this engine and model")
     p.add_argument("--kv-sha256", help="digest recorded when saving, required for --kv-load")
     p.add_argument("--cache-mib", type=int, default=2048)
+    p.add_argument("--dense-weights", choices=("anon", "mmap"), default="anon",
+                   help="store shared weights in anonymous buffers or leave them mapped while streaming experts")
     p.add_argument("--cache-policy", choices=("lru", "slru", "srrip", "slru8", "lru8-decode"),
                    help="request and verify a policy on a cache-policy-enabled streaming engine")
     p.add_argument("--buffered", "--buffered-experts", dest="buffered_experts", action="store_true",
@@ -92,9 +94,12 @@ def main():
     if bool(args.kv_load) != bool(args.kv_sha256):
         p.error("--kv-load and --kv-sha256 must be used together")
     kv_path = args.kv_load or args.kv_save
-    if kv_path and (args.mode != "stream" or args.threads != 1 or args.cache_mib or not args.buffered_experts
-                    or args.ngram_draft or args.layer2_cache or args.layer2_inplace or args.ubatch != 512):
-        p.error("KV study requires plain buffered streaming, --threads 1 --cache-mib 0 --ubatch 512")
+    if args.mode != "stream" and args.dense_weights != "anon":
+        p.error("--dense-weights mmap controls only non-expert weights during streaming")
+    if kv_path and (args.threads != 1 or args.ngram_draft or args.layer2_cache or args.layer2_inplace
+                    or args.ubatch != 512 or (args.mode == "resident" and args.kv_save)
+                    or (args.mode == "stream" and (args.cache_mib or not args.buffered_experts))):
+        p.error("KV trials require one thread, width 512 and either uncached buffered streaming or mmap restore")
     if args.raw_dir:
         args.raw_dir.mkdir(parents=True, exist_ok=True)
         if any((args.raw_dir / name).exists() for name in ("engine.stdout", "engine.stderr", "engine.csv", "engine.failure")):
@@ -115,7 +120,7 @@ def main():
                "--progress", "--csv", str(csv)]
         if args.mode == "stream":
             cmd += ["--moe-stream", "--cache-mb", str(args.cache_mib), "--io-threads", "4",
-                    "--dense-weights", "anon"]
+                    "--dense-weights", args.dense_weights]
             if args.buffered_experts:
                 cmd.append("--no-odirect")
             if args.cache_policy:
@@ -197,6 +202,8 @@ def main():
             if args.raw_dir:
                 # Keep partial output and wait4 counters even when no CSV summary was written.
                 failure = {"engine_argv": cmd, "returncode": proc.returncode, "wall_process_s": elapsed,
+                           "major_page_faults": usage.ru_majflt, "minor_page_faults": usage.ru_minflt,
+                           "kv_verify_s": verify_s,
                            "peak_process_rss_kib": usage.ru_maxrss, "filesystem_input_blocks_512b": usage.ru_inblock,
                            "max_observed_process_swap_kib_at_token_event": max(sampled_swap, default=None),
                            "output_token_ids": tokens, "visible_answer": answer, "token_arrivals_s": arrivals,

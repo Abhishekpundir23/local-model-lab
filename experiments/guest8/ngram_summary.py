@@ -46,15 +46,16 @@ def verify_command(argv, cell, plan):
               "--ubatch": str(width), "-t": "1", "--temp": "0"}
     if streamed:
         flags.update(("--moe-stream", "--no-odirect"))
-        values.update({"--cache-mb": "0", "--dense-weights": "anon", "--io-threads": "4"})
+        dense = "mmap" if cell["mode"] == "mapped" else "anon"
+        values.update({"--cache-mb": "0", "--dense-weights": dense, "--io-threads": "4"})
     if lookup:
         flags.add("--ngram")
         values.update({"--draft": "3", "--ngram-min-match": "3"})
     if cell["mode"] == "layer2":
         flags.add("--layer2-cache")
-    if cell["mode"] in ("save", "load") and plan["settings"].get("resume_kv"):
+    if cell["mode"] != "plain" and plan["settings"].get("resume_kv"):
         # File identity, source receipt and path are checked in audit_prompt_state.
-        name = "--kv-" + cell["mode"]
+        name = "--kv-save" if cell["mode"] == "save" else "--kv-load"
         values[name] = argv[argv.index(name) + 1]
     if cell["mode"] in ("inplace", "ranked"):
         flags.add("--layer2-inplace")
@@ -77,6 +78,25 @@ def verify_command(argv, cell, plan):
     demand(not flags and not values and argv.count("-m") == argv.count("--csv") == 1, "Incomplete engine command")
 
 
+def audit_dense_mode(cell, exported, stderr):
+    """Distinguish ordinary mmap from mapping only the streamer's non-expert weights."""
+    streamed, _, _ = execution(cell)
+    policy = "mmap" if cell["mode"] == "mapped" else "anon"
+    demand("(mmap = true, direct_io = false)" in stderr, "Initial model mapping not confirmed")
+    if streamed:
+        demand(exported.count("--dense-weights") == 1
+               and exported[exported.index("--dense-weights") + 1] == policy, "Wrong observer policy")
+    else:
+        demand("--dense-weights" not in exported, "Unexpected dense option on ordinary mmap")
+    rebound = "bmoe: dense-weights=anon — 959 MiB in 352 anon buffers"
+    if streamed and policy == "anon":
+        demand(stderr.splitlines().count(rebound) == 1, "Anonymous copy did not activate")
+    else:
+        demand("bmoe: dense-weights=anon" not in stderr, "Unexpected anonymous dense copy")
+    # Ordinary mmap reports the inactive default in the CSV.
+    return {"dense_weights": policy, "predict_spec_max": "2" if streamed else "0"}
+
+
 def audit_prompt_state(row, cell, receipt, guest):
     """Check full rendered input separately from the native CSV's evaluated suffix."""
     m, log = guest["measurement"], guest["engine_raw"]["stderr"]
@@ -89,7 +109,7 @@ def audit_prompt_state(row, cell, receipt, guest):
            "Native input trace differs from measurement")
     row.update(input_ids=ids, reused_tokens=used, evaluated_tokens=evaluated)
     lines = [s for s in log.splitlines() if s.startswith("bmoe: kv_file")]
-    action = cell["mode"]
+    action = "load" if cell["mode"] in ("load", "mapped", "mmap512") else cell["mode"]
     if action == "plain":
         demand(not lines and not used and "kv_file" not in m, "Unexpected snapshot in control")
         return
@@ -264,6 +284,8 @@ def audit_cell(cell, attempts, plan, identity):
                   "spec_draft_max": "3" if lookup else "0", "ngram_min_match": "3" if lookup else "0",
                   "io_threads": "4" if streamed else "0", "overlap": "0", "prefetch": "0", "route_ahead": "0",
                   "o_direct": "0", "dense_weights": "anon"}
+        if plan["settings"].get("dense_trial"):
+            wanted.update(audit_dense_mode(cell, exported, raw["stderr"]))
         limits = {k: int(v) for k,v in re.findall(r"^llama_context: (n_batch|n_ubatch)\s*=\s*(\d+)\s*$",
                                                   raw["stderr"], re.M)}
         demand(all(cfg.get(k) == v for k,v in wanted.items()) and int(summary["experts_dropped"]) == 0
@@ -274,6 +296,8 @@ def audit_cell(cell, attempts, plan, identity):
             varied = {"spec", "spec_draft_max", "ngram_min_match"}
             if plan["settings"].get("onepass"):
                 varied.update(("n_ubatch", "moe_stream", "io_threads", "predict_spec_max"))
+            if plan["settings"].get("dense_trial"):
+                varied.update(("dense_weights", "moe_stream", "io_threads", "predict_spec_max"))
             row["fixed_guest_settings"] = {k: v for k, v in cfg.items() if k not in varied}
             demand(m["max_observed_process_swap_kib_at_token_event"] == m["host_swap_devices"] == 0,
                    "Unexpected guest swap")

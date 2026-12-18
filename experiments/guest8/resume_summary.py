@@ -72,7 +72,8 @@ def prepare(row, attempts):
         return
     mode = row["mode"]
     row.update(snapshot_bytes=0, verify_s=0, seal_s=0)
-    if mode in ("save", "load"):
+    restoring = mode in ("load", "mapped", "mmap512")
+    if mode == "save" or restoring:
         # read_study already checked the in-process counters, paths and hashes.
         # Compare the two independent loads with the terminal save below.
         terminal, = (a for a in attempts if "receipt" in a)
@@ -80,7 +81,10 @@ def prepare(row, attempts):
         row.update(snapshot_sha256=kv["sha256"], snapshot_bytes=kv["file_bytes"],
                    snapshot_attempt=terminal["name"] if mode == "save" else Path(kv["path"]).parent.name,
                    stored_tokens=kv["stored_tokens"], verify_s=kv["verify_s"], seal_s=kv["seal_s"])
-    if row["kind"] == "guest" and not row["io_issues"]:
+    if mode == "mmap512":
+        # Ordinary mmap uses the file, but has no separate expert reader.
+        row["restore_read_bytes"] = 2 * row["snapshot_bytes"]
+    elif row["kind"] == "guest" and not row["io_issues"]:
         reads = [g["aligned_reader_bytes"] for g in groups]
         row["reader_bytes_by_step"] = reads
         if reads != [PLAIN_STEP] * row["output_tokens"]:
@@ -90,7 +94,7 @@ def prepare(row, attempts):
         else:
             # Charge two complete file reads for validation and restoration. The
             # earlier save writes and seals the file outside the reopen window.
-            row["restore_read_bytes"] = 2 * row["snapshot_bytes"] if mode == "load" else 0
+            row["restore_read_bytes"] = 2 * row["snapshot_bytes"] if restoring else 0
             row["charged_prefill_bytes"] = row["prefill_bytes"] + row["restore_read_bytes"]
             row["total_expert_bytes"] = row["prefill_bytes"] + row["decode_bytes"]
 
@@ -103,7 +107,7 @@ def check_prefixes(rows):
                 row["issues"].append("Input token IDs changed across runs of one prompt")
     save, = (r for r in rows if r["mode"] == "save")
     for row in rows:
-        if row["mode"] != "load" or row["issues"]:
+        if row["mode"] not in ("load", "mapped", "mmap512") or row["issues"]:
             continue
         if save["issues"] or row["source"] != save["id"] or any(
                 row[k] != save[k] for k in ("snapshot_attempt", "snapshot_sha256", "snapshot_bytes", "stored_tokens")):

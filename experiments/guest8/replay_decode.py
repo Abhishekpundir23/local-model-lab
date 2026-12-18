@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import tempfile
 
+import dense_summary
 import layer2_summary
 import ngram_summary
 import onepass_summary
@@ -17,7 +18,8 @@ from prefill_batch_summary import sha
 
 RESULTS = Path(__file__).resolve().parents[2] / "results"
 SCORERS = {"ngram": ngram_summary, "layer2": layer2_summary, "slots": slots_summary,
-           "onepass": onepass_summary, "ranked": ranked_summary, "resume": resume_summary}
+           "onepass": onepass_summary, "ranked": ranked_summary, "resume": resume_summary,
+           "dense": dense_summary}
 
 
 def serialized(value):

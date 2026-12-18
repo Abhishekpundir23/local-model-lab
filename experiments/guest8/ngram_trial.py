@@ -22,14 +22,17 @@ DEFAULT_PLAN = HERE.parents[1] / "results/kimi-ngram-plan.json"
 def check_resume_design(plan):
     """Bind each restart to one earlier save in the same document."""
     docs, cells = plan["documents"], plan["order"]
+    dense = plan["settings"].get("dense_trial") is True
+    initial_modes = ("save",) if dense else ("plain", "save")
+    return_modes = ("load", "mapped", "mmap512") if dense else ("plain", "load")
     expected, sources = set(), {}
     for pair in docs.values():
         prior, reopen = pair["prior"], pair["reopen"]
         expected.update((p, "native", "plain", 0) for p in (prior, reopen))
-        expected.update((prior, "guest", mode, 1) for mode in ("plain", "save"))
-        expected.update((reopen, "guest", mode, rep) for mode in ("plain", "load") for rep in (1, 2))
+        expected.update((prior, "guest", mode, 1) for mode in initial_modes)
+        expected.update((reopen, "guest", mode, rep) for mode in return_modes for rep in (1, 2))
         sources[reopen] = prior
-    if (len(docs) != 2 or len(cells) != len(expected) or len(expected) != 16
+    if (len(docs) != 2 or len(cells) != len(expected) or len(expected) != (18 if dense else 16)
             or set(plan["prompts"]) != {x[0] for x in expected}
             or len({c["id"] for c in cells}) != len(cells)
             or {(c["prompt"], c["kind"], c["mode"], c["repeat"]) for c in cells} != expected):
@@ -40,8 +43,11 @@ def check_resume_design(plan):
             raise ValueError("invalid cell or width")
         if c["mode"] == "save":
             saves[c["prompt"]] = c["id"]
-        if c["mode"] == "load" and c["source"] != saves[sources[c["prompt"]]]:
-            raise ValueError("snapshot must come from this document's prior request")
+        if c["mode"] in ("load", "mapped", "mmap512"):
+            if not c.get("source") or c["source"] != saves.get(sources[c["prompt"]]):
+                raise ValueError("snapshot must come from this document's prior request")
+        elif "source" in c:
+            raise ValueError("unexpected snapshot source")
 
 
 def load_plan(args):
@@ -116,11 +122,13 @@ def measure_command(args, plan, cell, raw, local_hash=None):
            "--raw-dir", str(raw)]
     if is_streamed(cell):
         cmd += ["--buffered", "--cache-mib", str(cfg["cache_mib"])]
+        if cfg.get("dense_trial"):
+            cmd += ["--dense-weights", "mmap" if cell["mode"] == "mapped" else "anon"]
     if cell["mode"] == "ngram":
         cmd += ["--ngram-draft", str(cfg["draft"])]
     elif cell["mode"] == "save":
         cmd += ["--kv-save", str(args.result.with_suffix(".kv")) if args.on_this_host else "/out/prompt.kv"]
-    elif cell["mode"] == "load":
+    elif "source" in cell:
         if not args.saved_result:
             raise ValueError("load requires a trusted earlier --saved-result")
         prior = json.loads(args.saved_result.read_bytes())
@@ -213,7 +221,7 @@ def host_command(args, cell, target, saved_dir=None):
            "--plan", visible(args.plan), "--plan-sha256", args.plan_sha256, "--engine", visible(args.engine),
            "--model", visible(args.model), "--cell", cell["id"],
            "--result", "/out/guest.json" if guest else str(target/"guest.json")]
-    if cell["mode"] == "load":
+    if "source" in cell:
         source = saved_dir or args.output_dir/cell["source"]/"attempt-01"  # dry run
         cmd += ["--saved-result", visible(source/"guest.json")]
     if guest:
@@ -230,7 +238,7 @@ def attempt(args, cell, target, identity, lock):
     initial = common.host_usage()
     start = time.perf_counter()
     try:
-        if cell["mode"] == "load":
+        if "source" in cell:
             source = args.output_dir/cell["source"]
             saved = next(c for c in json.loads(args.plan.read_bytes())["order"] if c["id"] == cell["source"])
             prior = common.existing_result(sorted(source.glob("attempt-*")), saved, identity)
