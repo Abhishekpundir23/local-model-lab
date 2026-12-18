@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "title": "Cold restart after a long document: map dense Kimi weights, copy them or map the whole model?",
+  "frozen_utc": "2026-12-18T10:27:03.077868+00:00",
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "1f86e74cb19ca7c70760d8f3678873f0a88be257cba07461b42762d79b226e14",
+    "packed_patch_sha256": "cf84eaf053e58212a23c612bc01f85bed6c2d0ac54608fbd269fe5cb84f77f8f",
+    "kernel_patch_sha256": "b42abd8987aa2868b3d25adcf730d4e849d3ab5fc18a7027f53403f5d9a6b3fb",
+    "inplace_patch_sha256": "fe65ef667c4f5c760ff8018f4c5a712cc4a22704b2e2f91f9a47b1904fcdf071",
+    "ranked_patch_sha256": "76e85bd66f566beffc5b2ae7411495677bc05d96900353860cf488d520467753",
+    "patch_sha256": "c3306042eba3f736e2b81c0c3fba23f4032fb60f628a8baa6d505218bb15eb1f"
+  },
+  "settings": {
+    "context": 512,
+    "generate": 64,
+    "threads": 1,
+    "ubatch": 512,
+    "io_threads": 4,
+    "cache_mib": 0,
+    "guest_ram_mib": 8192,
+    "guest_vcpus": 1,
+    "swap_devices": 0,
+    "expert_io": "buffered when streaming, ordinary file mapping otherwise",
+    "dense_weights": {
+      "save": "anon",
+      "load": "anon",
+      "mapped": "mmap",
+      "mmap512": null,
+      "plain": null
+    },
+    "sampling": "greedy",
+    "request_format": "one independent one-shot ChatML user message per process",
+    "prompt_lookup": false,
+    "resume_kv": true,
+    "dense_trial": true
+  },
+  "documents": {
+    "lockers": {
+      "prior": "lockers_prior",
+      "reopen": "lockers_reopen"
+    },
+    "rehearsal": {
+      "prior": "rehearsal_prior",
+      "reopen": "rehearsal_reopen"
+    }
+  },
+  "prompts": {
+    "lockers_prior": {
+      "message": "Use this county trail guide to help a walker. Reply with only the two words naming the requested locker site, without a full stop or quotation marks.\n\nBorrowing equipment\nThe trail service lends basic equipment to anyone with a county library card. You can reserve one kit at a time. Collection is free and the booking remains active until the end of the next day. Each site has a bank of green lockers with a keypad and a small screen. The booking receipt gives the number of the compartment and a single use code. Enter the number before the code.\n\nKit locations\nCollect binoculars from Maple Crossing. The kit includes a strap, a cloth and a card showing the birds most often seen beside the stream. A waterproof case is available from the ranger on request. Collect snowshoes from Silver Ridge. Look for the lockers along the outside wall of the stone shelter. Test the straps before leaving and return any damaged pair immediately. Collect walking poles from Orchard Gate. They are packed in pairs with rubber tips and a short card explaining how to adjust the height.\n\nReturning a kit\nThe return slot is next to the lockers at each site. If you finish a walk at another entrance, use the return slot at that entrance. A member of staff sorts the returns after sunset. A returned kit may remain on your account until the following morning. Leave wet equipment in the tray below the slot and place the numbered tag inside the slot. The duty ranger checks the tray before locking the gate.\n\nWhere do I collect binoculars?",
+      "expected": "Maple Crossing"
+    },
+    "lockers_reopen": {
+      "message": "Use this county trail guide to help a walker. Reply with only the two words naming the requested locker site, without a full stop or quotation marks.\n\nBorrowing equipment\nThe trail service lends basic equipment to anyone with a county library card. You can reserve one kit at a time. Collection is free and the booking remains active until the end of the next day. Each site has a bank of green lockers with a keypad and a small screen. The booking receipt gives the number of the compartment and a single use code. Enter the number before the code.\n\nKit locations\nCollect binoculars from Maple Crossing. The kit includes a strap, a cloth and a card showing the birds most often seen beside the stream. A waterproof case is available from the ranger on request. Collect snowshoes from Silver Ridge. Look for the lockers along the outside wall of the stone shelter. Test the straps before leaving and return any damaged pair immediately. Collect walking poles from Orchard Gate. They are packed in pairs with rubber tips and a short card explaining how to adjust the height.\n\nReturning a kit\nThe return slot is next to the lockers at each site. If you finish a walk at another entrance, use the return slot at that entrance. A member of staff sorts the returns after sunset. A returned kit may remain on your account until the following morning. Leave wet equipment in the tray below the slot and place the numbered tag inside the slot. The duty ranger checks the tray before locking the gate.\n\nWhere do I collect snowshoes?",
+      "expected": "Silver Ridge"
+    },
+    "rehearsal_prior": {
+      "message": "Community orchestra rehearsal notes\n\nThe strings and winds will meet for the first time with the new conductor on Wednesday. Read the following notes before you travel. People carrying large instruments should arrive early and leave the front pathway clear for visitors.\n\nBuilding access\nThe bus stops outside the main gallery. From there a level path leads to the music building and the signboard. A volunteer will be at the entrance with a paper copy of the seating list. Coats can be left downstairs. Do not take a case into the balcony. The stairs are narrow and must remain clear. Ask the volunteer for a folding trolley if you need one.\n\nBefore rehearsal\nThe librarian will put folders on the chairs. Bring a pencil and an eraser. The rehearsal begins with the final movement of the suite, followed by a short break and the overture. We have enough stands for the full orchestra but only a few spare lights. Players should keep their own lights in their cases until the conductor asks for them.\n\nSeparate activities\nThe choir will warm up at 17:00 in the rooftop studio. Its members have been asked to use the side entrance and sign a different attendance sheet. The children's group meets at 16:15 in the gallery and leaves before the main rehearsal. Neither event is part of the orchestra schedule.\n\nFinal orchestra call\nThe orchestra must assemble in Aspen Hall at 18:30. The conductor will meet everyone there before tuning.\n\nWhere and when must the orchestra assemble? Copy only the room name and time in the form Room Name at HH:MM with no final punctuation.",
+      "expected": "Aspen Hall at 18:30"
+    },
+    "rehearsal_reopen": {
+      "message": "Community orchestra rehearsal notes\n\nThe strings and winds will meet for the first time with the new conductor on Wednesday. Read the following notes before you travel. People carrying large instruments should arrive early and leave the front pathway clear for visitors.\n\nBuilding access\nThe bus stops outside the main gallery. From there a level path leads to the music building and the signboard. A volunteer will be at the entrance with a paper copy of the seating list. Coats can be left downstairs. Do not take a case into the balcony. The stairs are narrow and must remain clear. Ask the volunteer for a folding trolley if you need one.\n\nBefore rehearsal\nThe librarian will put folders on the chairs. Bring a pencil and an eraser. The rehearsal begins with the final movement of the suite, followed by a short break and the overture. We have enough stands for the full orchestra but only a few spare lights. Players should keep their own lights in their cases until the conductor asks for them.\n\nSeparate activities\nThe choir will warm up at 17:00 in the rooftop studio. Its members have been asked to use the side entrance and sign a different attendance sheet. The children's group meets at 16:15 in the gallery and leaves before the main rehearsal. Neither event is part of the orchestra schedule.\n\nFinal orchestra call\nThe orchestra must assemble in Birch Studio at 19:45. The conductor will meet everyone there before tuning.\n\nWhere and when must the orchestra assemble? Copy only the room name and time in the form Room Name at HH:MM with no final punctuation.",
+      "expected": "Birch Studio at 19:45"
+    }
+  },
+  "order": [
+    {
+      "id": "ref-lockers_prior",
+      "prompt": "lockers_prior",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "ref-lockers_reopen",
+      "prompt": "lockers_reopen",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "ref-rehearsal_prior",
+      "prompt": "rehearsal_prior",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "ref-rehearsal_reopen",
+      "prompt": "rehearsal_reopen",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-lockers_prior-r1-save",
+      "prompt": "lockers_prior",
+      "kind": "guest",
+      "mode": "save",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-rehearsal_prior-r1-save",
+      "prompt": "rehearsal_prior",
+      "kind": "guest",
+      "mode": "save",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-lockers_reopen-r1-load",
+      "prompt": "lockers_reopen",
+      "kind": "guest",
+      "mode": "load",
+      "repeat": 1,
+      "ubatch": 512,
+      "source": "guest-lockers_prior-r1-save"
+    },
+    {
+      "id": "guest-lockers_reopen-r1-mapped",
+      "prompt": "lockers_reopen",
+      "kind": "guest",
+      "mode": "mapped",
+      "repeat": 1,
+      "ubatch": 512,
+      "source": "guest-lockers_prior-r1-save"
+    },
+    {
+      "id": "guest-lockers_reopen-r1-mmap512",
+      "prompt": "lockers_reopen",
+      "kind": "guest",
+      "mode": "mmap512",
+      "repeat": 1,
+      "ubatch": 512,
+      "source": "guest-lockers_prior-r1-save"
+    },
+    {
+      "id": "guest-rehearsal_reopen-r1-mapped",
+      "prompt": "rehearsal_reopen",
+      "kind": "guest",
+      "mode": "mapped",
+      "repeat": 1,
+      "ubatch": 512,
+      "source": "guest-rehearsal_prior-r1-save"
+    },
+    {
+      "id": "guest-rehearsal_reopen-r1-mmap512",
+      "prompt": "rehearsal_reopen",
+      "kind": "guest",
+      "mode": "mmap512",
+      "repeat": 1,
+      "ubatch": 512,
+      "source": "guest-rehearsal_prior-r1-save"
+    },
+    {
+      "id": "guest-rehearsal_reopen-r1-load",
+      "prompt": "rehearsal_reopen",
+      "kind": "guest",
+      "mode": "load",
+      "repeat": 1,
+      "ubatch": 512,
+      "source": "guest-rehearsal_prior-r1-save"
+    },
+    {
+      "id": "guest-rehearsal_reopen-r2-load",
+      "prompt": "rehearsal_reopen",
+      "kind": "guest",
+      "mode": "load",
+      "repeat": 2,
+      "ubatch": 512,
+      "source": "guest-rehearsal_prior-r1-save"
+    },
+    {
+      "id": "guest-rehearsal_reopen-r2-mmap512",
+      "prompt": "rehearsal_reopen",
+      "kind": "guest",
+      "mode": "mmap512",
+      "repeat": 2,
+      "ubatch": 512,
+      "source": "guest-rehearsal_prior-r1-save"
+    },
+    {
+      "id": "guest-rehearsal_reopen-r2-mapped",
+      "prompt": "rehearsal_reopen",
+      "kind": "guest",
+      "mode": "mapped",
+      "repeat": 2,
+      "ubatch": 512,
+      "source": "guest-rehearsal_prior-r1-save"
+    },
+    {
+      "id": "guest-lockers_reopen-r2-mmap512",
+      "prompt": "lockers_reopen",
+      "kind": "guest",
+      "mode": "mmap512",
+      "repeat": 2,
+      "ubatch": 512,
+      "source": "guest-lockers_prior-r1-save"
+    },
+    {
+      "id": "guest-lockers_reopen-r2-mapped",
+      "prompt": "lockers_reopen",
+      "kind": "guest",
+      "mode": "mapped",
+      "repeat": 2,
+      "ubatch": 512,
+      "source": "guest-lockers_prior-r1-save"
+    },
+    {
+      "id": "guest-lockers_reopen-r2-load",
+      "prompt": "lockers_reopen",
+      "kind": "guest",
+      "mode": "load",
+      "repeat": 2,
+      "ubatch": 512,
+      "source": "guest-lockers_prior-r1-save"
+    }
+  ],
+  "design": [
+    "The prior restart trial spent 26 to 36 seconds loading Kimi before resumed prompt evaluation. Measure whether avoiding the separate copy of dense weights shortens the actual wait. Also test ordinary mmap after restoring the same prompt state. Previous ordinary guest mmap failed repeatedly when reading the whole long prompt. No affordable physical host is attached. Only short new suffixes are evaluated on return, so success does not settle fresh full-prompt mmap.",
+    "Use the exact previous Kimi GGUF and AVX2 executable for 18 serial launches. Two new synthetic documents test a question change at the end and a corrected room and time earlier in the tail. All four independent ordinary mmap references read the full prompt on the larger host. For each document, a separate 8 GiB guest runs the initial prompt in buffered streaming mode with dense weights copied to anonymous memory (save). It saves sequence 0 after reading the prompt before sampling. Only the earlier input is available to the save.",
+    "Every return request in a new guest restores the same private snapshot made for that document. Verify the digest, input IDs and exact longest common prefix capped at one less than the new length. Discard old tail. Compare load (stream with --dense-weights anon), mapped (stream with --dense-weights mmap), and mmap512 (ordinary mmap of the full model, no explicit expert reader). Two repetitions in reversed order per document. In the two streaming modes, one CPU thread, four buffered readers, no explicit cache or speculation, no expert dropping, same 512 context and batch limit. One CPU thread, greedy ChatML and 64-token cap for every arm.",
+    "Request model and snapshot eviction before each boot via POSIX_FADV_DONTNEED. Lower caches uncontrolled. Each guest has one vCPU, 8192 MiB and zero swap. Preserve commands, IDs, raw responses, boot logs, CSV and failure records. Timeout after 1200 seconds per cell. Resume only after an infrastructure interruption, never retry a terminal result. Keep binary snapshots private."
+  ],
+  "criteria": {
+    "primary": "On EACH document, mapped streaming versus anonymous streaming must reduce median paired first-visible latency by at least 10% with no increase in median paired time to final visible text. All streamed guests including the save must match their same-weight full host output IDs, stay at most 3 GiB peak process RSS with zero swap, and all streamed return visits must reuse the same verified positive exact prefix and request identical expert bytes during prefill.",
+    "secondary": "Separately, require on EACH document at least 40% lower median paired peak process RSS for mapped streaming vs ordinary guest mmap, with median paired first text no more than 10% slower. Require all four corresponding returns successful with identical positive verified prefixes and output IDs matching the full host reference. A failed mmap leaves that document comparison unassessed. Retain incomplete answers as diagnostics only.",
+    "scoring": "For each document and repeat, compare mapped to each control using 100*(1-mapped/control). Take the median of both reductions without pooling tasks. No missing pair is replaced. The clock starts after boot before any file verification and includes the full snapshot hash and reload. Report first non-whitespace text, completed visible update and exit separately. Load and prefill are internal times and exclude verification and restore. Record major and minor faults, load and prefill changes and memory. Exact text scoring trims only outer whitespace. Report caps, failures and output quality separately.",
+    "accounting": "Meter streamed expert demand directly and check 893190144 bytes per output ID. Count two full snapshot reads by measured length on every restore. Ordinary mmap has no explicit reader counter. Compare host child input blocks including boot and shutdown separately. Device bytes are unknown. Process RSS excludes unmapped page cache. Check anonymous rebind against native logs and streaming against engine CSV."
+  }
+}
