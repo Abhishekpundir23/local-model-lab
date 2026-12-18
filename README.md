@@ -1,8 +1,18 @@
 # Offline language models on an 8–16 GB PC
 
-This kit runs a local text chat and includes the measurements behind each recommendation. It uses the CPU, downloads one model, serves the chat on your own computer, and works offline after setup. The default Qwen3.5-2B model download is 1.28 GB. No account or API key is needed.
+Local Model Lab runs text chat on your own CPU and works offline after setup. No account or API key is needed.
 
-## Start chatting
+## Automatic setup in the desktop preview
+
+The [desktop app](desktop/README.md) checks available RAM, CPU threads and free storage. It recommends Qwen3.5 2B or 4B, adjusts the context and CPU settings, and shows the download size before you start. It opens in your browser and keeps conversation text on this computer. Use **Quit** to release the model and close the app.
+
+![The desktop app recommending Qwen3.5 4B in a 16 GiB Linux environment](desktop/setup.png)
+
+The [build instructions](desktop/README.md#build-and-check) produce self-contained launchers for Linux x64, Windows x64 and both Mac architectures. Linux has been exercised end to end. The other targets still need native testing. The app uses one model download of 1.28 or 2.74 GB plus the runtime. In [three fresh 8 GiB guest boots](desktop/CHECKS.md), the packaged launcher selected 2B and answered three extraction questions correctly. Startup took 26–27 seconds. Physical laptop performance is still an open question.
+
+## Start chatting with the Python launcher
+
+The original command-line route defaults to Qwen3.5 2B and supports manual model selection.
 
 1. Clone this repository or extract its ZIP. On Windows with Python installed, double-click **Start Chat.cmd**. For the command-line route, open a terminal in the folder containing `start.py`.
 2. Use Python 3.9 or newer. On Windows, run `py start.py`. On Linux or macOS, run `python3 start.py`.

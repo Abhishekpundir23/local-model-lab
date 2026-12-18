@@ -1,0 +1,344 @@
+{
+  "started_utc": "2026-12-18T11:08:12.059569+00:00",
+  "guest_kernel": "6.12.113",
+  "machine": "x86_64",
+  "cpus": 1,
+  "affinity": [
+    0
+  ],
+  "interfaces": [
+    "lo"
+  ],
+  "swap_device_count": 0,
+  "memory_before_kib": {
+    "MemTotal": 8218132,
+    "MemAvailable": 8095920,
+    "Cached": 56360,
+    "SwapCached": 0,
+    "SwapTotal": 0,
+    "SwapFree": 0
+  },
+  "case": "manifest",
+  "prompt": "Use the warehouse manifest below. Each parcel has one collection code.\nParcel 101 goes to shelf 2. Collection code NW57.\nParcel 102 goes to shelf 3. Collection code BV46.\nParcel 103 goes to shelf 4. Collection code KH31.\nParcel 104 goes to shelf 5. Collection code GS18.\nParcel 105 goes to shelf 1. Collection code TN29.\nParcel 106 goes to shelf 2. Collection code ZQ42.\nParcel 107 goes to shelf 3. Collection code XP80.\nParcel 108 goes to shelf 4. Collection code MR15.\nParcel 109 goes to shelf 5. Collection code AK73.\nParcel 110 goes to shelf 1. Collection code HP86.\nParcel 111 goes to shelf 2. Collection code WY98.\nParcel 112 goes to shelf 3. Collection code FC61.\nParcel 113 goes to shelf 4. Collection code DU58.\nParcel 114 goes to shelf 5. Collection code LE23.\nParcel 115 goes to shelf 1. Collection code RJ07.\nParcel 116 goes to shelf 2. Collection code QX52.\nParcel 117 goes to shelf 3. Collection code OM44.\nParcel 118 goes to shelf 4. Collection code TP97.\nParcel 119 goes to shelf 5. Collection code VU62.\nParcel 120 goes to shelf 1. Collection code IR84.\nParcel 121 goes to shelf 2. Collection code ZE15.\nParcel 122 goes to shelf 3. Collection code BN92.\nParcel 123 goes to shelf 4. Collection code SM53.\nParcel 124 goes to shelf 5. Collection code DO33.\nWhat is the collection code for parcel 113? Reply with only the code.",
+  "expected": "DU58",
+  "command": [
+    "/host/app-bin",
+    "-cache-dir",
+    "/out/cache",
+    "-offline",
+    "-no-browser"
+  ],
+  "stages": [
+    {
+      "stage": "idle",
+      "from_launch_s": 0.11365120000000006
+    },
+    {
+      "stage": "verify",
+      "from_launch_s": 0.13363404799999978
+    },
+    {
+      "stage": "load",
+      "from_launch_s": 4.491731456
+    },
+    {
+      "stage": "ready",
+      "from_launch_s": 26.471283456000002
+    }
+  ],
+  "events": [
+    {
+      "after_submit_s": 12.057249536,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "role": "assistant",
+              "content": null
+            }
+          }
+        ],
+        "created": 1797592130,
+        "id": "chatcmpl-184XgLgcTD37pLLlf2569NzQl0HXhh7g",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 12.05732992,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": "DU"
+            }
+          }
+        ],
+        "created": 1797592130,
+        "id": "chatcmpl-184XgLgcTD37pLLlf2569NzQl0HXhh7g",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 12.230534143999996,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": "5"
+            }
+          }
+        ],
+        "created": 1797592130,
+        "id": "chatcmpl-184XgLgcTD37pLLlf2569NzQl0HXhh7g",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 12.413110271999997,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": "8"
+            }
+          }
+        ],
+        "created": 1797592130,
+        "id": "chatcmpl-184XgLgcTD37pLLlf2569NzQl0HXhh7g",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 12.600979711999997,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "delta": {}
+          }
+        ],
+        "created": 1797592131,
+        "id": "chatcmpl-184XgLgcTD37pLLlf2569NzQl0HXhh7g",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 480,
+          "prompt_ms": 12034.048,
+          "prompt_per_token_ms": 25.070933333333336,
+          "prompt_per_second": 39.88682777399591,
+          "predicted_n": 4,
+          "predicted_ms": 551.319,
+          "predicted_per_token_ms": 183.773,
+          "predicted_per_second": 5.441495758354057
+        }
+      }
+    }
+  ],
+  "cache": "Only GGUF and runtime archive preseeded. Fresh guest cache. Host likely warm after copying and hashing.",
+  "io_note": "Guest /proc/PID/io snapshots. Hostfs can obscure physical reads. Receipt covers the full guest boot.",
+  "peak_note": "VmHWM per process before quit. Child maxrss is the largest individual child peak.",
+  "initial": {
+    "plan": {
+      "hardware": {
+        "system": "linux",
+        "machine": "amd64",
+        "cpuName": "UML",
+        "logicalCPUs": 1,
+        "totalRAM": 8415367168,
+        "availableRAM": 8283353088,
+        "freeDisk": 11744432128,
+        "notes": []
+      },
+      "offline": true,
+      "model": "qwen-2b",
+      "name": "Qwen3.5 2B",
+      "threads": 1,
+      "context": 1024,
+      "batch": 128,
+      "download": 0,
+      "reason": "The smaller model leaves more room for your other apps."
+    },
+    "stage": "idle"
+  },
+  "start_request": {
+    "model": "qwen-2b",
+    "download": 0
+  },
+  "start_response": {
+    "plan": {
+      "hardware": {
+        "system": "linux",
+        "machine": "amd64",
+        "cpuName": "UML",
+        "logicalCPUs": 1,
+        "totalRAM": 8415367168,
+        "availableRAM": 8283353088,
+        "freeDisk": 11744432128,
+        "notes": []
+      },
+      "offline": true,
+      "model": "qwen-2b",
+      "name": "Qwen3.5 2B",
+      "threads": 1,
+      "context": 1024,
+      "batch": 128,
+      "download": 0,
+      "reason": "The smaller model leaves more room for your other apps."
+    },
+    "stage": "prepare"
+  },
+  "last_status": {
+    "plan": {
+      "hardware": {
+        "system": "linux",
+        "machine": "amd64",
+        "cpuName": "UML",
+        "logicalCPUs": 1,
+        "totalRAM": 8415367168,
+        "availableRAM": 8283439104,
+        "freeDisk": 11744432128,
+        "notes": []
+      },
+      "offline": true,
+      "model": "qwen-2b",
+      "name": "Qwen3.5 2B",
+      "threads": 1,
+      "context": 1024,
+      "batch": 128,
+      "download": 0,
+      "reason": "The smaller model leaves more room for your other apps."
+    },
+    "stage": "ready"
+  },
+  "start_to_observed_ready_s": 26.357606656,
+  "ready_processes": {
+    "app": {
+      "VmRSS_KiB": 12908,
+      "VmHWM_KiB": 12908,
+      "VmSwap_KiB": 0,
+      "io": {
+        "rchar": 1328424908,
+        "wchar": 61120508,
+        "read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    "llama-server": {
+      "VmRSS_KiB": 1897192,
+      "VmHWM_KiB": 1897192,
+      "VmSwap_KiB": 0,
+      "io": {
+        "rchar": 21966632,
+        "wchar": 818,
+        "read_bytes": 0,
+        "write_bytes": 0
+      }
+    }
+  },
+  "ready_memory_kib": {
+    "MemTotal": 8218132,
+    "MemAvailable": 7419732,
+    "Cached": 1331376,
+    "SwapCached": 0,
+    "SwapTotal": 0,
+    "SwapFree": 0
+  },
+  "raw_answer": "DU58",
+  "exact": true,
+  "received_done": true,
+  "launch_to_first_visible_s": 38.537581312,
+  "launch_to_last_visible_s": 38.893361664,
+  "launch_to_complete_s": 39.081328383999995,
+  "start_to_first_visible_s": 38.423892992,
+  "start_to_last_visible_s": 38.779673343999995,
+  "start_to_complete_s": 38.967640063999994,
+  "submit_to_first_visible_s": 12.05732992,
+  "submit_to_last_visible_s": 12.413110271999997,
+  "submit_to_complete_s": 12.601076991999996,
+  "answer_processes": {
+    "app": {
+      "VmRSS_KiB": 12928,
+      "VmHWM_KiB": 12928,
+      "VmSwap_KiB": 0,
+      "io": {
+        "rchar": 1328428265,
+        "wchar": 61124148,
+        "read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    "llama-server": {
+      "VmRSS_KiB": 1951392,
+      "VmHWM_KiB": 1951392,
+      "VmSwap_KiB": 0,
+      "io": {
+        "rchar": 21966632,
+        "wchar": 1997,
+        "read_bytes": 0,
+        "write_bytes": 0
+      }
+    }
+  },
+  "answer_memory_kib": {
+    "MemTotal": 8218132,
+    "MemAvailable": 7363336,
+    "Cached": 1331464,
+    "SwapCached": 0,
+    "SwapTotal": 0,
+    "SwapFree": 0
+  },
+  "quit_response": {
+    "plan": {
+      "hardware": {
+        "system": "linux",
+        "machine": "amd64",
+        "cpuName": "UML",
+        "logicalCPUs": 1,
+        "totalRAM": 8415367168,
+        "availableRAM": 8283439104,
+        "freeDisk": 11744432128,
+        "notes": []
+      },
+      "offline": true,
+      "model": "qwen-2b",
+      "name": "Qwen3.5 2B",
+      "threads": 1,
+      "context": 1024,
+      "batch": 128,
+      "download": 0,
+      "reason": "The smaller model leaves more room for your other apps."
+    },
+    "stage": "ready"
+  },
+  "exit_code": 0,
+  "remaining_processes": {},
+  "child_rusage_maxrss_kib": 1951392,
+  "memory_after_kib": {
+    "MemTotal": 8218132,
+    "MemAvailable": 8096980,
+    "Cached": 56360,
+    "SwapCached": 0,
+    "SwapTotal": 0,
+    "SwapFree": 0
+  },
+  "ended_utc": "2026-12-18T11:08:51.388147+00:00"
+}
