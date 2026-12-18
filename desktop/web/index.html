@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Model Lab</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10M6.5 4.9a9 9 0 1 0 11 0"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M3 14l3 4a8.5 8.5 0 0 0 14-3"/></symbol>
+    <symbol id="cpu" viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20" rx="3"/><path d="M10 2v4m6-4v4m6-4v4M10 26v4m6-4v4m6-4v4M2 10h4m-4 6h4m-4 6h4m20-12h4m-4 6h4m-4 6h4"/></symbol>
+    <symbol id="memory" viewBox="0 0 32 32"><rect x="1.5" y="7" width="29" height="14" rx="1.5"/><path d="M9 12v4m7-4v4m7-4v4M5 21v3m5-3v3m6-3v3m6-3v3m5-3v3"/></symbol>
+    <symbol id="disk" viewBox="0 0 32 32"><rect x="1.5" y="15" width="29" height="11" rx="2.5"/><path d="m2 16 4-9q.6-1.5 2.5-1.5h15q1.9 0 2.5 1.5l4 9M24 20.5h.3" /></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-6-5 6 6 6-6M2 16v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 1 1 10 0v3"/></symbol>
+    <symbol id="layers" viewBox="0 0 36 38" stroke="none">
+      <path fill="#422cf9" d="M1 21h34v6L18 37 1 27Z"/><path fill="#7764ff" d="m18 11 17 10-17 10L1 21Z"/>
+      <path fill="#5133f8" d="M1 10h34v6L18 26 1 16Z"/><path fill="#b08aff" d="m18 0 17 10-17 10L1 10Z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect fill="currentColor" x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    <symbol id="bubble" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12 7.8L3 21l1.2-5.5A8.5 8.5 0 1 1 20.5 12Z"/></symbol>
+  </svg>
+  <header>
+    <div class="brand"><img width="32" height="32" src="/icon.svg" alt="">Local Model Lab</div>
+    <button id="quit"><svg aria-hidden="true"><use href="#power"/></svg>Quit</button>
+  </header>
+  <main>
+    <section id="setup">
+      <h1>Run AI on this computer</h1>
+      <p id="subtitle">Checking your hardware…</p>
+      <div id="panel" hidden>
+        <section class="hardware">
+          <div class="heading"><h2>Your computer</h2>
+            <button id="scan" title="Rescan hardware" aria-label="Rescan hardware"><svg aria-hidden="true"><use href="#refresh"/></svg></button>
+          </div>
+          <dl>
+            <div><svg aria-hidden="true"><use href="#cpu"/></svg><dt>Processor</dt><dd id="processor"></dd></div>
+            <div><svg aria-hidden="true"><use href="#memory"/></svg><dt>Memory</dt><dd id="ram"></dd>
+              <progress id="bar" aria-label="Available memory"></progress>
+            </div>
+            <div><svg aria-hidden="true"><use href="#disk"/></svg><dt>Storage</dt><dd id="diskFree"></dd></div>
+          </dl>
+        </section>
+        <section class="choice">
+          <div class="heading"><svg aria-hidden="true"><use href="#layers"/></svg><h2>Recommended model</h2></div>
+          <h3 id="name"></h3>
+          <p id="reason"></p>
+          <p id="specs"></p>
+          <div id="action">
+            <button class="primary" id="start"><svg aria-hidden="true"><use id="actionIcon" href="#download"/></svg><span></span></button>
+            <p id="note"></p>
+          </div>
+          <div id="working" hidden>
+            <div><span role="status" id="phase"></span><button id="cancel">Cancel</button></div>
+            <progress id="progress" aria-label="Setup progress"></progress>
+          </div>
+        </section>
+      </div>
+      <p class="private"><svg aria-hidden="true"><use href="#lock"/></svg>Your messages stay on this computer.</p>
+    </section>
+    <section id="chat" hidden>
+      <div class="toolbar"><strong id="activeModel"></strong><button id="reset">New chat</button><button id="unload">Stop model</button></div>
+      <div id="conversation" role="log" aria-label="Conversation" aria-live="polite"></div>
+      <div id="welcome"><svg aria-hidden="true"><use href="#layers"/></svg>
+        <h1>What can I help with?</h1>
+        <p>Try a short question or paste a paragraph to summarize.</p>
+      </div>
+      <form id="composer">
+        <textarea id="prompt" rows="2" placeholder="Message your local model" aria-label="Message your local model" maxlength="12000"></textarea>
+        <button id="send" class="primary" type="submit" aria-label="Send message"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </form>
+      <p class="foot">Runs locally. Check important answers. New chat clears this conversation.</p>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <h2 id="closed" hidden>Local Model Lab has stopped. You can close this tab.</h2>
+  </main>
+</body>
+</html>
