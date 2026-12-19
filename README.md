@@ -69,6 +69,8 @@ For a single prompt, `--layer2-inplace` lets Kimi read two retained experts per 
 
 A [follow-up with longer answers](experiments/guest8/RANKED.md) tested which two experts to keep. Ranking them by recent use saved a further 3.07% and 5.48% of requested bytes per token. It missed the 4% target on one task. All 12 streamed answers matched the reference tokens, including a capitalization error. First text still took 51–53 seconds with ranking. This patch is for research builds only.
 
+We also [tested a JEPA-inspired predictor and a simpler reuse predictor](experiments/guest8/JEPA.md) in the same two slots. On three new tasks, JEPA requested 0.29% more expert data during generation than recent-use ranking. The experiment leaves the launcher unchanged.
+
 ## The research
 
 - [A 284 MiB Kimi cache cut expert reads by 10–13% and delayed both answers in the 8 GiB guest](experiments/guest8/LAYER-CACHE.md)
