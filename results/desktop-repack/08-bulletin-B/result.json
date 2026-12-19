@@ -1,0 +1,914 @@
+{
+  "started_utc": "2026-12-19T10:18:01.331997+00:00",
+  "guest_kernel": "6.12.113",
+  "machine": "x86_64",
+  "cpus": 1,
+  "affinity": [
+    0
+  ],
+  "interfaces": [
+    "lo"
+  ],
+  "swap_device_count": 0,
+  "memory_before_kib": {
+    "MemTotal": 8231444,
+    "MemAvailable": 8108968,
+    "Cached": 56360,
+    "SwapCached": 0,
+    "SwapTotal": 0,
+    "SwapFree": 0
+  },
+  "case": "bulletin",
+  "prompt": "Copy the public notice exactly, with both sentences. Return only the public notice, without a heading, quotation marks or extra text.\nInternal note: ask staff to check the side door.\nPublic notice: On Thursday, bring the green registration form to the east entrance before noon. A volunteer will check your name and give you a numbered ticket for the afternoon workshop.\nEnd of public notice.",
+  "expected": "On Thursday, bring the green registration form to the east entrance before noon. A volunteer will check your name and give you a numbered ticket for the afternoon workshop.",
+  "command": [
+    "/host/app-bin",
+    "-cache-dir",
+    "/out/cache",
+    "-offline",
+    "-no-browser"
+  ],
+  "stages": [
+    {
+      "stage": "idle",
+      "from_launch_s": 0.10053196799999986
+    },
+    {
+      "stage": "prepare",
+      "from_launch_s": 0.12735257599999983
+    },
+    {
+      "stage": "verify",
+      "from_launch_s": 0.23303270399999976
+    },
+    {
+      "stage": "load",
+      "from_launch_s": 4.88388224
+    },
+    {
+      "stage": "ready",
+      "from_launch_s": 15.072693248
+    }
+  ],
+  "events": [
+    {
+      "after_submit_s": 2.9270474240000013,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "role": "assistant",
+              "content": null
+            }
+          }
+        ],
+        "created": 1797675499,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 2.9271180799999996,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": "On"
+            }
+          }
+        ],
+        "created": 1797675499,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 3.0999316479999983,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " Thursday"
+            }
+          }
+        ],
+        "created": 1797675499,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 3.2812764160000008,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": ","
+            }
+          }
+        ],
+        "created": 1797675499,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 3.4590223360000003,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " bring"
+            }
+          }
+        ],
+        "created": 1797675499,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 3.6364380159999996,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " the"
+            }
+          }
+        ],
+        "created": 1797675500,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 3.813930752000001,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " green"
+            }
+          }
+        ],
+        "created": 1797675500,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 3.991243776000001,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " registration"
+            }
+          }
+        ],
+        "created": 1797675500,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 4.1857830400000005,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " form"
+            }
+          }
+        ],
+        "created": 1797675500,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 4.3577638400000005,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " to"
+            }
+          }
+        ],
+        "created": 1797675500,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 4.538288640000001,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " the"
+            }
+          }
+        ],
+        "created": 1797675500,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 4.71909376,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " east"
+            }
+          }
+        ],
+        "created": 1797675501,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 4.897979648,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " entrance"
+            }
+          }
+        ],
+        "created": 1797675501,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 5.079314432,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " before"
+            }
+          }
+        ],
+        "created": 1797675501,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 5.258439167999999,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " noon"
+            }
+          }
+        ],
+        "created": 1797675501,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 5.445930495999999,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": "."
+            }
+          }
+        ],
+        "created": 1797675501,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 5.613200383999999,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " A"
+            }
+          }
+        ],
+        "created": 1797675502,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 5.792123136000001,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " volunteer"
+            }
+          }
+        ],
+        "created": 1797675502,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 5.968855040000001,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " will"
+            }
+          }
+        ],
+        "created": 1797675502,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 6.155851519999999,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " check"
+            }
+          }
+        ],
+        "created": 1797675502,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 6.329891839999998,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " your"
+            }
+          }
+        ],
+        "created": 1797675502,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 6.507979775999999,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " name"
+            }
+          }
+        ],
+        "created": 1797675502,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 6.6872727040000015,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " and"
+            }
+          }
+        ],
+        "created": 1797675503,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 6.8644323840000006,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " give"
+            }
+          }
+        ],
+        "created": 1797675503,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 7.049631999999999,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " you"
+            }
+          }
+        ],
+        "created": 1797675503,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 7.228304640000001,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " a"
+            }
+          }
+        ],
+        "created": 1797675503,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 7.415077375999999,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " numbered"
+            }
+          }
+        ],
+        "created": 1797675503,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 7.584237823999999,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " ticket"
+            }
+          }
+        ],
+        "created": 1797675503,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 7.775068672,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " for"
+            }
+          }
+        ],
+        "created": 1797675504,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 7.943548159999999,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " the"
+            }
+          }
+        ],
+        "created": 1797675504,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 8.119861248,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " afternoon"
+            }
+          }
+        ],
+        "created": 1797675504,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 8.301468415999999,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": " workshop"
+            }
+          }
+        ],
+        "created": 1797675504,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 8.480854271999998,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": null,
+            "index": 0,
+            "delta": {
+              "content": "."
+            }
+          }
+        ],
+        "created": 1797675504,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "after_submit_s": 8.66022272,
+      "event": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "delta": {}
+          }
+        ],
+        "created": 1797675505,
+        "id": "chatcmpl-cYbaGQdSqkAjnZL12QpLFE4x3ClOsUiy",
+        "model": "local",
+        "system_fingerprint": "b12939-0df40737c",
+        "object": "chat.completion.chunk",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 92,
+          "prompt_ms": 2905.453,
+          "prompt_per_token_ms": 31.581010869565215,
+          "prompt_per_second": 31.664597568778433,
+          "predicted_n": 33,
+          "predicted_ms": 5742.608,
+          "predicted_per_token_ms": 179.4565,
+          "predicted_per_second": 5.572381050560999
+        }
+      }
+    }
+  ],
+  "cache": "Only GGUF and runtime archive preseeded. Fresh guest cache. Host likely warm after copying and hashing.",
+  "io_note": "Guest /proc/PID/io snapshots. Hostfs can obscure physical reads. Receipt covers the full guest boot.",
+  "peak_note": "VmHWM per process before quit. Child maxrss is the largest individual child peak.",
+  "initial": {
+    "plan": {
+      "hardware": {
+        "system": "linux",
+        "machine": "amd64",
+        "cpuName": "UML",
+        "logicalCPUs": 1,
+        "totalRAM": 8428998656,
+        "availableRAM": 8297680896,
+        "freeDisk": 13018062848,
+        "notes": []
+      },
+      "offline": true,
+      "model": "qwen-2b",
+      "name": "Qwen3.5 2B",
+      "threads": 1,
+      "context": 1024,
+      "batch": 128,
+      "download": 0,
+      "reason": "The smaller model leaves more room for your other apps."
+    },
+    "stage": "idle"
+  },
+  "start_request": {
+    "model": "qwen-2b",
+    "download": 0
+  },
+  "start_response": {
+    "plan": {
+      "hardware": {
+        "system": "linux",
+        "machine": "amd64",
+        "cpuName": "UML",
+        "logicalCPUs": 1,
+        "totalRAM": 8428998656,
+        "availableRAM": 8297680896,
+        "freeDisk": 13018062848,
+        "notes": []
+      },
+      "offline": true,
+      "model": "qwen-2b",
+      "name": "Qwen3.5 2B",
+      "threads": 1,
+      "context": 1024,
+      "batch": 128,
+      "download": 0,
+      "reason": "The smaller model leaves more room for your other apps."
+    },
+    "stage": "prepare"
+  },
+  "last_status": {
+    "plan": {
+      "hardware": {
+        "system": "linux",
+        "machine": "amd64",
+        "cpuName": "UML",
+        "logicalCPUs": 1,
+        "totalRAM": 8428998656,
+        "availableRAM": 8289619968,
+        "freeDisk": 13018062848,
+        "notes": []
+      },
+      "offline": true,
+      "model": "qwen-2b",
+      "name": "Qwen3.5 2B",
+      "threads": 1,
+      "context": 1024,
+      "batch": 128,
+      "download": 0,
+      "reason": "The smaller model leaves more room for your other apps."
+    },
+    "stage": "ready"
+  },
+  "start_to_server_seen_s": 7.000601855999999,
+  "start_to_observed_ready_s": 14.972186112,
+  "ready_processes": {
+    "app": {
+      "VmRSS_KiB": 12560,
+      "VmHWM_KiB": 12560,
+      "VmSwap_KiB": 0,
+      "RssAnon_KiB": 6008,
+      "RssFile_KiB": 6552,
+      "RssShmem_KiB": 0,
+      "io": {
+        "rchar": 1328382284,
+        "wchar": 61024346,
+        "read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    "llama-server": {
+      "VmRSS_KiB": 1394724,
+      "VmHWM_KiB": 1394724,
+      "VmSwap_KiB": 0,
+      "RssAnon_KiB": 135348,
+      "RssFile_KiB": 1259376,
+      "RssShmem_KiB": 0,
+      "no_repack": true,
+      "io": {
+        "rchar": 21966632,
+        "wchar": 818,
+        "read_bytes": 0,
+        "write_bytes": 0
+      }
+    }
+  },
+  "ready_memory_kib": {
+    "MemTotal": 8231444,
+    "MemAvailable": 7932884,
+    "Cached": 1331352,
+    "SwapCached": 0,
+    "SwapTotal": 0,
+    "SwapFree": 0
+  },
+  "raw_answer": "On Thursday, bring the green registration form to the east entrance before noon. A volunteer will check your name and give you a numbered ticket for the afternoon workshop.",
+  "exact": true,
+  "received_done": true,
+  "launch_to_first_visible_s": 18.007660544,
+  "launch_to_last_visible_s": 23.561396736,
+  "launch_to_complete_s": 23.74189184,
+  "start_to_first_visible_s": 17.907092736,
+  "start_to_last_visible_s": 23.460828927999998,
+  "start_to_complete_s": 23.641324032,
+  "submit_to_first_visible_s": 2.9271180799999996,
+  "submit_to_last_visible_s": 8.480854271999998,
+  "submit_to_complete_s": 8.661349376,
+  "answer_processes": {
+    "app": {
+      "VmRSS_KiB": 12568,
+      "VmHWM_KiB": 12568,
+      "VmSwap_KiB": 0,
+      "RssAnon_KiB": 6016,
+      "RssFile_KiB": 6552,
+      "RssShmem_KiB": 0,
+      "io": {
+        "rchar": 1328391858,
+        "wchar": 61034208,
+        "read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    "llama-server": {
+      "VmRSS_KiB": 1426200,
+      "VmHWM_KiB": 1426200,
+      "VmSwap_KiB": 0,
+      "RssAnon_KiB": 166508,
+      "RssFile_KiB": 1259692,
+      "RssShmem_KiB": 0,
+      "no_repack": true,
+      "io": {
+        "rchar": 21966632,
+        "wchar": 1707,
+        "read_bytes": 0,
+        "write_bytes": 0
+      }
+    }
+  },
+  "answer_memory_kib": {
+    "MemTotal": 8231444,
+    "MemAvailable": 7901720,
+    "Cached": 1331440,
+    "SwapCached": 0,
+    "SwapTotal": 0,
+    "SwapFree": 0
+  },
+  "quit_response": {
+    "plan": {
+      "hardware": {
+        "system": "linux",
+        "machine": "amd64",
+        "cpuName": "UML",
+        "logicalCPUs": 1,
+        "totalRAM": 8428998656,
+        "availableRAM": 8289619968,
+        "freeDisk": 13018062848,
+        "notes": []
+      },
+      "offline": true,
+      "model": "qwen-2b",
+      "name": "Qwen3.5 2B",
+      "threads": 1,
+      "context": 1024,
+      "batch": 128,
+      "download": 0,
+      "reason": "The smaller model leaves more room for your other apps."
+    },
+    "stage": "ready"
+  },
+  "exit_code": 0,
+  "remaining_processes": {},
+  "child_rusage_maxrss_kib": 1426200,
+  "memory_after_kib": {
+    "MemTotal": 8231444,
+    "MemAvailable": 8110256,
+    "Cached": 56360,
+    "SwapCached": 0,
+    "SwapTotal": 0,
+    "SwapFree": 0
+  },
+  "ended_utc": "2026-12-19T10:18:25.269445+00:00"
+}

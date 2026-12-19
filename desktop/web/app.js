@@ -66,7 +66,7 @@ function render(s) {
   $('working').hidden = !busy;
   $('scan').disabled = busy;
   $('cancel').disabled = stage === 'stopping';
-  const operation = {download:'Downloading',verify:'Verifying',prepare:'Preparing',load:'Loading',stopping:'Stopping'};
+  const operation = {download:'Downloading',verify:'Verifying',prepare:'Preparing',load:'Unpacking',engine:'Starting',stopping:'Stopping'};
   if (busy) {
     let text = operation[stage] + ' ' + (s.label || '');
     if (s.total && stage !== 'prepare') {
@@ -74,7 +74,9 @@ function render(s) {
       $('progress').value = s.done || 0;
       text += ' · ' + Math.floor(100 * (s.done || 0) / s.total) + '%';
     } else $('progress').removeAttribute('value');
-    $('phase').textContent = text;
+    const phase = $('phase');
+    if (phase.textContent !== text) phase.textContent = text;
+    $('elapsed').textContent = s.engineSeconds ? ' · ' + s.engineSeconds + ' s' : '';
   }
 }
 

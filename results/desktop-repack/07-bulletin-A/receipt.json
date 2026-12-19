@@ -1,0 +1,56 @@
+{
+  "started_utc": "2026-12-19T10:17:13.827183+00:00",
+  "files": {
+    "app-bin": {
+      "bytes": 7651488,
+      "sha256": "bd9dd2f823f8cece770d93956cb92f117ac9d1dcc3686f0777297d2e2b2ebc92"
+    },
+    "guest_smoke.py": {
+      "bytes": 16789,
+      "sha256": "9015eb3e17ae639a7cd2c4b45bfd3653979830d1d8e217d78fdab520571f9d7b"
+    },
+    "Qwen3.5-2B-Q4_K_M.gguf": {
+      "bytes": 1280835840,
+      "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+    },
+    "llama-b12939-bin-ubuntu-x64.tar.gz": {
+      "bytes": 23748482,
+      "sha256": "eebe8be35ecdb31d4c34ee1c80bcc3e8b197c5373874a37818e170d60679cdd6"
+    }
+  },
+  "guest_command": [
+    "/usr/bin/python3",
+    "/host/guest_smoke.py",
+    "--guest",
+    "bulletin"
+  ],
+  "host_kernel": "6.18.64",
+  "host_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "runner_sha256": "01d2f5b9e953937f495cb8f4c33e97ae73f2bc7cdf9a8ed6ba68993400cc8793",
+  "kernel_sha256": "88ed7411716d21f0a426fb3f42fe263ec08a573350d334f95ea36fb48c4a4014",
+  "initramfs_sha256": "0217694368598c1f76ef5374b749f45a5a4ec286e21c127adb8c85b97f8840d9",
+  "host_memory_before_kib": {
+    "MemTotal": 18440076,
+    "MemAvailable": 17671528,
+    "Cached": 2869404,
+    "SwapCached": 0,
+    "SwapTotal": 0,
+    "SwapFree": 0
+  },
+  "boot_exit": 0,
+  "host_boot_and_smoke_s": 43.098819848999995,
+  "ended_utc": "2026-12-19T10:17:56.993390+00:00",
+  "input_blocks_512b": 0,
+  "output_blocks_512b": 229424,
+  "host_memory_after_kib": {
+    "MemTotal": 18440076,
+    "MemAvailable": 17645812,
+    "Cached": 2869828,
+    "SwapCached": 0,
+    "SwapTotal": 0,
+    "SwapFree": 0
+  },
+  "boot_log_sha256": "f430891d041a6a483dd045ebb591183d901a32b4d5335e2bf7802bd4382a26ef",
+  "passed": true,
+  "result_sha256": "16e85cc638c3c1ab5b98be0024fb156cc1f3446b48a2c0aba254d17af1d645b2"
+}

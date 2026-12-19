@@ -81,3 +81,43 @@ func TestReuseAndOffline(t *testing.T) {
 		t.Fatal(p)
 	}
 }
+
+// The trial does not cover extra threads, other platforms, or the 4B model.
+func TestRepackSelection(t *testing.T) {
+	cache := t.TempDir()
+	for _, s := range []struct {
+		system, machine string
+		cpu             int
+		total           int64
+		want            bool
+	}{
+		{"linux", "amd64", 1, 8 * gib, true},
+		{"linux", "amd64", 1, 7 * gib, true},
+		{"linux", "amd64", 1, 7*gib - 1, false},
+		{"linux", "amd64", 1, 8*gib + 1, false},
+		{"linux", "amd64", 2, 8 * gib, false},
+		{"linux", "amd64", 4, 16 * gib, false},
+		{"windows", "amd64", 1, 8 * gib, false},
+		{"darwin", "amd64", 1, 8 * gib, false},
+		{"darwin", "arm64", 1, 8 * gib, false},
+	} {
+		h := typical()
+		h.System, h.Machine, h.LogicalCPUs, h.TotalRAM = s.system, s.machine, s.cpu, s.total
+		h.AvailableRAM = 6 * gib
+		p := recommend(h, cache, false)
+		if p.NoRepack != s.want {
+			t.Fatalf("%+v got %+v", s, p)
+		}
+		if p.Model == "" {
+			continue
+		}
+		if s.want && (p.Model != "qwen-2b" || p.Threads != 1 || p.Context != 1024 || p.Batch != 128) {
+			t.Fatal("untested configuration", p)
+		}
+		args := serverArgs(p, "model", "5000", "key")
+		got := strings.Count(" "+strings.Join(args, " ")+" ", " --no-repack ")
+		if (got == 1) != s.want || got > 1 {
+			t.Errorf("%+v got %v", s, args)
+		}
+	}
+}

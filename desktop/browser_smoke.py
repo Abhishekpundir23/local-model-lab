@@ -58,6 +58,16 @@ def exercise(browser, app, cache, out, live):
         else:
             require(page.inner_text("#start").strip() == "Start chat", "No viable cached model")
             page.click("#start")
+            # A fast local start can finish before the first elapsed second.
+            page.wait_for_selector("#elapsed:visible:not(:empty), #chat:visible, #error:visible", timeout=320000)
+            require(not page.is_visible("#error"), "Setup failed")
+            startup = None
+            if page.is_visible("#elapsed"):
+                startup = page.text_content("#phase") + page.text_content("#elapsed")
+                require(re.fullmatch(r"Starting Qwen3[.]5 [24]B · [1-9][0-9]* s", startup),
+                        "Startup phase or elapsed time missing")
+                require(page.get_attribute("#progress", "value") is None, "Unknown progress shown as a fraction")
+                capture("starting", 1280, 720)
             page.locator("#chat").wait_for(timeout=320000)
             model = page.inner_text("#activeModel")
             capture("welcome", 1280, 780)
@@ -88,7 +98,7 @@ def exercise(browser, app, cache, out, live):
         require(not problems, str(problems))
         if live:
             print(json.dumps(dict(browser=browser.version, model=model, prompt=prompt, answer=answer,
-                                  submit_to_observed_text_s=first, submit_to_enabled_s=elapsed,
+                                  startup=startup, submit_to_observed_text_s=first, submit_to_enabled_s=elapsed,
                                   external_page_requests=0, cleared=True, cancelled=True, stopped=True)))
     finally:
         if proc.poll() is None:

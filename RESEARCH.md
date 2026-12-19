@@ -34,6 +34,8 @@ Under a **6 GiB virtual address-space limit**, 2B and 4B both completed two roun
 
 At 3,072 context MegaBeam completed the previously rejected long input and returned the correct date and memo in 70.45 seconds. It also extracted the incomplete ticket correctly. The inventory answer hit its token cap. The false-premise answer explained the absence of evidence, but did not meet the exact output format. [Larger-context rerun](results/megabeam-stress-3072.json)
 
+**Can the desktop launcher spend less memory on Qwen?** In eight fresh one-vCPU, zero-swap 8 GiB Linux guests with the same Qwen3.5 2B weights, skipping CPU repacking saved about 491 MiB of peak server RSS. Paired Start-to-completion time fell 37.3% on a 480-token manifest and 42.0% on a two-sentence bulletin. The four pairs produced identical text. Most of the time saving came during startup. The first-to-last-text interval on the longer reply changed by just 2.7%. The launcher limits this default to the tested Linux x64 resource profile. [Protocol, raw data and limitations](desktop/REPACK.md)
+
 ### A fixed public reading-comprehension test
 
 We selected 24 questions from 24 different articles in the Stanford SQuAD 2.0 development set using a fixed hash ordering, before examining either model's answers. Twelve have extractive answers and twelve are unanswerable from the supplied passage. Both models used the same passages, prompt, 64-token output cap and strict `UNKNOWN` abstention convention.

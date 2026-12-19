@@ -1,0 +1,29 @@
+{
+  "source": "79c30f2d6c82c5b2d607dd3e305012ab447ab725",
+  "toolchain": "go version go1.27.5 linux/amd64",
+  "linux_amd64": {
+    "A": "bd9dd2f823f8cece770d93956cb92f117ac9d1dcc3686f0777297d2e2b2ebc92",
+    "B": "f3da1512cfd3c9ebccbbd7a0e08ae880d5a5a55f794745c9dc91abe251df0050"
+  },
+  "order": [
+    "manifest-A",
+    "manifest-B",
+    "bulletin-B",
+    "bulletin-A",
+    "manifest-B",
+    "manifest-A",
+    "bulletin-A",
+    "bulletin-B"
+  ],
+  "build": [
+    "go",
+    "build",
+    "-trimpath",
+    "-buildvcs=false",
+    "-ldflags=-s -w",
+    "-o",
+    "OUTPUT",
+    "."
+  ],
+  "candidate_flag": "--no-repack"
+}

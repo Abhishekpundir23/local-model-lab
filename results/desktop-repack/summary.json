@@ -1,0 +1,456 @@
+{
+  "runs": [
+    {
+      "arm": "A",
+      "case": "manifest",
+      "raw_answer": "DU58",
+      "exact": true,
+      "clean_run": true,
+      "prompt_n": 480,
+      "predicted_n": 4,
+      "normal_stop": true,
+      "metrics": {
+        "start_to_first_visible_s": 34.9741696,
+        "start_to_complete_s": 35.536670464000004,
+        "submit_to_first_visible_s": 11.985469184000003,
+        "submit_to_complete_s": 12.547970048000003,
+        "server_peak_kib": 1951392,
+        "launcher_peak_kib": 12996,
+        "start_to_observed_ready_s": 22.98192384
+      },
+      "start_to_load_s": 4.308838656,
+      "start_to_server_s": 6.191216896,
+      "load_to_server_s": 1.8823782400000004,
+      "server_to_ready_s": 16.790706944,
+      "server_anon_kib": 691516,
+      "server_file_kib": 1259876,
+      "server_io": {
+        "rchar": 21966632,
+        "wchar": 1899,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "launcher_io": {
+        "rchar": 1328414700,
+        "wchar": 61093107,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "host_input_blocks": 0,
+      "host_output_blocks": 229184
+    },
+    {
+      "arm": "B",
+      "case": "manifest",
+      "raw_answer": "DU58",
+      "exact": true,
+      "clean_run": true,
+      "prompt_n": 480,
+      "predicted_n": 4,
+      "normal_stop": true,
+      "metrics": {
+        "start_to_first_visible_s": 20.36748544,
+        "start_to_complete_s": 20.910814464,
+        "submit_to_first_visible_s": 9.195233279999998,
+        "submit_to_complete_s": 9.738562304,
+        "server_peak_kib": 1448928,
+        "launcher_peak_kib": 12684,
+        "start_to_observed_ready_s": 11.165796864
+      },
+      "start_to_load_s": 4.065860864000001,
+      "start_to_server_s": 5.6992079360000005,
+      "load_to_server_s": 1.6333470719999994,
+      "server_to_ready_s": 5.466588928,
+      "server_anon_kib": 189236,
+      "server_file_kib": 1259692,
+      "server_io": {
+        "rchar": 21966632,
+        "wchar": 1997,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "launcher_io": {
+        "rchar": 1328376401,
+        "wchar": 61006596,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "host_input_blocks": 0,
+      "host_output_blocks": 229160
+    },
+    {
+      "arm": "B",
+      "case": "bulletin",
+      "raw_answer": "On Thursday, bring the green registration form to the east entrance before noon. A volunteer will check your name and give you a numbered ticket for the afternoon workshop.",
+      "exact": true,
+      "clean_run": true,
+      "prompt_n": 92,
+      "predicted_n": 33,
+      "normal_stop": true,
+      "metrics": {
+        "start_to_first_visible_s": 15.330294016000002,
+        "start_to_complete_s": 21.075612672,
+        "submit_to_first_visible_s": 2.8281899520000007,
+        "submit_to_complete_s": 8.573508608,
+        "server_peak_kib": 1426196,
+        "launcher_peak_kib": 12916,
+        "start_to_observed_ready_s": 12.496059648000001,
+        "generation_s": 5.562193407999999
+      },
+      "start_to_load_s": 4.159323135999999,
+      "start_to_server_s": 5.283012864,
+      "load_to_server_s": 1.1236897280000004,
+      "server_to_ready_s": 7.213046784000001,
+      "server_anon_kib": 166504,
+      "server_file_kib": 1259692,
+      "server_io": {
+        "rchar": 21966632,
+        "wchar": 1707,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "launcher_io": {
+        "rchar": 1328386843,
+        "wchar": 61021555,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "host_input_blocks": 0,
+      "host_output_blocks": 229296
+    },
+    {
+      "arm": "A",
+      "case": "bulletin",
+      "raw_answer": "On Thursday, bring the green registration form to the east entrance before noon. A volunteer will check your name and give you a numbered ticket for the afternoon workshop.",
+      "exact": true,
+      "clean_run": true,
+      "prompt_n": 92,
+      "predicted_n": 33,
+      "normal_stop": true,
+      "metrics": {
+        "start_to_first_visible_s": 31.110683904000002,
+        "start_to_complete_s": 36.913045248,
+        "submit_to_first_visible_s": 3.3558899200000027,
+        "submit_to_complete_s": 9.158251264,
+        "server_peak_kib": 1928668,
+        "launcher_peak_kib": 13012,
+        "start_to_observed_ready_s": 27.746048511999998,
+        "generation_s": 5.633053439999998
+      },
+      "start_to_load_s": 4.433177088,
+      "start_to_server_s": 6.312927488,
+      "load_to_server_s": 1.8797503999999998,
+      "server_to_ready_s": 21.433121024,
+      "server_anon_kib": 668792,
+      "server_file_kib": 1259876,
+      "server_io": {
+        "rchar": 21966632,
+        "wchar": 1707,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "launcher_io": {
+        "rchar": 1328436439,
+        "wchar": 61134145,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "host_input_blocks": 0,
+      "host_output_blocks": 229208
+    },
+    {
+      "arm": "B",
+      "case": "manifest",
+      "raw_answer": "DU58",
+      "exact": true,
+      "clean_run": true,
+      "prompt_n": 480,
+      "predicted_n": 4,
+      "normal_stop": true,
+      "metrics": {
+        "start_to_first_visible_s": 22.054027264000002,
+        "start_to_complete_s": 22.609824768,
+        "submit_to_first_visible_s": 9.915956224000002,
+        "submit_to_complete_s": 10.471753728,
+        "server_peak_kib": 1448928,
+        "launcher_peak_kib": 12916,
+        "start_to_observed_ready_s": 12.131311616000001
+      },
+      "start_to_load_s": 4.15073664,
+      "start_to_server_s": 5.908375552000001,
+      "load_to_server_s": 1.7576389120000009,
+      "server_to_ready_s": 6.222936064000001,
+      "server_anon_kib": 189236,
+      "server_file_kib": 1259692,
+      "server_io": {
+        "rchar": 21966632,
+        "wchar": 1997,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "launcher_io": {
+        "rchar": 1328377875,
+        "wchar": 61009406,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "host_input_blocks": 0,
+      "host_output_blocks": 229168
+    },
+    {
+      "arm": "A",
+      "case": "manifest",
+      "raw_answer": "DU58",
+      "exact": true,
+      "clean_run": true,
+      "prompt_n": 480,
+      "predicted_n": 4,
+      "normal_stop": true,
+      "metrics": {
+        "start_to_first_visible_s": 33.377260031999995,
+        "start_to_complete_s": 33.95418444800001,
+        "submit_to_first_visible_s": 12.414219776,
+        "submit_to_complete_s": 12.991144192000004,
+        "server_peak_kib": 1951392,
+        "launcher_peak_kib": 12836,
+        "start_to_observed_ready_s": 20.955872
+      },
+      "start_to_load_s": 4.780591360000006,
+      "start_to_server_s": 6.232818432,
+      "load_to_server_s": 1.4522270719999941,
+      "server_to_ready_s": 14.723053568,
+      "server_anon_kib": 691516,
+      "server_file_kib": 1259876,
+      "server_io": {
+        "rchar": 21966632,
+        "wchar": 1997,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "launcher_io": {
+        "rchar": 1328408315,
+        "wchar": 61079109,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "host_input_blocks": 0,
+      "host_output_blocks": 229160
+    },
+    {
+      "arm": "A",
+      "case": "bulletin",
+      "raw_answer": "On Thursday, bring the green registration form to the east entrance before noon. A volunteer will check your name and give you a numbered ticket for the afternoon workshop.",
+      "exact": true,
+      "clean_run": true,
+      "prompt_n": 92,
+      "predicted_n": 33,
+      "normal_stop": true,
+      "metrics": {
+        "start_to_first_visible_s": 34.108307712,
+        "start_to_complete_s": 40.088272128,
+        "submit_to_first_visible_s": 3.3611512319999974,
+        "submit_to_complete_s": 9.341115647999999,
+        "server_peak_kib": 1928668,
+        "launcher_peak_kib": 12696,
+        "start_to_observed_ready_s": 30.739657983999997,
+        "generation_s": 5.796374784000001
+      },
+      "start_to_load_s": 4.88292736,
+      "start_to_server_s": 6.752873984000001,
+      "load_to_server_s": 1.8699466240000007,
+      "server_to_ready_s": 23.986783999999997,
+      "server_anon_kib": 668792,
+      "server_file_kib": 1259876,
+      "server_io": {
+        "rchar": 21966632,
+        "wchar": 1707,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "launcher_io": {
+        "rchar": 1328447854,
+        "wchar": 61161386,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "host_input_blocks": 0,
+      "host_output_blocks": 229424
+    },
+    {
+      "arm": "B",
+      "case": "bulletin",
+      "raw_answer": "On Thursday, bring the green registration form to the east entrance before noon. A volunteer will check your name and give you a numbered ticket for the afternoon workshop.",
+      "exact": true,
+      "clean_run": true,
+      "prompt_n": 92,
+      "predicted_n": 33,
+      "normal_stop": true,
+      "metrics": {
+        "start_to_first_visible_s": 17.907092736,
+        "start_to_complete_s": 23.641324032,
+        "submit_to_first_visible_s": 2.9271180799999996,
+        "submit_to_complete_s": 8.661349376,
+        "server_peak_kib": 1426200,
+        "launcher_peak_kib": 12568,
+        "start_to_observed_ready_s": 14.972186112,
+        "generation_s": 5.553736191999999
+      },
+      "start_to_load_s": 4.783314431999999,
+      "start_to_server_s": 7.000601855999999,
+      "load_to_server_s": 2.2172874240000002,
+      "server_to_ready_s": 7.971584256,
+      "server_anon_kib": 166508,
+      "server_file_kib": 1259692,
+      "server_io": {
+        "rchar": 21966632,
+        "wchar": 1707,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "launcher_io": {
+        "rchar": 1328391858,
+        "wchar": 61034208,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "host_input_blocks": 0,
+      "host_output_blocks": 229200
+    }
+  ],
+  "pairs": [
+    {
+      "slots": [
+        1,
+        2
+      ],
+      "case": "manifest",
+      "matched": true,
+      "b_over_a": {
+        "start_to_first_visible_s": 0.5823579422454679,
+        "start_to_complete_s": 0.5884291969666503,
+        "submit_to_first_visible_s": 0.7671984416158836,
+        "submit_to_complete_s": 0.776106594672037,
+        "server_peak_kib": 0.7425099621193486,
+        "launcher_peak_kib": 0.9759926131117267,
+        "start_to_observed_ready_s": 0.4858512690989755,
+        "start_to_load_s": 0.9436094476033222,
+        "start_to_server_s": 0.9205311381809487,
+        "load_to_server_s": 0.8677039700586419,
+        "server_to_ready_s": 0.32557229104361407,
+        "server_anon_kib": 0.27365382724333204,
+        "server_file_kib": 0.9998539538811756
+      }
+    },
+    {
+      "slots": [
+        3,
+        4
+      ],
+      "case": "bulletin",
+      "matched": true,
+      "b_over_a": {
+        "start_to_first_visible_s": 0.4927662170110293,
+        "start_to_complete_s": 0.5709529660965023,
+        "submit_to_first_visible_s": 0.8427540889064675,
+        "submit_to_complete_s": 0.9361512761395229,
+        "server_peak_kib": 0.7394720086608997,
+        "launcher_peak_kib": 0.9926221948970181,
+        "start_to_observed_ready_s": 0.45037258702245586,
+        "generation_s": 0.9874206710881126,
+        "start_to_load_s": 0.9382262547685529,
+        "start_to_server_s": 0.8368562563156753,
+        "load_to_server_s": 0.5977866678469655,
+        "server_to_ready_s": 0.3365373981662822,
+        "server_anon_kib": 0.24896230816158088,
+        "server_file_kib": 0.9998539538811756
+      }
+    },
+    {
+      "slots": [
+        5,
+        6
+      ],
+      "case": "manifest",
+      "matched": true,
+      "b_over_a": {
+        "start_to_first_visible_s": 0.6607500808291634,
+        "start_to_complete_s": 0.66589214659614,
+        "submit_to_first_visible_s": 0.7987579085050671,
+        "submit_to_complete_s": 0.8060686243824886,
+        "server_peak_kib": 0.7425099621193486,
+        "launcher_peak_kib": 1.0062324711748207,
+        "start_to_observed_ready_s": 0.5788979631102921,
+        "start_to_load_s": 0.8682475299457502,
+        "start_to_server_s": 0.9479460402160486,
+        "load_to_server_s": 1.2103058439610248,
+        "server_to_ready_s": 0.422666129363634,
+        "server_anon_kib": 0.27365382724333204,
+        "server_file_kib": 0.9998539538811756
+      }
+    },
+    {
+      "slots": [
+        7,
+        8
+      ],
+      "case": "bulletin",
+      "matched": true,
+      "b_over_a": {
+        "start_to_first_visible_s": 0.5250067780319666,
+        "start_to_complete_s": 0.5897316790435453,
+        "submit_to_first_visible_s": 0.8708677110783457,
+        "submit_to_complete_s": 0.9272285776543682,
+        "server_peak_kib": 0.7394740826311216,
+        "launcher_peak_kib": 0.9899180844360429,
+        "start_to_observed_ready_s": 0.4870641735764603,
+        "generation_s": 0.9581395956883656,
+        "start_to_load_s": 0.9795997522273194,
+        "start_to_server_s": 1.0366848059932638,
+        "load_to_server_s": 1.1857490452091104,
+        "server_to_ready_s": 0.3323323483464895,
+        "server_anon_kib": 0.24896828909436716,
+        "server_file_kib": 0.9998539538811756
+      }
+    }
+  ],
+  "median_b_over_a": {
+    "manifest": {
+      "launcher_peak_kib": 0.9911125421432737,
+      "load_to_server_s": 1.0390049070098333,
+      "server_anon_kib": 0.27365382724333204,
+      "server_file_kib": 0.9998539538811756,
+      "server_peak_kib": 0.7425099621193486,
+      "server_to_ready_s": 0.37411921020362404,
+      "start_to_complete_s": 0.6271606717813951,
+      "start_to_first_visible_s": 0.6215540115373157,
+      "start_to_load_s": 0.9059284887745362,
+      "start_to_observed_ready_s": 0.5323746161046338,
+      "start_to_server_s": 0.9342385891984986,
+      "submit_to_complete_s": 0.7910876095272628,
+      "submit_to_first_visible_s": 0.7829781750604754
+    },
+    "bulletin": {
+      "generation_s": 0.9727801333882391,
+      "launcher_peak_kib": 0.9912701396665304,
+      "load_to_server_s": 0.891767856528038,
+      "server_anon_kib": 0.248965298627974,
+      "server_file_kib": 0.9998539538811756,
+      "server_peak_kib": 0.7394730456460106,
+      "server_to_ready_s": 0.3344348732563859,
+      "start_to_complete_s": 0.5803423225700237,
+      "start_to_first_visible_s": 0.508886497521498,
+      "start_to_load_s": 0.9589130034979362,
+      "start_to_observed_ready_s": 0.4687183802994581,
+      "start_to_server_s": 0.9367705311544696,
+      "submit_to_complete_s": 0.9316899268969455,
+      "submit_to_first_visible_s": 0.8568108999924067
+    }
+  },
+  "all_exact_and_clean": true,
+  "all_pairs_matched": true,
+  "generation_checkable": true,
+  "memory_target": true,
+  "startup_target": true,
+  "time_guard": true,
+  "eligible_for_default": true
+}

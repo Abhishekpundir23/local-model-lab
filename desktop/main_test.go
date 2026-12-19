@@ -9,6 +9,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func testApp(t *testing.T) *application {
@@ -130,5 +131,38 @@ func TestPinsMatchLab(t *testing.T) {
 		if r.Bytes <= 0 || len(r.SHA256) != 64 || r.URL != "https://github.com/ggml-org/llama.cpp/releases/download/b12939/"+r.Filename {
 			t.Error("missing runtime pin", target)
 		}
+	}
+}
+
+func TestStartupStages(t *testing.T) {
+	a := testApp(t)
+	snapshot := func() status {
+		t.Helper()
+		w := perform(a, "GET", "/api/status", "", "http://"+a.host, a.token)
+		var s status
+		if err := json.Unmarshal(w.Body.Bytes(), &s); err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	a.progress(a.ctx, "load", "llama.cpp", 0, 0)
+	if s := snapshot(); s.Stage != "load" || s.EngineSeconds != 0 {
+		t.Fatal(s)
+	}
+	ctx, cancel := context.WithCancel(a.ctx)
+	defer cancel()
+	a.cancel = cancel
+	a.progress(ctx, "engine", "Qwen3.5 2B", 0, 0)
+	if a.state.engineStarted.IsZero() {
+		t.Fatal("missing startup time")
+	}
+	a.state.engineStarted = time.Now().Add(-7 * time.Second)
+	if s := snapshot(); s.Stage != "engine" || s.EngineSeconds < 7 || s.Total != 0 {
+		t.Fatal(s)
+	}
+	perform(a, "POST", "/api/stop", "{}", "http://"+a.host, a.token)
+	a.progress(ctx, "engine", "Qwen3.5 2B", 0, 0)
+	if s := snapshot(); s.Stage != "stopping" || s.EngineSeconds != 0 || s.Label != "" {
+		t.Fatal(s)
 	}
 }

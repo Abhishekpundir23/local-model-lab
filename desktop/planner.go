@@ -12,6 +12,7 @@ const (
 )
 
 type Plan struct {
+	NoRepack bool     `json:"noRepack,omitempty"`
 	Hardware Hardware `json:"hardware"`
 	Offline  bool     `json:"offline"`
 	Model    string   `json:"model,omitempty"`
@@ -139,6 +140,13 @@ func recommend(h Hardware, cache string, offline bool) Plan {
 		}
 	}
 	p.Model = chosen
+	// The paired repack trial covered only the 8 GiB Linux single-CPU profile.
+	// memoryCheck already requires at least 7 GiB of usable memory.
+	p.NoRepack = chosen == "qwen-2b" && h.System == "linux" && h.Machine == "amd64" &&
+		h.LogicalCPUs == 1 && h.TotalRAM <= 8*gib
+	if p.NoRepack {
+		p.Reason = "Uses the smaller model in its original weight format to save memory."
+	}
 	p.Threads = min(4, h.LogicalCPUs)
 	if h.LogicalCPUs >= 4 {
 		p.Threads = min(4, h.LogicalCPUs-1)

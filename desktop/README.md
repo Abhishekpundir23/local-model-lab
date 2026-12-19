@@ -13,6 +13,8 @@ Preview builds are unsigned and may be blocked by your OS. Use only builds you t
 
 ## How the recommendation works
 
+In preview 0.1.1, setup shows when it unpacks the runtime and how many seconds the engine has spent starting. The [paired 8 GiB test](REPACK.md) found that most of the previous wait came after the engine process appeared.
+
 The thresholds below are conservative starting points informed by [the lab measurements](../RESEARCH.md). They estimate headroom. They do not limit the process's memory use or guarantee that an answer will be correct.
 
 | Input | Decision |
@@ -23,6 +25,7 @@ The thresholds below are conservative starting points informed by [the lab measu
 | A compatible model is already present | Prefer it to a new transfer. Choose 4B when both are cached and eligible. Check file sizes during planning, then SHA-256 at start. |
 | Disk | Allow for remaining bytes of weights and the 13–26 MB runtime archive, 384 MiB temporary extraction and 512 MiB spare. A server ignoring Range may restart a download. |
 | CPU | Use up to four inference threads. Leave at least one logical thread out of the inference pool on systems with four or more. |
+| Linux x64, one effective CPU, 7–8 GiB usable total RAM and Qwen3.5 2B | Skip CPU weight repacking. The JSON plan includes `noRepack` when this setting is active. |
 | One available CPU or less than 5 GiB available RAM | Use a 1,024-token context and 128-token microbatches. Otherwise use 2,048 and 256. One chat slot, up to 384 new tokens per answer. |
 
 Linux checks affinity and visible cgroup limits. macOS estimates available RAM from free and inactive pages. Windows checks available physical memory. The launcher checks again before setup and before loading. A change of model or an increase in estimated download size requires another click. Long conversations can run out of context. Start a new chat or shorten the input. The [Python launcher](../README.md) retains manual model selection. Experimental Kimi streaming uses a separate engine.

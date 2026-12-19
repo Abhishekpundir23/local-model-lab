@@ -24,12 +24,15 @@ import (
 var web embed.FS
 
 type status struct {
-	Plan  Plan   `json:"plan"`
-	Stage string `json:"stage"`
-	Label string `json:"label,omitempty"`
-	Done  int64  `json:"done,omitempty"`
-	Total int64  `json:"total,omitempty"`
-	Error string `json:"error,omitempty"`
+	// Only the engine wait has no byte count and can last several minutes.
+	engineStarted time.Time
+	EngineSeconds int    `json:"engineSeconds,omitempty"`
+	Plan          Plan   `json:"plan"`
+	Stage         string `json:"stage"`
+	Label         string `json:"label,omitempty"`
+	Done          int64  `json:"done,omitempty"`
+	Total         int64  `json:"total,omitempty"`
+	Error         string `json:"error,omitempty"`
 }
 
 type application struct {
@@ -52,6 +55,9 @@ func (a *application) progress(ctx context.Context, stage, label string, done, t
 	defer a.mu.Unlock()
 	if ctx.Err() == nil {
 		a.state = status{Plan: a.state.Plan, Stage: stage, Label: label, Done: done, Total: total}
+		if stage == "engine" {
+			a.state.engineStarted = time.Now()
+		}
 	}
 }
 
@@ -106,7 +112,7 @@ func (a *application) control(w http.ResponseWriter, r *http.Request) {
 			a.start(p)
 		case "/api/stop":
 			if a.cancel != nil {
-				a.state.Stage = "stopping"
+				a.state = status{Plan: a.state.Plan, Stage: "stopping"}
 				a.cancel()
 			}
 		case "/api/quit":
@@ -117,7 +123,11 @@ func (a *application) control(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(a.state)
+	snapshot := a.state
+	if !snapshot.engineStarted.IsZero() {
+		snapshot.EngineSeconds = int(time.Since(snapshot.engineStarted) / time.Second)
+	}
+	json.NewEncoder(w).Encode(snapshot)
 }
 
 type message struct {

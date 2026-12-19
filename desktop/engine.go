@@ -63,12 +63,16 @@ func (e engine) healthy(ctx context.Context) bool {
 
 func serverArgs(p Plan, weights, port, keyPath string) []string {
 	threads := strconv.Itoa(p.Threads)
-	return []string{"-m", weights, "--alias", "local", "--host", "127.0.0.1", "--port", port,
+	args := []string{"-m", weights, "--alias", "local", "--host", "127.0.0.1", "--port", port,
 		"--threads", threads, "--threads-batch", threads, "--ctx-size", strconv.Itoa(p.Context),
 		"--ubatch-size", strconv.Itoa(p.Batch), "--parallel", "1", "--device", "none", "-ngl", "0",
 		"--offline", "--no-webui", "--api-key-file", keyPath, "--cors-origins", "localhost",
 		"--jinja", "--reasoning", "off", "--chat-template-kwargs", `{"enable_thinking":false}`,
 		"--temp", "0", "--seed", "42"}
+	if p.NoRepack {
+		args = append(args, "--no-repack")
+	}
+	return args
 }
 
 // Run once per click. Keep the verified runtime private for this session.
@@ -109,7 +113,7 @@ func (a *application) run(ctx context.Context, offered Plan) error {
 	if (p.Model == "qwen-4b" && !preferred4B(h)) || h.FreeDisk < diskReserve {
 		return errors.New("Less memory or storage is available now. Review the new recommendation.")
 	}
-	a.progress(ctx, "load", p.Name, 0, 0)
+	a.progress(ctx, "load", "llama.cpp", 0, 0)
 	dir, err := os.MkdirTemp(a.cache, "session-")
 	if err != nil {
 		return err
@@ -139,6 +143,7 @@ func (a *application) run(ctx context.Context, offered Plan) error {
 	if err = c.Start(); err != nil {
 		return fmt.Errorf("could not start the local engine: %w", err)
 	}
+	a.progress(ctx, "engine", p.Name, 0, 0)
 	// One goroutine owns Wait. Reap the child before removing its libraries.
 	exit := make(chan struct{})
 	go func() { c.Wait(); close(exit) }()

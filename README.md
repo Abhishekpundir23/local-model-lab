@@ -8,7 +8,7 @@ The [desktop app](desktop/README.md) checks available RAM, CPU threads and free 
 
 ![The desktop app recommending Qwen3.5 4B in a 16 GiB Linux environment](desktop/setup.png)
 
-The [build instructions](desktop/README.md#build-and-check) produce self-contained launchers for Linux x64, Windows x64 and both Mac architectures. Linux has been exercised end to end. The other targets still need native testing. The app uses one model download of 1.28 or 2.74 GB plus the runtime. In [three fresh 8 GiB guest boots](desktop/CHECKS.md), the packaged launcher selected 2B and answered three extraction questions correctly. Startup took 26–27 seconds. Physical laptop performance is still an open question.
+The [build instructions](desktop/README.md#build-and-check) produce self-contained launchers for Linux x64, Windows x64 and both Mac architectures. Linux has been exercised end to end. The other targets still need native testing. The app uses one model download of 1.28 or 2.74 GB plus the runtime. In [eight fresh 8 GiB guest boots](desktop/REPACK.md), skipping CPU weight repacking cut peak server memory by about 26% and the wait from Start through a completed answer by 37–42%. Preview 0.1.1 uses this setting for Qwen3.5 2B on single-CPU Linux x64 systems in the 8 GiB tier. Physical laptop performance is still an open question.
 
 ## Start chatting with the Python launcher
 
