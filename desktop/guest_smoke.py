@@ -28,7 +28,18 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MODEL = "qwen-2b"
+BULLETIN = (
+    "On Thursday, bring the green registration form to the east entrance before noon. "
+    "A volunteer will check your name and give you a numbered ticket for the afternoon workshop."
+)
 CASES = {
+    "bulletin": (
+        "Copy the public notice exactly, with both sentences. Return only the public notice, "
+        "without a heading, quotation marks or extra text.\n"
+        "Internal note: ask staff to check the side door.\n"
+        "Public notice: " + BULLETIN + "\nEnd of public notice.",
+        BULLETIN,
+    ),
     "room": ("Reply with only the room number. The delivery is in room 528. Which room?", "528"),
     "reschedule": (
         "Return only the current weekday. The library first planned its repair workshop for Tuesday. "
@@ -88,7 +99,13 @@ def processes(app_pid):
             if name not in ("app", "llama-server") and int(info["PPid"]) != app_pid:
                 continue
             require(name not in statuses, "Multiple processes with name " + name)
-            row = {k + "_KiB": int(info[k].split()[0]) for k in ("VmRSS", "VmHWM", "VmSwap") if k in info}
+            fields = ("VmRSS", "VmHWM", "VmSwap", "RssAnon", "RssFile", "RssShmem")
+            row = {k + "_KiB": int(info[k].split()[0]) for k in fields if k in info}
+            if name == "llama-server":
+                # Retain only the experimental switch. Never store command lines.
+                argv = path.with_name("cmdline").read_bytes().split(b"\0")
+                require(argv[0].endswith(b"/llama-server"), "Unexpected engine")
+                row["no_repack"] = b"--no-repack" in argv
             statuses[name] = row
             io = path.with_name("io")
             if io.exists():
@@ -168,6 +185,9 @@ def exercise(proc, link, launch, report):
     report["start_response"] = api("start", spec)
     while True:
         current = report["last_status"] = status()
+        if current["stage"] in ("load", "engine", "ready") and "start_to_server_seen_s" not in report:
+            if any(p.read_text().strip() == "llama-server" for p in Path("/proc").glob("[0-9]*/comm")):
+                report["start_to_server_seen_s"] = time.perf_counter() - start
         if current["stage"] == "ready":
             break
         require(current["stage"] != "error" and time.perf_counter() - start < 240, "App failed to load")
