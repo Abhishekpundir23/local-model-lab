@@ -90,7 +90,7 @@ def check_cache(row, guest, samples):
     # Every decode call emits one ID in this experiment. Preserve its actual buffered bytes.
     reads = [g["aligned_reader_bytes"] for g in row.pop("groups")]
     row["reader_bytes_by_step"] = reads if row["kind"] == "guest" else None
-    in_place = row["mode"] in ("inplace", "ranked")
+    in_place = row["mode"] in ("inplace", "ranked", "direct", "jepa")
     if not in_place:
         demand(inplace is None and "bmoe: inplace" not in stderr, "Unexpected in-place cache")
     if row["mode"] == "plain":
@@ -159,7 +159,7 @@ def read_cache_study(plan_path, plan_digest, raw_dir):
     plan, manifest, rows, records = read_study(plan_path, plan_digest, raw_dir)
     settings = plan["settings"]
     demand(settings["layer_slots"] == SLOTS and settings["layer_payload_limit_mib"] == 320
-           and settings["prompt_lookup"] is False and len(plan["prompts"]) == 2,
+           and settings["prompt_lookup"] is False and len(plan["prompts"]) == (3 if settings.get("predictive") else 2),
            "Expected the two-slot study")
     for row in rows:
         if row["issues"]:

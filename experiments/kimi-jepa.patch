@@ -1,0 +1,260 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -4,6 +4,11 @@
+ [Keep a Changelog](https://keepachangelog.com/), and the project aims to follow
+ Semantic Versioning.
+ 
++## Local Model Lab experimental patch, 2026-12-19
++
++- Added direct and latent alternatives to recent-demand retention for the in-place two-slot study.
++  Both use the lab's generated header and preserve the router's six selected experts.
++
+ ## [0.19.0] - 2026-08-01
+ 
+ ### Added
+diff --git a/cli/main.cpp b/cli/main.cpp
+--- a/cli/main.cpp
++++ b/cli/main.cpp
+@@ -441,6 +441,8 @@
+         "      --layer2-cache      keep two routed experts per layer for the next generated token\n"
+         "      --layer2-inplace    reuse two experts per layer in shared slots (greedy, -t 1, --no-odirect)\n"
+         "      --layer2-ranked     retain the two highest recent-demand scores among the current six (in-place only)\n"
++        "      --layer2-direct     keep two using the direct reuse predictor (in-place only)\n"
++        "      --layer2-jepa       keep two using the latent reuse predictor (in-place only)\n"
+         "      --layer2-trace      record in-place decode routes and retained IDs on stderr after generation\n"
+         "      --cache-floor-mb N  with --cache-mb auto: RAM to leave free (default 1536)\n"
+         "      --cache-ceil-mb N   with --cache-mb auto: upper bound on the budget (0 = no cap)\n"
+@@ -642,6 +644,10 @@
+             cfg.moe.layer2_inplace = true;
+         else if (a == "--layer2-ranked")
+             cfg.moe.layer2_ranked = true;
++        else if (a == "--layer2-direct")
++            cfg.moe.layer2_direct = true;
++        else if (a == "--layer2-jepa")
++            cfg.moe.layer2_jepa = true;
+         else if (a == "--layer2-trace")
+             cfg.moe.layer2_trace = true;
+         else if (a == "--cache-mb") {
+diff --git a/core/include/bmoe/config.h b/core/include/bmoe/config.h
+--- a/core/include/bmoe/config.h
++++ b/core/include/bmoe/config.h
+@@ -48,6 +48,8 @@
+     bool layer2_cache = false; // keep two experts per layer in packed storage during decode
+     bool layer2_inplace = false; // retain two experts per layer in the shared projection buffers
+     bool layer2_ranked = false;
++    bool layer2_direct = false;
++    bool layer2_jepa = false;
+     bool layer2_trace = false;
+     bool uses_layer2() const { return layer2_cache || layer2_inplace; }
+     bool eight_token_admission = false; // retain a missed layer-expert only after recent demand
+diff --git a/core/src/config.cpp b/core/src/config.cpp
+--- a/core/src/config.cpp
++++ b/core/src/config.cpp
+@@ -5,8 +5,10 @@
+ namespace bmoe {
+ 
+ const char * admission_config_error(const MoeStreamConfig & moe, const SpecConfig & spec, int n_ubatch) {
+-    if ((moe.layer2_ranked || moe.layer2_trace) && !moe.layer2_inplace)
+-        return "layer2-ranked and layer2-trace require layer2-inplace";
++    const int predictors = moe.layer2_ranked + moe.layer2_direct + moe.layer2_jepa;
++    if (predictors > 1) return "layer2-ranked, layer2-direct and layer2-jepa are mutually exclusive";
++    if ((predictors || moe.layer2_trace) && !moe.layer2_inplace)
++        return "layer2 retention prediction and tracing require layer2-inplace";
+     if (moe.layer2_inplace && (moe.layer2_cache || moe.o_direct))
+         return "layer2-inplace requires buffered reads and excludes layer2-cache";
+     if (moe.uses_layer2() && (!moe.enabled || moe.cache_mb != 0 || moe.cache_auto || moe.segmented_lru ||
+diff --git a/core/src/engine/session.cpp b/core/src/engine/session.cpp
+--- a/core/src/engine/session.cpp
++++ b/core/src/engine/session.cpp
+@@ -1135,8 +1135,7 @@
+         std::fprintf(stderr, "bmoe: expert prefill read_bytes=%llu\n",
+                      static_cast<unsigned long long>(st0.read_bytes - prefill_start_bytes));
+         im.source.report_admission("prefill");
+-        if (moe.uses_layer2() && !im.source.begin_layer2(moe.layer2_inplace, moe.layer2_ranked,
+-                                                         moe.layer2_trace ? req.n_predict : 0))
++        if (moe.uses_layer2() && !im.source.begin_layer2(moe, moe.layer2_trace ? req.n_predict : 0))
+             return fail("layer2 initialization failed");
+         tally.prev_bytes = (long long) st0.read_bytes;
+         tally.prev_io_s = st0.read_seconds;
+diff --git a/core/src/moe/expert_stream_source.h b/core/src/moe/expert_stream_source.h
+--- a/core/src/moe/expert_stream_source.h
++++ b/core/src/moe/expert_stream_source.h
+@@ -83,7 +83,7 @@
+     uint64_t expert_bytes(int il) const override;
+     Stats stats() const override;
+     void report_admission(const char * phase) const;
+-    bool begin_layer2(bool inplace, bool ranked, int trace_steps);
++    bool begin_layer2(const MoeStreamConfig & moe, int trace_steps);
+     void set_inplace_hook(bool enable);
+     bool finish_layer2_step(int step);
+     void report_layer2() const;
+@@ -281,7 +281,14 @@
+         int ids[6], keep[2];
+     };
+     std::vector<RetentionRow> retention_rows_;
+-    bool ranked_ = false;
++    // Rank zero means absent or before the first generated step.
++    struct RankHistory {
++        uint8_t ranks[4][64] = {};
++    };
++    std::vector<RankHistory> history_;
++    enum class Retention { First, Ranked, Direct, Jepa };
++    Retention policy_ = Retention::First;
++    uint64_t predictor_calls_ = 0, predictor_cpu_ns_ = 0, predictor_wall_ns_ = 0;
+     bool trace_ = false;
+     bool inplace_ = false;
+     SlotTag tags_[pool_slots];
+diff --git a/core/src/moe/expert_stream_source.cpp b/core/src/moe/expert_stream_source.cpp
+--- a/core/src/moe/expert_stream_source.cpp
++++ b/core/src/moe/expert_stream_source.cpp
+@@ -1,4 +1,5 @@
+ #include "expert_stream_source.h"
++#include "jepa_model.h" // generated by the lab trainer before compilation
+ 
+ #include "ggml.h"
+ #ifdef BMOE_HAVE_EXPERT_READY_HOOK
+@@ -9,6 +10,7 @@
+ #include <chrono>
+ #include <cstdio>
+ #include <cstring>
++#include <ctime>
+ #include <new>
+ #include <thread>
+ #include <utility>
+@@ -919,7 +921,10 @@
+ 
+ void ExpertStreamSource::clear_layer2() {
+     layer2_.clear(); // Empty during prompt processing, including any single-token tail.
+-    inplace_ = ranked_ = trace_ = false;
++    inplace_ = trace_ = false;
++    policy_ = Retention::First;
++    history_.clear();
++    predictor_calls_ = predictor_cpu_ns_ = predictor_wall_ns_ = 0;
+     retention_rows_.clear();
+     batch_ = {};
+     for (auto & tag : tags_) tag = {};
+@@ -930,9 +935,16 @@
+     chits_ = clookups_ = layer2_prior_hits_ = 0;
+ }
+ 
+-bool ExpertStreamSource::begin_layer2(bool inplace, bool ranked, int trace_steps) {
+-    inplace_ = inplace;
+-    ranked_ = ranked;
++bool ExpertStreamSource::begin_layer2(const MoeStreamConfig & moe, int trace_steps) {
++    inplace_ = moe.layer2_inplace;
++    if (moe.layer2_ranked) policy_ = Retention::Ranked;
++    if (moe.layer2_direct) policy_ = Retention::Direct;
++    if (moe.layer2_jepa) policy_ = Retention::Jepa;
++    if (moe.layer2_direct || moe.layer2_jepa) {
++        // The frozen predictors were trained on exactly these routed layers.
++        if (n_layer_ != 27 || layers_[0].bound) return false;
++        history_.resize(n_layer_);
++    }
+     trace_ = trace_steps > 0;
+     if (trace_) retention_rows_.reserve(size_t(trace_steps) * 26);
+     int next = 0;
+@@ -1017,16 +1029,44 @@
+     return nfree == 0;
+ }
+ 
++static uint64_t thread_cpu_ns() {
++#ifdef CLOCK_THREAD_CPUTIME_ID
++    timespec ts;
++    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts) == 0)
++        return uint64_t(ts.tv_sec) * 1000000000 + ts.tv_nsec;
++#endif
++    return 0;
++}
++
+ void ExpertStreamSource::publish_inplace(int il) {
+     auto & layer = layer2_[il];
+     // The current six are already paid for. Change retention only, never the
+     // order of the current matrix multiplications or the router's selection.
+     int first = 0, second = 1;
+-    if (ranked_) {
++    if (policy_ != Retention::First) {
++        const uint64_t cpu_start = thread_cpu_ns();
++        const auto start = clock_t_::now();
+         // Scores start empty after prefill and never exceed 512.
+         for (auto & score : layer.scores) score = (7 * score) / 8;
+         for (int id : batch_.ids) layer.scores[id] += 64;
+-        auto higher = [&](int a, int b) { return layer.scores[batch_.ids[a]] > layer.scores[batch_.ids[b]]; };
++        int values[6];
++        for (int i = 0; i < 6; ++i) {
++            const int id = batch_.ids[i];
++            values[i] = layer.scores[id];
++            if (!history_.empty()) {
++                const auto & r = history_[il].ranks;
++                values[i] = jepa_score(policy_ == Retention::Jepa, il, i + 1, values[i],
++                                       r[0][id], r[1][id], r[2][id], r[3][id]);
++            }
++        }
++        if (!history_.empty()) {
++            // Update once, only after all six decisions use the same past.
++            auto & r = history_[il].ranks;
++            std::memmove(r + 1, r, sizeof(r) - sizeof(r[0]));
++            std::memset(r[0], 0, sizeof(r[0]));
++            for (int i = 0; i < 6; ++i) r[0][batch_.ids[i]] = uint8_t(i + 1);
++        }
++        auto higher = [&](int a, int b) { return values[a] > values[b]; };
+         // Strict comparisons preserve gate order on ties.
+         if (higher(second, first)) std::swap(first, second);
+         for (int i = 2; i < 6; ++i) {
+@@ -1037,6 +1077,10 @@
+                 second = i;
+             }
+         }
++        predictor_wall_ns_ += std::chrono::duration_cast<std::chrono::nanoseconds>(clock_t_::now() - start).count();
++        const uint64_t cpu_end = thread_cpu_ns();
++        if (cpu_start && cpu_end >= cpu_start) predictor_cpu_ns_ += cpu_end - cpu_start;
++        ++predictor_calls_;
+     }
+     int free = 0;
+     for (int i = 0; i < 6; ++i) {
+@@ -1144,10 +1188,20 @@
+ }
+ 
+ void ExpertStreamSource::report_layer2() const {
++    const char * name = "first_two";
++    if (policy_ == Retention::Ranked) name = "current_only";
++    if (policy_ == Retention::Direct) name = "direct";
++    if (policy_ == Retention::Jepa) name = "jepa";
++    if (policy_ != Retention::First) {
++        const size_t bytes = layer2_.size() * sizeof(KeptLayer::scores) + history_.size() * sizeof(RankHistory);
++        std::fprintf(stderr, "bmoe: predictor policy=%s calls=%llu cpu_ns=%llu history_bytes=%zu\n", name,
++                     static_cast<unsigned long long>(predictor_calls_),
++                     static_cast<unsigned long long>(predictor_cpu_ns_), bytes);
++        std::fprintf(stderr, "bmoe: predictor_wall_ns=%llu\n", static_cast<unsigned long long>(predictor_wall_ns_));
++    }
+     if (trace_) {
+         // Defer formatting and writing until the last token has been emitted.
+-        std::fprintf(stderr, "bmoe: retention_trace policy=%s rows=%zu\n",
+-                     ranked_ ? "current_only" : "first_two", retention_rows_.size());
++        std::fprintf(stderr, "bmoe: retention_trace policy=%s rows=%zu\n", name, retention_rows_.size());
+         for (const auto & row : retention_rows_) {
+             const auto & id = row.ids;
+             std::fprintf(stderr, "bmoe: retention step=%d layer=%d ids=%d,%d,%d,%d,%d,%d keep=%d,%d\n",
+diff --git a/docs/telemetry.md b/docs/telemetry.md
+--- a/docs/telemetry.md
++++ b/docs/telemetry.md
+@@ -3,6 +3,19 @@
+ With `--progress`, `bmoe-cli` emits machine-readable lines the Android app (and any other
+ consumer) parses. The format is versioned by this document; keep it stable.
+ 
++## Local Model Lab in-place retention trial
++
++Select one of `--layer2-ranked`, `--layer2-direct` and `--layer2-jepa` with
++`--layer2-inplace` after generating `core/src/moe/jepa_model.h` using the lab trainer.
++The corresponding trace labels are `current_only`, `direct` and `jepa`.
++All three report a `bmoe: predictor` line after generation. One call covers
++the six scores, history update and choice of the pair for a routed layer.
++`history_bytes` counts the score and rank arrays including the unused dense
++layer. It excludes the compiled parameters, vector metadata, traces and stack.
++`cpu_ns` accumulates thread CPU time, including timing overhead. Zero can mean
++an unavailable or coarse CPU clock. `bmoe: predictor_wall_ns` sums steady-clock
++elapsed time inside those CPU timers. Neither includes weight reads.
++
+ ## Per-token lines
+ 
+ Emitted once per generated token, in order:

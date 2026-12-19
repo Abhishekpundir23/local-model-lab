@@ -57,12 +57,12 @@ def verify_command(argv, cell, plan):
         # File identity, source receipt and path are checked in audit_prompt_state.
         name = "--kv-save" if cell["mode"] == "save" else "--kv-load"
         values[name] = argv[argv.index(name) + 1]
-    if cell["mode"] in ("inplace", "ranked"):
+    if cell["mode"] in ("inplace", "ranked", "direct", "jepa"):
         flags.add("--layer2-inplace")
         if plan["settings"].get("ranked"):
             flags.add("--layer2-trace")
-        if cell["mode"] == "ranked":
-            flags.add("--layer2-ranked")
+        if cell["mode"] != "inplace":
+            flags.add("--layer2-" + cell["mode"])
     args = iter(argv[1:])
     for arg in args:
         if arg in flags:

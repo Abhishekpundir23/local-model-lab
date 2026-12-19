@@ -1,0 +1,185 @@
+{
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "d58019d1e30b5c02ff321a140394f17958f9da0d9085d938df5d9b6b12e0e7e3",
+    "packed_patch_sha256": "cf84eaf053e58212a23c612bc01f85bed6c2d0ac54608fbd269fe5cb84f77f8f",
+    "kernel_patch_sha256": "b42abd8987aa2868b3d25adcf730d4e849d3ab5fc18a7027f53403f5d9a6b3fb",
+    "inplace_patch_sha256": "fe65ef667c4f5c760ff8018f4c5a712cc4a22704b2e2f91f9a47b1904fcdf071",
+    "ranked_patch_sha256": "76e85bd66f566beffc5b2ae7411495677bc05d96900353860cf488d520467753",
+    "jepa_patch_sha256": "523a32c03a1286551155364a022f94016c540451c793c3e2f56d68d683e6a3f4"
+  },
+  "settings": {
+    "context": 512,
+    "generate": 64,
+    "threads": 1,
+    "ubatch": 512,
+    "io_threads": 4,
+    "cache_mib": 0,
+    "guest_ram_mib": 8192,
+    "guest_vcpus": 1,
+    "swap_devices": 0,
+    "expert_io": "buffered",
+    "dense_weights": "anon",
+    "sampling": "greedy",
+    "request_format": "one independent one-shot ChatML user message per process",
+    "layer_slots": 2,
+    "layer_payload_limit_mib": 320,
+    "prompt_lookup": false,
+    "inplace": true,
+    "pool_slots": 56,
+    "pool_bytes": 353239040,
+    "ranked": true,
+    "predictive": true
+  },
+  "schema_version": 1,
+  "title": "Live Kimi two-slot retention on three new tasks under 8 GiB",
+  "frozen_utc": "2026-12-19T16:43:43.981872+00:00",
+  "baseline_commit": "b87cc6dba8a7a5f2f48e731f420bcc3d2e6da630",
+  "training": {
+    "training_steps": {
+      "coding": 96,
+      "cooking": 96,
+      "editing": 96,
+      "staff_board": 42,
+      "garden_notice": 46
+    },
+    "examples": 56316,
+    "latent_dims": 4,
+    "target_variance_fraction": 0.5431860682599505,
+    "direct_parameter_bytes": 96,
+    "jepa_parameter_bytes": 1248,
+    "numpy": "2.3.5",
+    "header_sha256": "16b9d4aa88f4544d9574364e210585848ccf3068e25b2068f4148abe167dae4e",
+    "sources": {
+      "experiments/guest8/jepa_train.py": "8a337aa24463baa767ff4352b7791b522f9fc0d2b573cb974adb2fc9a9f503cc",
+      "experiments/guest8/jepa_data.py": "6c3416a4032d495d3d67db4c2e6a4b524e9e5df321b28ef05348a9bbc1c2d501"
+    },
+    "recipe": "Fit once on five earlier public Kimi route traces. Use only within-prompt windows with three future steps available. Both models share current layer, rank, updated recent-use score, and four previous ranks with presence flags. Direct logistic regression predicts next-step reuse. JEPA-inspired tanh context encoder predicts the four PCA coordinates of a three-step future use and rank vector through a linear predictor. Freeze the target encoder and recover the next-use coordinate for ranking. No fitting on any test input or output."
+  },
+  "prompts": {
+    "parcel": {
+      "message": "Convert the dispatch note into one line of plain JSON. Use the keys id, town, crates and service in that order. Use a number for crates. No Markdown or explanation.\n\nSend the two crates on the express service to Whitby. The parcel ID is TK-681. The old label for York was cancelled.",
+      "expected": "{\"id\": \"TK-681\", \"town\": \"Whitby\", \"crates\": 2, \"service\": \"express\"}"
+    },
+    "trail": {
+      "message": "A visitor is walking from the station to the lake. Give only the three instructions in the current walking route, exactly as printed, one per line. Leave out the heading, numbers, blank lines and commentary.\n\nOld path\nThe boardwalk has a missing plank near the jetty. The crossing beside the ferry office is closed while the harbour team repairs the railings. A faded notice by the clock still points to this crossing. Do not follow it.\n\nCurrent walking route\nTurn left at the red water tower.\nFollow the stone wall to the orchard gate.\nCross the wooden bridge and take the path down to the lake.\n\nOther information\nA volunteer checks the signs on Fridays. There is a drinking fountain near the station. Bicycles should use the road past the school. Drivers can park at the market on Sundays. The lake shelter is open until dusk and has a map of the area. The bus stop outside the post office is temporarily closed.",
+      "expected": "Turn left at the red water tower.\nFollow the stone wall to the orchard gate.\nCross the wooden bridge and take the path down to the lake."
+    },
+    "restock": {
+      "message": "A repair shop restocks any part with fewer than five units left. Print only the parts that need restocking, alphabetically, one per line in the format name = quantity. Use the given lowercase names. No heading or bullets.\n\nwasher 4, hinge 7, clamp 1, spring 0, cable 8, bracket 3, nail 5, gasket 2.",
+      "expected": "bracket = 3\nclamp = 1\ngasket = 2\nspring = 0\nwasher = 4"
+    }
+  },
+  "order": [
+    {
+      "id": "ref-parcel",
+      "prompt": "parcel",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "ref-trail",
+      "prompt": "trail",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "ref-restock",
+      "prompt": "restock",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-parcel-ranked",
+      "prompt": "parcel",
+      "kind": "guest",
+      "mode": "ranked",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-parcel-direct",
+      "prompt": "parcel",
+      "kind": "guest",
+      "mode": "direct",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-parcel-jepa",
+      "prompt": "parcel",
+      "kind": "guest",
+      "mode": "jepa",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-trail-direct",
+      "prompt": "trail",
+      "kind": "guest",
+      "mode": "direct",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-trail-jepa",
+      "prompt": "trail",
+      "kind": "guest",
+      "mode": "jepa",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-trail-ranked",
+      "prompt": "trail",
+      "kind": "guest",
+      "mode": "ranked",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-restock-jepa",
+      "prompt": "restock",
+      "kind": "guest",
+      "mode": "jepa",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-restock-ranked",
+      "prompt": "restock",
+      "kind": "guest",
+      "mode": "ranked",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-restock-direct",
+      "prompt": "restock",
+      "kind": "guest",
+      "mode": "direct",
+      "repeat": 1,
+      "ubatch": 512
+    }
+  ],
+  "protocol": [
+    "First run the same executable as a host ordinary mmap reference on each prompt. Run each policy once per prompt in fresh 8192 MiB Linux guests. Rotate order to balance ordinal position. Advise eviction of the host GGUF before every process. Lower caches remain uncontrolled.",
+    "Hold all six selected expert computations and routing order fixed. Each policy starts empty after prompt processing and retains two of the current six per layer. Count hits before choosing survivors. No speculation or prefetch. Compare IDs against host mmap and ordered routes across guest arms. Exact answer score strips only outer whitespace.",
+    "Primary prediction: JEPA reduces total requested decode expert bytes across the three tasks by at least 1% relative to EACH of recent-use ranking and the simple direct predictor. Require no per-task increase vs either. Compute on raw byte sums, identical routes and output IDs, no swap, all 12 runs complete. Treat missing or mismatched data as inconclusive.",
+    "Report hits, requested MiB per token, first and last visible text, their interval, process exit, peak RSS, swap, host input, predictor timing and memory. Host input includes boot and filesystem effects. Physical storage I/O is unknown. Single-run timing is descriptive only. No changes to app defaults."
+  ]
+}

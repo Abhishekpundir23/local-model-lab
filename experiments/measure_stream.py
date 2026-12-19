@@ -58,8 +58,10 @@ def main():
                        help="retain two experts per layer directly in the shared work buffers")
     p.add_argument("--layer2-trace", action="store_true",
                    help="record selected and retained experts for --layer2-inplace in the raw engine log")
-    p.add_argument("--layer2-ranked", action="store_true",
-                   help="rank the current six experts by recent demand for --layer2-inplace")
+    policy = p.add_mutually_exclusive_group()
+    for name in ("ranked", "direct", "jepa"):
+        policy.add_argument("--layer2-" + name, dest="retention", action="store_const", const=name,
+                            help="select the " + name + " two-slot policy for --layer2-inplace")
     kv = p.add_mutually_exclusive_group()
     kv.add_argument("--kv-save", type=Path, help="write a private prompt snapshot in a fresh path")
     kv.add_argument("--kv-load", type=Path, help="restore a trusted snapshot from this engine and model")
@@ -89,8 +91,8 @@ def main():
         p.error("the two-expert layer caches require stream mode, --cache-mib 0 and plain single-token decoding")
     if args.layer2_inplace and (args.threads != 1 or not args.buffered_experts):
         p.error("--layer2-inplace requires --threads 1 and --buffered")
-    if (args.layer2_trace or args.layer2_ranked) and not args.layer2_inplace:
-        p.error("--layer2-trace and --layer2-ranked require --layer2-inplace")
+    if (args.layer2_trace or args.retention) and not args.layer2_inplace:
+        p.error("trace and retention policies require --layer2-inplace")
     if bool(args.kv_load) != bool(args.kv_sha256):
         p.error("--kv-load and --kv-sha256 must be used together")
     kv_path = args.kv_load or args.kv_save
@@ -131,8 +133,8 @@ def main():
                 cmd.append("--layer2-inplace")
                 if args.layer2_trace:
                     cmd.append("--layer2-trace")
-                if args.layer2_ranked:
-                    cmd.append("--layer2-ranked")
+                if args.retention:
+                    cmd.append("--layer2-" + args.retention)
         if args.ngram_draft is not None:
             cmd += ["--ngram", "--draft", str(args.ngram_draft), "--ngram-min-match", "3"]
         if kv_path:
@@ -304,7 +306,7 @@ def main():
         traces = re.findall(r"^bmoe: retention_trace .*$", stderr, re.M)
         route_rows = re.findall(r"^bmoe: retention step=(\d+) layer=(\d+) ", stderr, re.M)
         if args.layer2_trace:
-            policy = "current_only" if args.layer2_ranked else "first_two"
+            policy = "current_only" if args.retention == "ranked" else args.retention or "first_two"
             count = 26 * len(tokens)
             if (traces != [f"bmoe: retention_trace policy={policy} rows={count}"]
                     or len(route_rows) != count

@@ -59,6 +59,11 @@ def load_plan(args):
     inplace = plan["settings"].get("inplace") is True
     onepass = plan["settings"].get("onepass") is True
     ranked = plan["settings"].get("ranked") is True
+    predictive = plan["settings"].get("predictive") is True
+    if predictive:
+        if not ranked or onepass or plan["settings"].get("resume_kv"):
+            raise ValueError("prediction requires the one-pass ranked cache protocol without KV state")
+        settings.update(guest_ram_mib=8192, guest_vcpus=1, swap_devices=0)
     if plan["settings"].get("resume_kv") is True:
         settings.update(ubatch=512, io_threads=4, guest_ram_mib=8192, guest_vcpus=1, swap_devices=0)
         if (any(plan["settings"].get(k) != v for k, v in settings.items()) or
@@ -81,7 +86,7 @@ def load_plan(args):
         if ranked:
             settings.update(ubatch=512, layer_payload_limit_mib=320, prompt_lookup=False,
                             inplace=True, pool_slots=56, pool_bytes=353239040)
-            modes = ("plain", "inplace", "ranked")
+            modes = ("ranked", "direct", "jepa") if predictive else ("plain", "inplace", "ranked")
         else:
             modes = ("plain", "layer2", "inplace") if inplace else ("plain", "layer2")
     else:
@@ -91,9 +96,10 @@ def load_plan(args):
         raise ValueError("unexpected frozen settings")
     cells = plan["order"]
     expected = {(prompt, "native", mode, 0) for prompt in plan["prompts"] for mode in references}
+    repeats = (1,) if predictive else (1, 2)
     expected.update((prompt, "guest", mode, rep) for prompt in plan["prompts"]
-                    for mode in modes for rep in (1, 2))
-    if (len(plan["prompts"]) != 2 or len(cells) != len(expected) or len({c["id"] for c in cells}) != len(cells)
+                    for mode in modes for rep in repeats)
+    if (len(plan["prompts"]) != (3 if predictive else 2) or len(cells) != len(expected) or len({c["id"] for c in cells}) != len(cells)
             or any(not re.fullmatch(r"[a-zA-Z0-9_-]+", c["id"]) for c in cells)
             or {(c["prompt"], c["kind"], c["mode"], c["repeat"]) for c in cells} != expected):
         raise ValueError("unrecognized study design")
@@ -143,12 +149,12 @@ def measure_command(args, plan, cell, raw, local_hash=None):
         cmd += ["--kv-load", str(path), "--kv-sha256", kv["sha256"]]
     elif cell["mode"] == "layer2":
         cmd.append("--layer2-cache")
-    elif cell["mode"] in ("inplace", "ranked"):
+    elif cell["mode"] in ("inplace", "ranked", "direct", "jepa"):
         cmd.append("--layer2-inplace")
         if cfg.get("ranked"):
             cmd.append("--layer2-trace")
-        if cell["mode"] == "ranked":
-            cmd.append("--layer2-ranked")
+        if cell["mode"] != "inplace":
+            cmd.append("--layer2-" + cell["mode"])
     return cmd
 
 
@@ -185,10 +191,11 @@ def run_cell(args):
         item["measurement"] = m
         speculation = m["speculation"]
         is_ngram = cell["mode"] == "ngram"
-        inplace = cell["mode"] in ("inplace", "ranked")
+        inplace = cell["mode"] in ("inplace", "ranked", "direct", "jepa")
         trace = None
         if inplace and plan["settings"].get("ranked"):
-            trace = {"policy": "current_only" if cell["mode"] == "ranked" else "first_two",
+            policy = {"inplace": "first_two", "ranked": "current_only"}.get(cell["mode"], cell["mode"])
+            trace = {"policy": policy,
                      "rows": 26 * len(m["output_token_ids"])}
         if (m["runtime_batch_limits"] != {"n_batch": 512, "n_ubatch": cell.get("ubatch", 64)}
                 or m["mode"] != ("stream" if streamed else "resident")
