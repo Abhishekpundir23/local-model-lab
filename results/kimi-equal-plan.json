@@ -1,0 +1,191 @@
+{
+  "model": {
+    "repo": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "revision": "52ec8280832d20673c0f6de9e040fce5eaa9c005",
+    "filename": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+    "bytes": 10540748320,
+    "sha256": "74e9aa21a6a6e90d6ff56b7ec311f830a0b6cf88ff7dababacc8f34c867bde1e"
+  },
+  "engine": {
+    "streamer_revision": "8c8c8f1840a45a2728ff8e4f81cf4cf7f5d628b6",
+    "llama_revision": "5236140e514d5ceef2b801815b3ba9330f19732e",
+    "sha256": "24ca2237dbc0d17865cabf78fe68ed61d568c5c12eae6b7d59f8e2034cd0fd23",
+    "packed_patch_sha256": "cf84eaf053e58212a23c612bc01f85bed6c2d0ac54608fbd269fe5cb84f77f8f",
+    "kernel_patch_sha256": "b42abd8987aa2868b3d25adcf730d4e849d3ab5fc18a7027f53403f5d9a6b3fb",
+    "inplace_patch_sha256": "fe65ef667c4f5c760ff8018f4c5a712cc4a22704b2e2f91f9a47b1904fcdf071",
+    "ranked_patch_sha256": "76e85bd66f566beffc5b2ae7411495677bc05d96900353860cf488d520467753",
+    "jepa_patch_sha256": "523a32c03a1286551155364a022f94016c540451c793c3e2f56d68d683e6a3f4"
+  },
+  "settings": {
+    "context": 512,
+    "generate": 64,
+    "threads": 1,
+    "ubatch": 512,
+    "io_threads": 4,
+    "cache_mib": 0,
+    "guest_ram_mib": 8192,
+    "guest_vcpus": 1,
+    "swap_devices": 0,
+    "expert_io": "buffered",
+    "dense_weights": "anon",
+    "sampling": "greedy",
+    "request_format": "one independent one-shot ChatML user message per process",
+    "layer_slots": 2,
+    "layer_payload_limit_mib": 320,
+    "prompt_lookup": false,
+    "inplace": true,
+    "pool_slots": 56,
+    "pool_bytes": 353239040,
+    "ranked": true,
+    "predictive": true
+  },
+  "schema_version": 1,
+  "title": "Does predicting future Kimi expert use help with equal-size inference networks?",
+  "frozen_utc": "2026-12-20T09:44:37.830463+00:00",
+  "baseline_commit": "442495f3b6bc39ddfca472f64f6838302158d0f1",
+  "training": {
+    "training_steps": {
+      "coding": 96,
+      "cooking": 96,
+      "editing": 96,
+      "staff_board": 42,
+      "garden_notice": 46
+    },
+    "examples": 56316,
+    "latent_dims": 4,
+    "target_variance_fraction": 0.5431860682599505,
+    "direct_parameter_bytes": 1248,
+    "jepa_parameter_bytes": 1248,
+    "numpy": "2.3.5",
+    "pilot_header_sha256": "16b9d4aa88f4544d9574364e210585848ccf3068e25b2068f4148abe167dae4e",
+    "hidden_units": 12,
+    "direct_target": "next_use_centered",
+    "header_sha256": "85a10648960c7153a6f33e539ef382997d5ffb63732eadd30875c54531929c86",
+    "sources": {
+      "experiments/guest8/jepa_train.py": "8a337aa24463baa767ff4352b7791b522f9fc0d2b573cb974adb2fc9a9f503cc",
+      "experiments/guest8/jepa_data.py": "6c3416a4032d495d3d67db4c2e6a4b524e9e5df321b28ef05348a9bbc1c2d501",
+      "experiments/guest8/jepa_equal.py": "4728631588f136ac8252156e06388863f5e4ef52e6e4272be95b4afeff277417"
+    },
+    "recipe": "Use exactly the five old public training sequences, no prior pilot test sequences, no new tasks. Freeze the pilot JEPA-inspired model after confirming its original header hash. Replace the simple logistic control with a direct scalar regressor on centered next use. Match both deployed predictors at 12 features, a 12-unit tanh encoder and linear scalar score. Match context initialization, 300 full-batch Adam steps, squared loss and causal history. The direct target is one scalar, the JEPA target encodes three future visits in four frozen PCA coordinates. Training output size differs. Keep the original ranked baseline, ties, buffers, ordinary router, all selected experts and bytes per expert."
+  },
+  "prompts": {
+    "books": {
+      "message": "Turn this library return slip into CSV. Use only the header title,shelf and the three rows in slip order. Do not use quotes or code fences.\n\nMoon Atlas belongs on S4. Weather Signs goes to N2. The final book is Paper Boats on W9.",
+      "expected": "title,shelf\nMoon Atlas,S4\nWeather Signs,N2\nPaper Boats,W9"
+    },
+    "clinic": {
+      "message": "I am putting together an appointment reminder. Our office has several versions of the preparation notes. The note from last year told patients to arrive at the main reception desk. We moved the service in March. The reception staff can give directions, but the appointment now starts in a different building. The latest instructions are printed between the two divider lines below.\n\n---\nBring your appointment card and a list of your medicines. Enter through the blue door beside the pharmacy and check in at the upstairs desk.\n---\n\nStaff notes follow. The desk printer needs more paper before the first appointment. Replace the old signs near the stairs. These reminders are for employees only. The pharmacy has a separate queue and is run by another team.\n\nCopy exactly the two sentences between the divider lines. Preserve punctuation and capitalization. No heading, quotation marks or other text.",
+      "expected": "Bring your appointment card and a list of your medicines. Enter through the blue door beside the pharmacy and check in at the upstairs desk."
+    },
+    "readings": {
+      "message": "A weather station reported six readings in chronological order. List only the ones marked invalid. Use the original order, one per line in the format time = value. Keep the minus signs and omit units. No commentary.\n\n05:00 -3 valid\n06:00 -7 invalid\n07:00 -2 valid\n08:00 38 invalid\n09:00 4 valid\n10:00 41 invalid",
+      "expected": "06:00 = -7\n08:00 = 38\n10:00 = 41"
+    }
+  },
+  "order": [
+    {
+      "id": "ref-books",
+      "prompt": "books",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "ref-clinic",
+      "prompt": "clinic",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "ref-readings",
+      "prompt": "readings",
+      "kind": "native",
+      "mode": "plain",
+      "repeat": 0,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-books-jepa",
+      "prompt": "books",
+      "kind": "guest",
+      "mode": "jepa",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-books-direct",
+      "prompt": "books",
+      "kind": "guest",
+      "mode": "direct",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-books-ranked",
+      "prompt": "books",
+      "kind": "guest",
+      "mode": "ranked",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-clinic-direct",
+      "prompt": "clinic",
+      "kind": "guest",
+      "mode": "direct",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-clinic-ranked",
+      "prompt": "clinic",
+      "kind": "guest",
+      "mode": "ranked",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-clinic-jepa",
+      "prompt": "clinic",
+      "kind": "guest",
+      "mode": "jepa",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-readings-ranked",
+      "prompt": "readings",
+      "kind": "guest",
+      "mode": "ranked",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-readings-jepa",
+      "prompt": "readings",
+      "kind": "guest",
+      "mode": "jepa",
+      "repeat": 1,
+      "ubatch": 512
+    },
+    {
+      "id": "guest-readings-direct",
+      "prompt": "readings",
+      "kind": "guest",
+      "mode": "direct",
+      "repeat": 1,
+      "ubatch": 512
+    }
+  ],
+  "protocol": [
+    "First run the same executable as a host ordinary mmap reference on each prompt. Run each policy once per prompt in fresh 8192 MiB Linux guests. Rotate order to balance ordinal position. Advise eviction of the host GGUF before every process. Lower caches remain uncontrolled.",
+    "Hold all six selected expert computations and routing order fixed. Each policy starts empty after prompt processing and retains two of the current six per layer. Count hits before choosing survivors. No speculation or prefetch. Compare IDs against host mmap and ordered routes across guest arms. Exact answer score strips only outer whitespace.",
+    "Primary prediction: JEPA reduces total requested decode expert bytes across the three tasks by at least 1% relative to EACH of recent-use ranking and the simple direct predictor. Require no per-task increase vs either. Compute on raw byte sums, identical routes and output IDs, no swap, all 12 runs complete. Treat missing or mismatched data as inconclusive.",
+    "Report hits, requested MiB per token, first and last visible text, their interval, process exit, peak RSS, swap, host input, predictor timing and memory. Host input includes boot and filesystem effects. Physical storage I/O is unknown. Single-run timing is descriptive only. No changes to app defaults.",
+    "Secondary paired diagnostic: compare the two equal-size policies on identical routes. Count incoming two-expert sets differing between them, new and displaced hits and net requested bytes. Only count pairs used on a later visit. Compare live results with the published logistic predictor via offline replay on these same traces as a diagnostic only. No replay latency or hardware claims. Do not tune after seeing any evaluation trace.",
+    "Use TMPDIR=/dev/shm for UML. This is an independent rebuild and new holdout on the same class of cloud host. Do not generalize to physical SSDs or attribute differences purely to the latent target since training horizons also differ."
+  ]
+}

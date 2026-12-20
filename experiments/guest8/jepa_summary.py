@@ -20,19 +20,23 @@ PLAN_SHA = "15e77f4be3eb3d36d788ca886f01bc2fb6cff6e9de4fe0f738ab1c52eaf2407f"
 POLICIES = {"ranked": "current_only", "direct": "direct", "jepa": "jepa"}
 
 
-def policies(plan):
+def policies(plan, trainer=model):
     expected = {"experiments/guest8/jepa_data.py", "experiments/guest8/jepa_train.py"}
+    if trainer is not model:
+        expected.add("experiments/guest8/jepa_equal.py")
     demand(plan["training"]["sources"].keys() == expected, "Unexpected training sources")
     for path, digest in plan["training"]["sources"].items():
         demand(hashlib.sha256((RESULTS.parent / path).read_bytes()).hexdigest() == digest,
                "Different training code")
-    params, _ = model.fit()
-    demand(hashlib.sha256(model.header(params).encode()).hexdigest() == plan["training"]["header_sha256"],
+    params, info = trainer.fit()
+    for field in ("direct_parameter_bytes", "jepa_parameter_bytes", "training_steps", "examples"):
+        demand(plan["training"][field] == info[field], f"Wrong training metadata for {field}")
+    demand(hashlib.sha256(trainer.header(params).encode()).hexdigest() == plan["training"]["header_sha256"],
            "Generated header differs from frozen model")
     return params
 
 
-def replay(row, guest, params, sizes):
+def replay(row, guest, params, sizes, predict=model.predict):
     mode = row["mode"]
     policy = POLICIES[mode]
     count = len(sizes) * row["output_tokens"]
@@ -95,7 +99,7 @@ def replay(row, guest, params, sizes):
                 for rank, i in enumerate(ids, 1):
                     prior = [r.index(i) + 1 if i in r else 0 for r in history]
                     x.append(model.features(layer, rank, state[i], prior + [0] * (4 - len(prior))))
-                values = model.predict(params, np.array(x), mode == "jepa")
+                values = predict(params, np.array(x), mode == "jepa")
             order = sorted(range(6), key=lambda j: -values[j])
             held[layer] = tuple(ids[j] for j in order[:2])
             demand(held[layer] == tuple(map(int, match[4].split(","))),
@@ -152,11 +156,14 @@ def analyze(args):
     design = load_plan(args)
     demand(design["settings"]["predictive"] is True, "Unexpected plan")
     plan, manifest, rows, records = read_cache_study(args.plan, args.plan_sha256, args.raw_dir)
-    params, sizes = policies(plan), layer_sizes()
+    trainer = model
+    if plan["training"].get("direct_target") == "next_use_centered":
+        import jepa_equal as trainer
+    params, sizes = policies(plan, trainer), layer_sizes()
     for row in rows:
         if row["kind"] == "guest" and not (row["issues"] or row["io_issues"]):
             attempt, = (a for a in records[row["id"]] if "receipt" in a)
-            replay(row, attempt["guest"], params, sizes)
+            replay(row, attempt["guest"], params, sizes, trainer.predict)
     return dict(schema_version=1, plan=plan, plan_sha256=args.plan_sha256, manifest=manifest,
                 observations=rows, registered=compare(rows), raw_attempts=records)
 
