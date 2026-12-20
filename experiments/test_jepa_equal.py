@@ -47,3 +47,16 @@ class EqualPolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "training sources"):
             audit.policies({"training": {"sources": {"experiments/guest8/jepa_train.py": "",
                                                      "experiments/guest8/jepa_data.py": ""}}}, equal)
+
+    def test_displaced_hits_and_final_pair(self):
+        # Direct holds 0,1. JEPA holds 2,3. Next demand reuses 0,2,3.
+        direct = [("1", "1", "0,1,2,3,4,5", "0,1"), ("2", "1", "0,2,3,6,7,8", "0,2")]
+        latent = [("1", "1", "0,1,2,3,4,5", "2,3"), ("2", "1", "0,2,3,6,7,8", "7,8")]
+        # Tie the logistic scores. The first two in router order survive.
+        params = (np.zeros(12), None, None)
+        self.assertEqual(audit.paired_diagnostic(direct, latent, {1: 10}, params),
+                         dict(different_incoming_pairs=1, jepa_gained_hits=2, jepa_lost_hits=1,
+                              jepa_saved_bytes=10, logistic_replay_hits=1, logistic_replay_requested_bytes=110))
+        latent[1] = ("2", "1", "0,2,4,6,7,8", "7,8")
+        with self.assertRaisesRegex(ValueError, "Mismatched routes"):
+            audit.paired_diagnostic(direct, latent, {1: 10}, params)

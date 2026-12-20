@@ -13,7 +13,7 @@ Preview builds are unsigned and may be blocked by your OS. Use only builds you t
 
 ## How the recommendation works
 
-In preview 0.1.1, setup shows when it unpacks the runtime and how many seconds the engine has spent starting. The [paired 8 GiB test](REPACK.md) found that most of the previous wait came after the engine process appeared.
+Setup shows when it unpacks the runtime and how many seconds the engine has spent starting. The [paired 8 GiB test](REPACK.md) found that most of the previous wait came after the engine process appeared.
 
 The thresholds below are conservative starting points informed by [the lab measurements](../RESEARCH.md). They estimate headroom. They do not limit the process's memory use or guarantee that an answer will be correct.
 
@@ -29,6 +29,16 @@ The thresholds below are conservative starting points informed by [the lab measu
 | One available CPU or less than 5 GiB available RAM | Use a 1,024-token context and 128-token microbatches. Otherwise use 2,048 and 256. One chat slot, up to 384 new tokens per answer. |
 
 Linux checks affinity and visible cgroup limits. macOS estimates available RAM from free and inactive pages. Windows checks available physical memory. The launcher checks again before setup and before loading. A change of model or an increase in estimated download size requires another click. Long conversations can run out of context. Start a new chat or shorten the input. The [Python launcher](../README.md) retains manual model selection. Experimental Kimi streaming uses a separate engine.
+
+## Recovering an interrupted download
+
+In preview 0.1.2, if the server closes a response early and the app has saved new bytes, setup automatically tries to resume that file up to twice. The waits are 250 ms and 500 ms. Cancel still works during either wait. The app asks for the missing range and verifies the completed file against the pinned SHA-256 before loading it.
+
+If the connection keeps dropping, progress stalls, or the server ignores the requested range, the automatic retries stop. A saved partial file is available on the next manual attempt. A server that ignores Range on a manual attempt can restart the download. A failed checksum discards the corrupt download. Offline mode makes no network requests.
+
+The [original failure](../results/desktop-0.1.2/retry-baseline.txt) and [recovery tests](../results/desktop-0.1.2/retry-tests.txt) use a local HTTP server. A six-byte transfer cut short after three bytes now completes in two requests with one call to the downloader and reopens offline without a third request. A separate 32 MiB plus ten-byte transfer resumed at byte four and crossed a normal chunk boundary. These tests cover premature end of response bodies. Other network errors can still need manual recovery.
+
+To repeat the download tests from `desktop/`, run `go test -count=1 -v -run '^TestAssetAutomaticResume' .`. For the baseline, replace `desktop/assets_test.go` with the new test file in a disposable checkout at `442495f3b6bc39ddfca472f64f6838302158d0f1` and run `go test -count=1 -run '^TestAssetAutomaticResume$' .`. The [packaged Linux browser check](../results/desktop-0.1.2/browser.json) used cached 4B files, exercised an offline answer, cleared and canceled a chat, stopped the model and quit. The [other archives](../results/desktop-0.1.2/SHA256SUMS) were cross-built and inspected.
 
 ## Privacy and storage
 

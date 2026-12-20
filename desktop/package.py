@@ -25,11 +25,11 @@ PLIST = plistlib.dumps({
     "CFBundleExecutable": "local-model-lab",
     "CFBundleIdentifier": "io.github.abhishekpundir23.local-model-lab",
     "CFBundlePackageType": "APPL",
-    "CFBundleVersion": "2",
-    "CFBundleShortVersionString": "0.1.1",
+    "CFBundleVersion": "3",
+    "CFBundleShortVersionString": "0.1.2",
     "LSUIElement": True,
 })
-README = """Local Model Lab 0.1.1
+README = """Local Model Lab 0.1.2
 
 This unsigned preview may be blocked by your operating system. Only open
 software you trust. Source and build instructions are available at

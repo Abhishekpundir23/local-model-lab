@@ -1,0 +1,8 @@
+442495f3b6bc39ddfca472f64f6838302158d0f1
+go version go1.27.5 linux/amd64
+cd desktop && GOMAXPROCS=2 /workspace/scratch/go/bin/go test -count=1 -run '^TestAssetAutomaticResume$' .
+--- FAIL: TestAssetAutomaticResume (0.00s)
+    assets_test.go:49: failed after 1 request(s): download model.gguf: unexpected EOF (retry to resume)
+FAIL
+FAIL	github.com/Abhishekpundir23/local-model-lab/desktop	0.008s
+FAIL

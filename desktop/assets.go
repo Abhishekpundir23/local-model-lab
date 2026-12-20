@@ -95,13 +95,25 @@ func downloadAsset(ctx context.Context, partial string, asset Asset, offset int6
 			progress(stage, done, total)
 		}
 	}
+	// Bound automatic retries across the entire asset, even for chunked models.
+	const maxResumes = 2
+	resumes := 0
 	for offset < asset.Bytes {
-		next, err := downloadRange(requestCtx, partial, asset, offset, notify)
+		next, err := downloadRange(requestCtx, partial, asset, offset, resumes > 0, notify)
 		if err != nil {
 			if ctx.Err() == nil && requestCtx.Err() != nil {
 				return errors.New("download stalled, retry to resume")
 			}
-			return err
+			if !errors.Is(err, io.ErrUnexpectedEOF) || next <= offset || resumes >= maxResumes {
+				return err
+			}
+			notify("download", next, asset.Bytes)
+			select {
+			case <-requestCtx.Done():
+				return requestCtx.Err()
+			case <-time.After(250 * time.Millisecond << resumes):
+			}
+			resumes++
 		}
 		offset = next
 	}
@@ -110,7 +122,7 @@ func downloadAsset(ctx context.Context, partial string, asset Asset, offset int6
 
 const assetChunk = 32 << 20
 
-func downloadRange(ctx context.Context, partial string, asset Asset, offset int64, progress func(string, int64, int64)) (int64, error) {
+func downloadRange(ctx context.Context, partial string, asset Asset, offset int64, requireRange bool, progress func(string, int64, int64)) (int64, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, asset.URL, nil)
 	if err != nil {
 		return 0, err
@@ -135,6 +147,9 @@ func downloadRange(ctx context.Context, partial string, asset Asset, offset int6
 			return 0, errors.New("server returned an unexpected byte range")
 		}
 	case http.StatusOK:
+		if requireRange {
+			return 0, errors.New("server ignored automatic resume, partial download saved")
+		}
 		offset, end = 0, asset.Bytes // A server ignoring Range sent a full replacement.
 	default:
 		return 0, fmt.Errorf("unexpected HTTP status %d", resp.StatusCode)
@@ -142,10 +157,14 @@ func downloadRange(ctx context.Context, partial string, asset Asset, offset int6
 	if resp.ContentLength >= 0 && resp.ContentLength != end-offset {
 		return 0, errors.New("server returned an unexpected content length")
 	}
-	flags := os.O_CREATE | os.O_WRONLY
+	flags := os.O_WRONLY
 	if offset == 0 {
-		flags |= os.O_TRUNC
+		flags |= os.O_CREATE | os.O_TRUNC
 	} else {
+		info, err := os.Lstat(partial)
+		if err != nil || !info.Mode().IsRegular() || info.Size() != offset {
+			return 0, errors.New("partial download changed, rescan before retrying")
+		}
 		flags |= os.O_APPEND
 	}
 	f, err := os.OpenFile(partial, flags, 0600)
@@ -153,11 +172,21 @@ func downloadRange(ctx context.Context, partial string, asset Asset, offset int6
 		return 0, err
 	}
 	err = transferAsset(ctx, f, resp.Body, offset, end, asset.Bytes, "download", progress)
-	closeErr := f.Close()
-	if err != nil {
-		return 0, fmt.Errorf("%w (retry to resume)", err)
+	if closeErr := f.Close(); closeErr != nil {
+		return 0, closeErr
 	}
-	return end, closeErr
+	if err != nil {
+		// Only an interrupted response body with saved progress can resume.
+		// Never retry metadata, open, or close errors as a partial transfer.
+		var saved int64
+		if errors.Is(err, io.ErrUnexpectedEOF) {
+			if info, statErr := os.Lstat(partial); statErr == nil && info.Mode().IsRegular() && info.Size() < end {
+				saved = info.Size()
+			}
+		}
+		return saved, fmt.Errorf("%w (retry to resume)", err)
+	}
+	return end, nil
 }
 
 // Bound memory, bytes written and UI update rate regardless of model size.

@@ -8,7 +8,9 @@ The [desktop app](desktop/README.md) checks available RAM, CPU threads and free 
 
 ![The desktop app recommending Qwen3.5 4B in a 16 GiB Linux environment](desktop/setup.png)
 
-The [build instructions](desktop/README.md#build-and-check) produce self-contained launchers for Linux x64, Windows x64 and both Mac architectures. Linux has been exercised end to end. The other targets still need native testing. The app uses one model download of 1.28 or 2.74 GB plus the runtime. In [eight fresh 8 GiB guest boots](desktop/REPACK.md), skipping CPU weight repacking cut peak server memory by about 26% and the wait from Start through a completed answer by 37–42%. Preview 0.1.1 uses this setting for Qwen3.5 2B on single-CPU Linux x64 systems in the 8 GiB tier. Physical laptop performance is still an open question.
+The [build instructions](desktop/README.md#build-and-check) produce self-contained launchers for Linux x64, Windows x64 and both Mac architectures. Linux has been exercised end to end. The other targets still need native testing. The app uses one model download of 1.28 or 2.74 GB plus the runtime. In [eight fresh 8 GiB guest boots](desktop/REPACK.md), skipping CPU weight repacking cut peak server memory by about 26% and the wait from Start through a completed answer by 37–42%. The launcher uses this setting for Qwen3.5 2B on single-CPU Linux x64 systems in the 8 GiB tier. Physical laptop performance is still an open question.
+
+Preview 0.1.2 can [resume interrupted downloads automatically](desktop/README.md#recovering-an-interrupted-download). When the server cuts a transfer short after saving some data, setup asks for the missing bytes up to twice. The app verifies the whole file before using it.
 
 ## Start chatting with the Python launcher
 
@@ -69,7 +71,7 @@ For a single prompt, `--layer2-inplace` lets Kimi read two retained experts per 
 
 A [follow-up with longer answers](experiments/guest8/RANKED.md) tested which two experts to keep. Ranking them by recent use saved a further 3.07% and 5.48% of requested bytes per token. It missed the 4% target on one task. All 12 streamed answers matched the reference tokens, including a capitalization error. First text still took 51–53 seconds with ranking. This patch is for research builds only.
 
-We also [tested a JEPA-inspired predictor and a simpler reuse predictor](experiments/guest8/JEPA.md) in the same two slots. On three new tasks, JEPA requested 0.29% more expert data during generation than recent-use ranking. The experiment leaves the launcher unchanged.
+We also [tested a JEPA-inspired predictor and a simpler reuse predictor](experiments/guest8/JEPA.md) in the same two slots. On three new tasks, JEPA requested 0.29% more expert data during generation than recent-use ranking. In a [second trial with equally sized networks](experiments/guest8/JEPA-EQUAL.md), ranking again requested the fewest bytes overall. Both predictors remain experimental.
 
 ## The research
 

@@ -1,0 +1,20 @@
+=== RUN   TestAssetAutomaticResume
+--- PASS: TestAssetAutomaticResume (0.26s)
+=== RUN   TestAssetAutomaticResumeAcrossChunks
+--- PASS: TestAssetAutomaticResumeAcrossChunks (0.46s)
+=== RUN   TestAssetAutomaticResumeFailures
+=== RUN   TestAssetAutomaticResumeFailures/no-progress
+=== RUN   TestAssetAutomaticResumeFailures/cancel
+=== RUN   TestAssetAutomaticResumeFailures/repeated-eof
+=== RUN   TestAssetAutomaticResumeFailures/ignored-range
+=== RUN   TestAssetAutomaticResumeFailures/bad-range
+=== RUN   TestAssetAutomaticResumeFailures/bad-length
+=== RUN   TestAssetAutomaticResumeFailures/corrupt
+--- PASS: TestAssetAutomaticResumeFailures (1.77s)
+    --- PASS: TestAssetAutomaticResumeFailures/no-progress (0.00s)
+    --- PASS: TestAssetAutomaticResumeFailures/cancel (0.00s)
+    --- PASS: TestAssetAutomaticResumeFailures/repeated-eof (0.75s)
+    --- PASS: TestAssetAutomaticResumeFailures/ignored-range (0.25s)
+    --- PASS: TestAssetAutomaticResumeFailures/bad-range (0.25s)
+    --- PASS: TestAssetAutomaticResumeFailures/bad-length (0.25s)
+    --- PASS: TestAssetAutomaticResumeFailures/corrupt (0.25s)

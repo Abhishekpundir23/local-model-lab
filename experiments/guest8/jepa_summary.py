@@ -152,6 +152,65 @@ def compare(rows):
                 eligible=eligible, no_task_regression=no_regression, primary=primary if eligible else None)
 
 
+def paired_diagnostic(direct, jepa, sizes, logistic):
+    """Score incoming pairs on observed demand. Logistic is a replay control only."""
+    previous = {layer: (set(), set(), set()) for layer in sizes}
+    history = {layer: [] for layer in sizes}
+    scores = {layer: [0] * 64 for layer in sizes}
+    changed = gained = lost = delta = simulated_hits = simulated_bytes = 0
+    for left, right in zip(direct, jepa, strict=True):
+        demand(left[:3] == right[:3], "Mismatched routes for paired diagnostic")
+        layer = int(left[1])
+        ids = list(map(int, left[2].split(",")))
+        first, second, simple = previous[layer]
+        gain = len((second - first).intersection(ids))
+        loss = len((first - second).intersection(ids))
+        changed += int(first != second)
+        gained += gain
+        lost += loss
+        delta += (gain - loss) * sizes[layer]
+        hits = len(simple.intersection(ids))
+        simulated_hits += hits
+        simulated_bytes += (6 - hits) * sizes[layer]
+
+        # Fit no parameters on the evaluation documents. Reconstruct the
+        # original pilot's logistic ranks, keeping the previous four visits.
+        state = [7 * s // 8 for s in scores[layer]]
+        features = []
+        prior = history[layer]
+        for rank, i in enumerate(ids, 1):
+            state[i] += 64
+            h = [order.get(i, 0) for order in prior]
+            features.append(model.features(layer, rank, state[i], h + [0] * (4 - len(h))))
+        scores[layer] = state
+        history[layer] = [{i: k for k, i in enumerate(ids, 1)}, *prior[:3]]
+        values = model.predict(logistic, np.array(features), False)
+        best = sorted(range(6), key=lambda j: -values[j])[:2]
+        previous[layer] = (set(map(int, left[3].split(","))), set(map(int, right[3].split(","))),
+                           {ids[j] for j in best})
+    return dict(different_incoming_pairs=changed, jepa_gained_hits=gained, jepa_lost_hits=lost,
+                jepa_saved_bytes=delta, logistic_replay_hits=simulated_hits,
+                logistic_replay_requested_bytes=simulated_bytes)
+
+
+def score_matched(rows, records, sizes):
+    pilot = policies(json.loads(PLAN.read_bytes()))
+    result = {}
+    for name in sorted({r["prompt"] for r in rows}):
+        subset = {r["mode"]: r for r in rows if r["prompt"] == name}
+        traces = []
+        for mode in ("direct", "jepa"):
+            key = subset[mode]["id"]
+            attempt, = (a for a in records[key] if "receipt" in a)
+            traces.append(TRACE.findall(attempt["guest"]["engine_raw"]["stderr"]))
+        diag = paired_diagnostic(*traces, sizes, pilot)
+        demand(diag["jepa_saved_bytes"] == subset["direct"]["decode_bytes"] - subset["jepa"]["decode_bytes"]
+               and diag["jepa_gained_hits"] - diag["jepa_lost_hits"] == subset["jepa"]["hits"] - subset["direct"]["hits"],
+               "Direct versus latent accounting differs from engine")
+        result[name] = diag
+    return result
+
+
 def analyze(args):
     design = load_plan(args)
     demand(design["settings"]["predictive"] is True, "Unexpected plan")
@@ -164,8 +223,11 @@ def analyze(args):
         if row["kind"] == "guest" and not (row["issues"] or row["io_issues"]):
             attempt, = (a for a in records[row["id"]] if "receipt" in a)
             replay(row, attempt["guest"], params, sizes, trainer.predict)
-    return dict(schema_version=1, plan=plan, plan_sha256=args.plan_sha256, manifest=manifest,
-                observations=rows, registered=compare(rows), raw_attempts=records)
+    report = dict(schema_version=1, plan=plan, plan_sha256=args.plan_sha256, manifest=manifest,
+                  observations=rows, registered=compare(rows), raw_attempts=records)
+    if trainer is not model and report["registered"]["eligible"]:
+        report["matched_diagnostic"] = score_matched(rows, records, sizes)
+    return report
 
 
 def verify_report(args):
