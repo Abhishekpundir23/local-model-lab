@@ -30,6 +30,14 @@ The thresholds below are conservative starting points informed by [the lab measu
 
 Linux checks affinity and visible cgroup limits. macOS estimates available RAM from free and inactive pages. Windows checks available physical memory. The launcher checks again before setup and before loading. A change of model or an increase in estimated download size requires another click. Long conversations can run out of context. Start a new chat or shorten the input. The [Python launcher](../README.md) retains manual model selection. Experimental Kimi streaming uses a separate engine.
 
+### Resources can change while setup runs
+
+Preview 0.1.3 checks CPU availability, RAM and free storage again after verifying the model and runtime. It sets the thread count, context length, microbatch size and weight repacking from the new readings. It keeps the approved model and offline setting. If the model no longer fits, the app pauses setup so you can review the recommendation.
+
+In [13 simulated launch cases](../results/desktop-0.1.3/launch.txt), the old checks passed six and the new checks passed all 13. For example, an 8 GiB Linux x64 setup went from four available CPUs and 6 GiB free RAM to one CPU and 4 GiB. The old launch used three threads and a 2,048-token context. The updated launch uses one thread, 1,024 tokens, a 128-token microbatch and no repacking. The test checks actual server arguments against simulated inputs. It does not measure a speedup or a real laptop losing resources mid-download.
+
+The packaged Linux app also [passed offline chat and shutdown checks](../results/desktop-0.1.3/README.md) with both Qwen sizes. To repeat the resource tests from `desktop/`, run `go test -count=1 -v -run '^TestLaunchPlan' .`. For the comparison use a disposable tree at `9e31f8c`, copy the new `planner_test.go` into it, and append the short adapter at the top of the log to `planner.go`. That adapter exposes the old launch checks to the tests. It leaves the original plan unchanged, as the old launcher did.
+
 ## Recovering an interrupted download
 
 In preview 0.1.2, if the server closes a response early and the app has saved new bytes, setup automatically tries to resume that file up to twice. The waits are 250 ms and 500 ms. Cancel still works during either wait. The app asks for the missing range and verifies the completed file against the pinned SHA-256 before loading it.

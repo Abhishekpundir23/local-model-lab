@@ -1,0 +1,85 @@
+{
+  "grouped": {
+    "command": [
+      "python3",
+      "-B",
+      "batch.py",
+      "--cache",
+      "/workspace/scratch/app-2b",
+      "--group"
+    ],
+    "results": [
+      {
+        "answer": "Oak",
+        "stop": "eos",
+        "evaluated": 567,
+        "reused": 0
+      },
+      {
+        "answer": "Blue",
+        "stop": "eos",
+        "evaluated": 539,
+        "reused": 0
+      },
+      {
+        "answer": "Sky",
+        "stop": "eos",
+        "evaluated": 128,
+        "reused": 439
+      },
+      {
+        "answer": "White",
+        "stop": "eos",
+        "evaluated": 128,
+        "reused": 411
+      }
+    ],
+    "exact": [
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  "fifo": {
+    "command": [
+      "python3",
+      "-B",
+      "batch.py",
+      "--cache",
+      "/workspace/scratch/app-2b"
+    ],
+    "results": [
+      {
+        "answer": "Oak",
+        "stop": "eos",
+        "evaluated": 567,
+        "reused": 0
+      },
+      {
+        "answer": "Blue",
+        "stop": "eos",
+        "evaluated": 539,
+        "reused": 0
+      },
+      {
+        "answer": "Sky",
+        "stop": "eos",
+        "evaluated": 567,
+        "reused": 0
+      },
+      {
+        "answer": "White",
+        "stop": "eos",
+        "evaluated": 539,
+        "reused": 0
+      }
+    ],
+    "exact": [
+      true,
+      false,
+      true,
+      false
+    ]
+  }
+}

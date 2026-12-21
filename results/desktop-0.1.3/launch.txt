@@ -1,0 +1,129 @@
+Synthetic snapshots only. Baseline 9e31f8c19a25b3e1916ca8b3b28923b9a983d326, adapter below reproduces the engine.go guards and unchanged plan passed to serverArgs.
+// Baseline test adapter. Same final gates and plan as the original run method.
+func launchPlan(p Plan, h Hardware) (Plan, error) {
+	if msg := memoryCheck(h); msg != "" {
+		return Plan{}, errors.New(msg)
+	}
+	if (p.Model == "qwen-4b" && !preferred4B(h)) || h.FreeDisk < diskReserve {
+		return Plan{}, errors.New("Less memory or storage is available now. Review the new recommendation.")
+	}
+	return p, nil
+}
+go version go1.27.5 linux/amd64
+cd desktop && GOMAXPROCS=2 GOPROXY=off GOTOOLCHAIN=local /workspace/scratch/go/bin/go test -count=1 -v -run "^TestLaunchPlan" .
+=== RUN   TestLaunchPlan
+=== RUN   TestLaunchPlan/unchanged-2b
+    planner_test.go:159: qwen-2b threads=3 context=2048 batch=256 noRepack=false
+=== RUN   TestLaunchPlan/unchanged-4b
+    planner_test.go:159: qwen-4b threads=3 context=2048 batch=256 noRepack=false
+=== RUN   TestLaunchPlan/ram-only
+    planner_test.go:159: qwen-2b threads=3 context=2048 batch=256 noRepack=false
+    planner_test.go:163: launch settings do not match the final snapshot
+    planner_test.go:167: expected --ctx-size 1024
+    planner_test.go:167: expected --ubatch-size 128
+=== RUN   TestLaunchPlan/cpu-only
+    planner_test.go:159: qwen-2b threads=3 context=2048 batch=256 noRepack=false
+    planner_test.go:163: launch settings do not match the final snapshot
+    planner_test.go:167: expected --ctx-size 1024
+    planner_test.go:167: expected --ubatch-size 128
+    planner_test.go:167: expected --threads 1
+    planner_test.go:167: expected --threads-batch 1
+    planner_test.go:171: expected no-repack=true
+=== RUN   TestLaunchPlan/combined
+    planner_test.go:159: qwen-2b threads=3 context=2048 batch=256 noRepack=false
+    planner_test.go:163: launch settings do not match the final snapshot
+    planner_test.go:167: expected --threads 1
+    planner_test.go:167: expected --threads-batch 1
+    planner_test.go:167: expected --ctx-size 1024
+    planner_test.go:167: expected --ubatch-size 128
+    planner_test.go:171: expected no-repack=true
+=== RUN   TestLaunchPlan/cpu-recovered
+    planner_test.go:159: qwen-2b threads=1 context=1024 batch=128 noRepack=true
+    planner_test.go:163: launch settings do not match the final snapshot
+    planner_test.go:167: expected --ctx-size 2048
+    planner_test.go:167: expected --ubatch-size 256
+    planner_test.go:167: expected --threads 3
+    planner_test.go:167: expected --threads-batch 3
+    planner_test.go:171: expected no-repack=false
+=== RUN   TestLaunchPlan/4b-fewer-cpus
+    planner_test.go:159: qwen-4b threads=3 context=2048 batch=256 noRepack=false
+    planner_test.go:163: launch settings do not match the final snapshot
+    planner_test.go:167: expected --threads 2
+    planner_test.go:167: expected --threads-batch 2
+--- FAIL: TestLaunchPlan (0.00s)
+    --- PASS: TestLaunchPlan/unchanged-2b (0.00s)
+    --- PASS: TestLaunchPlan/unchanged-4b (0.00s)
+    --- FAIL: TestLaunchPlan/ram-only (0.00s)
+    --- FAIL: TestLaunchPlan/cpu-only (0.00s)
+    --- FAIL: TestLaunchPlan/combined (0.00s)
+    --- FAIL: TestLaunchPlan/cpu-recovered (0.00s)
+    --- FAIL: TestLaunchPlan/4b-fewer-cpus (0.00s)
+=== RUN   TestLaunchPlanBlocks
+=== RUN   TestLaunchPlanBlocks/no-cpus
+    planner_test.go:197: unsafe launch accepted for qwen-2b
+=== RUN   TestLaunchPlanBlocks/ram-floor
+=== RUN   TestLaunchPlanBlocks/disk-floor
+=== RUN   TestLaunchPlanBlocks/4b-memory
+=== RUN   TestLaunchPlanBlocks/4b-cpu
+--- FAIL: TestLaunchPlanBlocks (0.00s)
+    --- FAIL: TestLaunchPlanBlocks/no-cpus (0.00s)
+    --- PASS: TestLaunchPlanBlocks/ram-floor (0.00s)
+    --- PASS: TestLaunchPlanBlocks/disk-floor (0.00s)
+    --- PASS: TestLaunchPlanBlocks/4b-memory (0.00s)
+    --- PASS: TestLaunchPlanBlocks/4b-cpu (0.00s)
+=== RUN   TestLaunchPlanKeepsApproved2B
+    planner_test.go:213: approved offline model was lost or failed to resize: {NoRepack:false Hardware:{System:linux Machine:amd64 CPUName: LogicalCPUs:1 TotalRAM:17179869184 AvailableRAM:10737418240 FreeDisk:21474836480 Notes:[]} Offline:true Model:qwen-2b Name:Qwen3.5 2B Threads:1 Context:1024 Batch:128 Download:0 Reason:The smaller model leaves more room for your other apps.}, <nil>
+--- FAIL: TestLaunchPlanKeepsApproved2B (0.00s)
+FAIL
+FAIL	github.com/Abhishekpundir23/local-model-lab/desktop	0.011s
+FAIL
+
+Revised implementation. Synthetic snapshots only.
+cd desktop && GOMAXPROCS=2 GOPROXY=off GOTOOLCHAIN=local /workspace/scratch/go/bin/go test -count=1 -v -run "^TestLaunchPlan|^TestHardwarePolicy|^TestReuseAndOffline|^TestRepackSelection|^TestOfflineServerFlags" .
+=== RUN   TestOfflineServerFlags
+--- PASS: TestOfflineServerFlags (0.00s)
+=== RUN   TestHardwarePolicy
+--- PASS: TestHardwarePolicy (0.00s)
+=== RUN   TestReuseAndOffline
+--- PASS: TestReuseAndOffline (0.00s)
+=== RUN   TestRepackSelection
+--- PASS: TestRepackSelection (0.00s)
+=== RUN   TestLaunchPlan
+=== RUN   TestLaunchPlan/unchanged-2b
+    planner_test.go:159: qwen-2b threads=3 context=2048 batch=256 noRepack=false
+=== RUN   TestLaunchPlan/unchanged-4b
+    planner_test.go:159: qwen-4b threads=3 context=2048 batch=256 noRepack=false
+=== RUN   TestLaunchPlan/ram-only
+    planner_test.go:159: qwen-2b threads=3 context=1024 batch=128 noRepack=false
+=== RUN   TestLaunchPlan/cpu-only
+    planner_test.go:159: qwen-2b threads=1 context=1024 batch=128 noRepack=true
+=== RUN   TestLaunchPlan/combined
+    planner_test.go:159: qwen-2b threads=1 context=1024 batch=128 noRepack=true
+=== RUN   TestLaunchPlan/cpu-recovered
+    planner_test.go:159: qwen-2b threads=3 context=2048 batch=256 noRepack=false
+=== RUN   TestLaunchPlan/4b-fewer-cpus
+    planner_test.go:159: qwen-4b threads=2 context=2048 batch=256 noRepack=false
+--- PASS: TestLaunchPlan (0.00s)
+    --- PASS: TestLaunchPlan/unchanged-2b (0.00s)
+    --- PASS: TestLaunchPlan/unchanged-4b (0.00s)
+    --- PASS: TestLaunchPlan/ram-only (0.00s)
+    --- PASS: TestLaunchPlan/cpu-only (0.00s)
+    --- PASS: TestLaunchPlan/combined (0.00s)
+    --- PASS: TestLaunchPlan/cpu-recovered (0.00s)
+    --- PASS: TestLaunchPlan/4b-fewer-cpus (0.00s)
+=== RUN   TestLaunchPlanBlocks
+=== RUN   TestLaunchPlanBlocks/no-cpus
+=== RUN   TestLaunchPlanBlocks/ram-floor
+=== RUN   TestLaunchPlanBlocks/disk-floor
+=== RUN   TestLaunchPlanBlocks/4b-memory
+=== RUN   TestLaunchPlanBlocks/4b-cpu
+--- PASS: TestLaunchPlanBlocks (0.02s)
+    --- PASS: TestLaunchPlanBlocks/no-cpus (0.00s)
+    --- PASS: TestLaunchPlanBlocks/ram-floor (0.00s)
+    --- PASS: TestLaunchPlanBlocks/disk-floor (0.00s)
+    --- PASS: TestLaunchPlanBlocks/4b-memory (0.00s)
+    --- PASS: TestLaunchPlanBlocks/4b-cpu (0.00s)
+=== RUN   TestLaunchPlanKeepsApproved2B
+--- PASS: TestLaunchPlanKeepsApproved2B (0.00s)
+PASS
+ok  	github.com/Abhishekpundir23/local-model-lab/desktop	0.042s

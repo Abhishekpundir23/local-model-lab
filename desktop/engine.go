@@ -105,15 +105,18 @@ func (a *application) run(ctx context.Context, offered Plan) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
-	// A slow download can outlive the original RAM and storage estimate.
-	h := detectHardware(a.cache)
-	if msg := memoryCheck(h); msg != "" {
-		return errors.New(msg)
+	// A slow download or checksum pass can outlive the original resource estimate.
+	p, err = launchPlan(p, detectHardware(a.cache))
+	if err != nil {
+		return err
 	}
-	if (p.Model == "qwen-4b" && !preferred4B(h)) || h.FreeDisk < diskReserve {
-		return errors.New("Less memory or storage is available now. Review the new recommendation.")
+	a.mu.Lock()
+	if ctx.Err() != nil {
+		a.mu.Unlock()
+		return ctx.Err()
 	}
-	a.progress(ctx, "load", "llama.cpp", 0, 0)
+	a.state = status{Plan: p, Stage: "load", Label: "llama.cpp"}
+	a.mu.Unlock()
 	dir, err := os.MkdirTemp(a.cache, "session-")
 	if err != nil {
 		return err

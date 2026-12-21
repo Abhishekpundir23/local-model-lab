@@ -10,7 +10,7 @@ The [desktop app](desktop/README.md) checks available RAM, CPU threads and free 
 
 The [build instructions](desktop/README.md#build-and-check) produce self-contained launchers for Linux x64, Windows x64 and both Mac architectures. Linux has been exercised end to end. The other targets still need native testing. The app uses one model download of 1.28 or 2.74 GB plus the runtime. In [eight fresh 8 GiB guest boots](desktop/REPACK.md), skipping CPU weight repacking cut peak server memory by about 26% and the wait from Start through a completed answer by 37–42%. The launcher uses this setting for Qwen3.5 2B on single-CPU Linux x64 systems in the 8 GiB tier. Physical laptop performance is still an open question.
 
-Preview 0.1.2 can [resume interrupted downloads automatically](desktop/README.md#recovering-an-interrupted-download). When the server cuts a transfer short after saving some data, setup asks for the missing bytes up to twice. The app verifies the whole file before using it.
+Preview 0.1.3 [adjusts CPU and memory settings again before launch](desktop/README.md#resources-can-change-while-setup-runs) if your resources changed during setup. It can also [resume interrupted downloads automatically](desktop/README.md#recovering-an-interrupted-download). When the server cuts a transfer short after saving some data, setup asks for the missing bytes up to twice. The app verifies the whole file before using it.
 
 ## Start chatting with the Python launcher
 
@@ -71,7 +71,13 @@ For a single prompt, `--layer2-inplace` lets Kimi read two retained experts per 
 
 A [follow-up with longer answers](experiments/guest8/RANKED.md) tested which two experts to keep. Ranking them by recent use saved a further 3.07% and 5.48% of requested bytes per token. It missed the 4% target on one task. All 12 streamed answers matched the reference tokens, including a capitalization error. First text still took 51–53 seconds with ranking. This patch is for research builds only.
 
-We also [tested a JEPA-inspired predictor and a simpler reuse predictor](experiments/guest8/JEPA.md) in the same two slots. On three new tasks, JEPA requested 0.29% more expert data during generation than recent-use ranking. In a [second trial with equally sized networks](experiments/guest8/JEPA-EQUAL.md), ranking again requested the fewest bytes overall. Both predictors remain experimental.
+We also [tested a JEPA-inspired predictor and a simpler reuse predictor](experiments/guest8/JEPA.md) in the same two slots. On three new tasks, JEPA requested 0.29% more expert data during generation than recent-use ranking. In a [second trial with equally sized networks](experiments/guest8/JEPA-EQUAL.md), ranking again requested the fewest bytes overall. In a [third trial with a confidence threshold](experiments/guest8/JEPA-GATE.md), JEPA displaced fewer useful experts but still requested 0.09% more data than ranking. All 150 guest output tokens matched their references. Both predictors remain experimental.
+
+## Experimental batch questions on Linux x64
+
+When you have several **independent** questions about the same documents, [the offline batch tool](experiments/guest8/WORK-REUSE.md#try-a-local-batch) can group similar prompts and return answers in the original order. It uses a cached Qwen3.5 2B model. Run `python3 -B batch.py --group` with a JSON array on standard input. Omit `--group` to keep submission order.
+
+In [two paired tests in 8 GiB guests](experiments/guest8/WORK-REUSE.md), this saved 28–33% of batch CPU time and elapsed time. The outputs were identical. Both methods missed the required capitalization on two of four answers. One question also waited longer. The feature is opt-in and separate from chat.
 
 ## The research
 

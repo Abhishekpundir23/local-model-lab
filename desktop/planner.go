@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -61,25 +62,28 @@ func memoryCheck(h Hardware) string {
 	return ""
 }
 
+func hardwareCheck(h Hardware) string {
+	switch {
+	case runtimeFor(h).Filename == "":
+		return "There is no tested runtime for this operating system and processor."
+	case h.LogicalCPUs <= 0:
+		return "Could not detect any available CPU threads."
+	case memoryCheck(h) != "":
+		return memoryCheck(h)
+	case h.FreeDisk <= 0:
+		return "Could not confirm free storage. Check the cache location and rescan."
+	}
+	return ""
+}
+
 // Prefer the larger model on roomy machines. Reuse an existing fit before
 // asking for another download. Account for partial files and temporary space.
 func recommend(h Hardware, cache string, offline bool) Plan {
-	p := Plan{Hardware: h, Offline: offline}
-	engine := runtimeFor(h)
-	switch {
-	case engine.Filename == "":
-		p.Reason = "There is no tested runtime for this operating system and processor."
-	case h.LogicalCPUs <= 0:
-		p.Reason = "Could not detect any available CPU threads."
-	case memoryCheck(h) != "":
-		p.Reason = memoryCheck(h)
-	case h.FreeDisk <= 0:
-		p.Reason = "Could not confirm free storage. Check the cache location and rescan."
-	}
+	p := Plan{Hardware: h, Offline: offline, Reason: hardwareCheck(h)}
 	if p.Reason != "" {
 		return p
 	}
-	runtimeBytes, err := missing(cache, engine)
+	runtimeBytes, err := missing(cache, runtimeFor(h))
 	if err != nil {
 		p.Reason = err.Error()
 		return p
@@ -114,8 +118,7 @@ func recommend(h Hardware, cache string, offline bool) Plan {
 			break
 		}
 	}
-	switch chosen {
-	case "":
+	if chosen == "" {
 		switch {
 		case needDisk > 0:
 			p.Reason = fmt.Sprintf("Free up space until at least %.2f GiB is available for setup, then rescan.", float64(needDisk)/gib+0.005)
@@ -125,6 +128,28 @@ func recommend(h Hardware, cache string, offline bool) Plan {
 			p.Reason = "Offline mode needs a matching model and runtime. Start once online or copy both files into the cache."
 		}
 		return p
+	}
+	p.Model = chosen
+	return configureModel(p, p.Download == runtimeBytes)
+}
+
+// Recheck resources after verifying both assets. Keep the approved model even
+// when a fresh recommendation would now prefer a different download.
+func launchPlan(p Plan, h Hardware) (Plan, error) {
+	if msg := hardwareCheck(h); msg != "" {
+		return Plan{}, errors.New(msg)
+	}
+	if (p.Model == "qwen-4b" && !preferred4B(h)) || h.FreeDisk < diskReserve {
+		return Plan{}, errors.New("Less memory or storage is available now. Review the new recommendation.")
+	}
+	p.Hardware = h
+	p.Download = 0
+	return configureModel(p, true), nil
+}
+
+func configureModel(p Plan, modelCached bool) Plan {
+	h := p.Hardware
+	switch p.Model {
 	case "qwen-4b":
 		p.Name = "Qwen3.5 4B"
 		p.Reason = "Fits your available memory with room for other apps."
@@ -132,17 +157,16 @@ func recommend(h Hardware, cache string, offline bool) Plan {
 		p.Name = "Qwen3.5 2B"
 		p.Reason = "The smaller model leaves more room for your other apps."
 		if preferred4B(h) {
-			if p.Download == runtimeBytes {
+			if modelCached {
 				p.Reason = "Reuses the smaller model already on this computer."
 			} else {
 				p.Reason = "The smaller model fits your storage and memory budget."
 			}
 		}
 	}
-	p.Model = chosen
 	// The paired repack trial covered only the 8 GiB Linux single-CPU profile.
 	// memoryCheck already requires at least 7 GiB of usable memory.
-	p.NoRepack = chosen == "qwen-2b" && h.System == "linux" && h.Machine == "amd64" &&
+	p.NoRepack = p.Model == "qwen-2b" && h.System == "linux" && h.Machine == "amd64" &&
 		h.LogicalCPUs == 1 && h.TotalRAM <= 8*gib
 	if p.NoRepack {
 		p.Reason = "Uses the smaller model in its original weight format to save memory."

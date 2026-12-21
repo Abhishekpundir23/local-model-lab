@@ -24,11 +24,16 @@ def policies(plan, trainer=model):
     expected = {"experiments/guest8/jepa_data.py", "experiments/guest8/jepa_train.py"}
     if trainer is not model:
         expected.add("experiments/guest8/jepa_equal.py")
+    if "calibration" in plan["training"]:
+        expected.add("experiments/guest8/jepa_gate.py")
     demand(plan["training"]["sources"].keys() == expected, "Unexpected training sources")
     for path, digest in plan["training"]["sources"].items():
         demand(hashlib.sha256((RESULTS.parent / path).read_bytes()).hexdigest() == digest,
                "Different training code")
     params, info = trainer.fit()
+    if "calibration" in plan["training"]:
+        for field in ("calibration", "calibration_visits", "equal_header_sha256"):
+            demand(plan["training"][field] == info[field], f"Wrong calibration metadata for {field}")
     for field in ("direct_parameter_bytes", "jepa_parameter_bytes", "training_steps", "examples"):
         demand(plan["training"][field] == info[field], f"Wrong training metadata for {field}")
     demand(hashlib.sha256(trainer.header(params).encode()).hexdigest() == plan["training"]["header_sha256"],
@@ -36,7 +41,7 @@ def policies(plan, trainer=model):
     return params
 
 
-def replay(row, guest, params, sizes, predict=model.predict):
+def replay(row, guest, params, sizes, predict=model.predict, calibration=None):
     mode = row["mode"]
     policy = POLICIES[mode]
     count = len(sizes) * row["output_tokens"]
@@ -62,6 +67,9 @@ def replay(row, guest, params, sizes, predict=model.predict):
     # Exploratory diagnostic. Reproduce the baseline alongside each learner
     # to distinguish new hits from lost opportunities on the exact same demand.
     baseline = {layer: () for layer in sizes}
+    gated = calibration is not None and mode != "ranked"
+    ungated = {layer: () for layer in sizes}
+    raw = dict(hits=0, decode_bytes=0, gained_hits=0, lost_hits=0, different_incoming_pairs=0)
     gained = lost = moved = delta = 0
     for step in range(1, row["output_tokens"] + 1):
         hits = width = 0
@@ -75,6 +83,16 @@ def replay(row, guest, params, sizes, predict=model.predict):
             used = len(set(held[layer]).intersection(ids))
             prior = set(held[layer])
             ranked = set(baseline[layer])
+            if gated:
+                # The model history depends on routing only. Charge the earlier
+                # unconstrained pair before learning this visit's scores.
+                alternative = set(ungated[layer])
+                would_hit = len(alternative.intersection(ids))
+                raw["hits"] += would_hit
+                raw["decode_bytes"] += (6 - would_hit) * payload
+                raw["gained_hits"] += len((alternative - ranked).intersection(ids))
+                raw["lost_hits"] += len((ranked - alternative).intersection(ids))
+                raw["different_incoming_pairs"] += int(alternative != ranked)
             gain = len((prior - ranked).intersection(ids))
             loss = len((ranked - prior).intersection(ids))
             gained += gain
@@ -102,6 +120,12 @@ def replay(row, guest, params, sizes, predict=model.predict):
                 values = predict(params, np.array(x), mode == "jepa")
             order = sorted(range(6), key=lambda j: -values[j])
             held[layer] = tuple(ids[j] for j in order[:2])
+            if gated:
+                ungated[layer] = held[layer]
+                gap = sum(int(values[j]) for j in order[:2]) - sum(
+                    int(values[ids.index(i)]) for i in baseline[layer])
+                if gap < calibration[mode]["cutoff"]:
+                    held[layer] = tuple(baseline[layer])
             demand(held[layer] == tuple(map(int, match[4].split(","))),
                    f"Wrong retained pair at step {step}, layer {layer}")
             past[layer] = [ids, *history[:3]]
@@ -109,6 +133,8 @@ def replay(row, guest, params, sizes, predict=model.predict):
                "Replay disagrees with live hits or bytes")
     row["exploratory_vs_ranked"] = dict(gained_hits=gained, lost_hits=lost, saved_bytes=delta,
                                          different_incoming_pairs=moved)
+    if gated:
+        row["ungated_replay"] = raw
     row.update(route_sha256=hashlib.sha256(routes).hexdigest(), perfect_foresight_min_bytes=ceiling_bytes)
 
 
@@ -211,21 +237,44 @@ def score_matched(rows, records, sizes):
     return result
 
 
+def score_gate(rows):
+    result = {}
+    ranked = sum(r["hits"] for r in rows if r["mode"] == "ranked")
+    for mode in ("direct", "jepa"):
+        cells = [r for r in rows if r["mode"] == mode]
+        fields = ("hits", "decode_bytes", "gained_hits", "lost_hits", "different_incoming_pairs")
+        raw = {k: sum(r["ungated_replay"][k] for r in cells) for k in fields}
+        live = {k: sum(r[k] if k in ("hits", "decode_bytes") else r["exploratory_vs_ranked"][k]
+                       for r in cells) for k in fields}
+        for arm in (raw, live):
+            demand(arm["hits"] == ranked + arm["gained_hits"] - arm["lost_hits"],
+                   "Displacement totals disagree with ranked hits")
+        result[mode] = dict(live=live, ungated_replay=raw,
+                            secondary=raw["lost_hits"] > 0 and 2 * live["lost_hits"] <= raw["lost_hits"]
+                            and live["decode_bytes"] < raw["decode_bytes"])
+    return result
+
+
 def analyze(args):
     design = load_plan(args)
     demand(design["settings"]["predictive"] is True, "Unexpected plan")
     plan, manifest, rows, records = read_cache_study(args.plan, args.plan_sha256, args.raw_dir)
     trainer = model
-    if plan["training"].get("direct_target") == "next_use_centered":
+    calibration = plan["training"].get("calibration")
+    if calibration is not None:
+        import jepa_gate as trainer
+    elif plan["training"].get("direct_target") == "next_use_centered":
         import jepa_equal as trainer
     params, sizes = policies(plan, trainer), layer_sizes()
     for row in rows:
         if row["kind"] == "guest" and not (row["issues"] or row["io_issues"]):
             attempt, = (a for a in records[row["id"]] if "receipt" in a)
-            replay(row, attempt["guest"], params, sizes, trainer.predict)
+            replay(row, attempt["guest"], params, sizes, trainer.predict, calibration)
     report = dict(schema_version=1, plan=plan, plan_sha256=args.plan_sha256, manifest=manifest,
                   observations=rows, registered=compare(rows), raw_attempts=records)
-    if trainer is not model and report["registered"]["eligible"]:
+    if calibration is not None and report["registered"]["eligible"]:
+        report["gate_diagnostic"] = score_gate(rows)
+    elif trainer is not model and report["registered"]["eligible"]:
         report["matched_diagnostic"] = score_matched(rows, records, sizes)
     return report
 

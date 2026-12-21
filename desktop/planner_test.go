@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -119,5 +120,96 @@ func TestRepackSelection(t *testing.T) {
 		if (got == 1) != s.want || got > 1 {
 			t.Errorf("%+v got %v", s, args)
 		}
+	}
+}
+
+// Synthetic resource snapshots on the two sides of asset verification.
+// The final check may resize execution but cannot switch the approved model.
+func TestLaunchPlan(t *testing.T) {
+	cache := t.TempDir()
+	small := typical()
+	small.TotalRAM, small.AvailableRAM = 8*gib, 6*gib
+	single := small
+	single.LogicalCPUs = 1
+	for _, tc := range []struct {
+		name                    string
+		before                  Hardware
+		cpus                    int
+		available               int64
+		threads, context, batch int
+		noRepack                bool
+	}{
+		{"unchanged-2b", small, 4, 6 * gib, 3, 2048, 256, false},
+		{"unchanged-4b", typical(), 4, 10 * gib, 3, 2048, 256, false},
+		{"ram-only", small, 4, 4 * gib, 3, 1024, 128, false},
+		{"cpu-only", small, 1, 6 * gib, 1, 1024, 128, true},
+		{"combined", small, 1, 4 * gib, 1, 1024, 128, true},
+		{"cpu-recovered", single, 4, 6 * gib, 3, 2048, 256, false},
+		{"4b-fewer-cpus", typical(), 2, 6 * gib, 2, 2048, 256, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			initial := recommend(tc.before, cache, false)
+			after := tc.before
+			after.LogicalCPUs, after.AvailableRAM = tc.cpus, tc.available
+			p, err := launchPlan(initial, after)
+			if err != nil {
+				t.Fatal(err)
+			}
+			args := " " + strings.Join(serverArgs(p, "model", "5000", "key"), " ") + " "
+			t.Logf("%s threads=%d context=%d batch=%d noRepack=%t", p.Model, p.Threads, p.Context, p.Batch, p.NoRepack)
+			if p.Model == "" || p.Model != initial.Model || p.Name != initial.Name || p.Offline != initial.Offline ||
+				p.Hardware.LogicalCPUs != tc.cpus || p.Hardware.AvailableRAM != tc.available ||
+				p.Threads != tc.threads || p.Context != tc.context || p.Batch != tc.batch || p.NoRepack != tc.noRepack {
+				t.Error("launch settings do not match the final snapshot")
+			}
+			for flag, n := range map[string]int{"--threads": tc.threads, "--threads-batch": tc.threads, "--ctx-size": tc.context, "--ubatch-size": tc.batch} {
+				if !strings.Contains(args, fmt.Sprintf(" %s %d ", flag, n)) {
+					t.Errorf("expected %s %d", flag, n)
+				}
+			}
+			if strings.Contains(args, " --no-repack ") != tc.noRepack {
+				t.Errorf("expected no-repack=%t", tc.noRepack)
+			}
+		})
+	}
+}
+
+func TestLaunchPlanBlocks(t *testing.T) {
+	cache := t.TempDir()
+	for _, tc := range []struct {
+		name             string
+		total, available int64
+		cpus             int
+		disk             int64
+	}{
+		{"no-cpus", 8, 6, 0, diskReserve},
+		{"ram-floor", 8, 3, 4, diskReserve},
+		{"disk-floor", 8, 6, 4, diskReserve - 1},
+		{"4b-memory", 16, 5, 4, diskReserve},
+		{"4b-cpu", 16, 8, 1, diskReserve},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := typical()
+			h.TotalRAM, h.AvailableRAM = tc.total*gib, 6*gib
+			initial := recommend(h, cache, false)
+			h.AvailableRAM, h.LogicalCPUs, h.FreeDisk = tc.available*gib, tc.cpus, tc.disk
+			if p, err := launchPlan(initial, h); err == nil || p.Model != "" {
+				t.Fatalf("unsafe launch accepted for %s", p.Model)
+			}
+		})
+	}
+}
+
+func TestLaunchPlanKeepsApproved2B(t *testing.T) {
+	h := typical()
+	h.LogicalCPUs = 1
+	p := recommend(h, t.TempDir(), false)
+	// Simulate a verified local copy. A fresh recommendation could choose 4B.
+	p.Offline, p.Download = true, 0
+	after := typical()
+	after.FreeDisk = diskReserve
+	got, err := launchPlan(p, after)
+	if err != nil || got.Model != "qwen-2b" || !got.Offline || got.Download != 0 || got.Threads != 3 || got.Hardware.FreeDisk != diskReserve {
+		t.Fatalf("approved offline model was lost or failed to resize: %+v, %v", got, err)
 	}
 }
