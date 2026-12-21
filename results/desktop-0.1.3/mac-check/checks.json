@@ -1,0 +1,122 @@
+{
+  "kit_sha256": "524d761ffadc9e385793ab2cd3f11c655eb279ac239f8ae6377d361669d87833",
+  "native_macos_executed": false,
+  "architectures": {
+    "arm64": {
+      "launcher_sha256": "4afc7cca8153b9196ecab9685778b423e108bb13ad7931dd9fd4aa66234c1662",
+      "checker_sha256": "0b845ef24b09c886af099085f3064790bf23aeea76273ff7594fdd20edd74fd9",
+      "all_release_entries_match": true,
+      "linked_dylibs": 10,
+      "runtime_min_os": [
+        13,
+        3,
+        0
+      ]
+    },
+    "amd64": {
+      "launcher_sha256": "81319fb44b33c63b31790faa77e60a989e0757f17f590bbcaced9678cc59c111",
+      "checker_sha256": "2e8c2e2ed58605b9a8e7a82146b208a64aed935fc17ca3b177db1a68c9b878fd",
+      "all_release_entries_match": true,
+      "linked_dylibs": 9,
+      "runtime_min_os": [
+        13,
+        3,
+        0
+      ]
+    }
+  },
+  "linux_control-2b": {
+    "Platform": "linux/amd64",
+    "OSVersion": "",
+    "AppSHA256": "118f3b5369950d1ede404ae2fbedd5e369ad224cc1b945023b2f2255943036ef",
+    "StartedUTC": "2026-12-21T11:26:33.027884876Z",
+    "SetupBytesOffered": 0,
+    "OfflinePlan": {
+      "Model": "qwen-2b",
+      "Download": 0,
+      "Offline": true,
+      "Threads": 3,
+      "Context": 2048,
+      "Batch": 256,
+      "Hardware": {
+        "System": "linux",
+        "Machine": "amd64",
+        "LogicalCPUs": 4,
+        "TotalRAM": 17179869184,
+        "AvailableRAM": 14067314688
+      }
+    },
+    "ReadyMS": 3522,
+    "FirstTextMS": 421,
+    "CompleteMS": 620,
+    "Answer": "528",
+    "Exact": true,
+    "StreamEnded": true,
+    "LauncherExited": true,
+    "ServerExited": true,
+    "Passed": true
+  },
+  "linux_control-4b": {
+    "Platform": "linux/amd64",
+    "OSVersion": "",
+    "AppSHA256": "118f3b5369950d1ede404ae2fbedd5e369ad224cc1b945023b2f2255943036ef",
+    "StartedUTC": "2026-12-21T11:26:37.230287261Z",
+    "SetupBytesOffered": 0,
+    "OfflinePlan": {
+      "Model": "qwen-4b",
+      "Download": 0,
+      "Offline": true,
+      "Threads": 3,
+      "Context": 2048,
+      "Batch": 256,
+      "Hardware": {
+        "System": "linux",
+        "Machine": "amd64",
+        "LogicalCPUs": 4,
+        "TotalRAM": 17179869184,
+        "AvailableRAM": 13900189696
+      }
+    },
+    "ReadyMS": 5781,
+    "FirstTextMS": 1403,
+    "CompleteMS": 1908,
+    "Answer": "528",
+    "Exact": true,
+    "StreamEnded": true,
+    "LauncherExited": true,
+    "ServerExited": true,
+    "Passed": true
+  },
+  "linux_decline": {
+    "Platform": "linux/amd64",
+    "OSVersion": "",
+    "AppSHA256": "118f3b5369950d1ede404ae2fbedd5e369ad224cc1b945023b2f2255943036ef",
+    "StartedUTC": "2026-12-21T11:26:33.002636874Z",
+    "SetupBytesOffered": 2764686370,
+    "OfflinePlan": {
+      "Model": "",
+      "Download": 0,
+      "Offline": false,
+      "Threads": 0,
+      "Context": 0,
+      "Batch": 0,
+      "Hardware": {
+        "System": "",
+        "Machine": "",
+        "LogicalCPUs": 0,
+        "TotalRAM": 0,
+        "AvailableRAM": 0
+      }
+    },
+    "ReadyMS": 0,
+    "FirstTextMS": 0,
+    "CompleteMS": 0,
+    "Answer": "",
+    "Exact": false,
+    "StreamEnded": false,
+    "LauncherExited": false,
+    "ServerExited": false,
+    "Passed": false,
+    "Failure": "offline files unavailable and setup skipped"
+  }
+}

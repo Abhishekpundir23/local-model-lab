@@ -9,7 +9,7 @@ The app opens a private chat in your default browser. A small Go launcher checks
 3. Try a short request with an answer you can check. For example, paste a notice and ask for the date. Press Enter to send or Shift+Enter for another line. Select the square to interrupt an answer.
 4. **New chat** clears the visible conversation. **Stop model** releases the model and returns to setup. **Quit** shuts down both processes. Reopen and choose **Start chat** for the same cached model offline.
 
-Preview builds are unsigned and may be blocked by your OS. Use only builds you trust. The Linux app has run on x86-64 Debian 13. The Linux runtime needs compatible system libraries. Windows x64, macOS Intel and macOS Apple silicon have cross-build and runtime archive checks only. Native launches, permissions and sustained performance on those machines still need testing. No app store or automatic binary updates are configured.
+Preview builds are unsigned and may be blocked by your OS. Use only builds you trust. The Linux app has run on x86-64 Debian 13. The Linux runtime needs compatible system libraries. Windows x64, macOS Intel and macOS Apple silicon have cross-build and runtime archive checks only. Native launches, permissions and sustained performance on those machines still need testing. On both Mac architectures the pinned runtime declares **macOS 13.3 or newer**. The [Mac check kit](cmd/mac-check/README.md) can exercise offline startup, a fixed question and shutdown locally. See [the checks completed on Linux](../results/desktop-0.1.3/mac-check/README.md). No app store or automatic binary updates are configured.
 
 ## How the recommendation works
 

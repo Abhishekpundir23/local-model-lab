@@ -1,0 +1,690 @@
+{
+  "arm64": {
+    "plist": {
+      "CFBundleExecutable": "local-model-lab",
+      "CFBundleIdentifier": "io.github.abhishekpundir23.local-model-lab",
+      "CFBundleName": "Local Model Lab",
+      "CFBundlePackageType": "APPL",
+      "CFBundleShortVersionString": "0.1.3",
+      "CFBundleVersion": "4",
+      "LSUIElement": true
+    },
+    "launcher": {
+      "cpu": 16777228,
+      "subtype": 0,
+      "kind": 2,
+      "code_signature": true,
+      "imports": [
+        "/usr/lib/libSystem.B.dylib",
+        "/usr/lib/libresolv.9.dylib",
+        "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+        "/System/Library/Frameworks/Security.framework/Versions/A/Security"
+      ],
+      "rpaths": [],
+      "minos": [
+        13,
+        0,
+        0
+      ],
+      "sdk": [
+        26,
+        2,
+        0
+      ],
+      "adhoc": true
+    },
+    "runtime": {
+      "llama-server": {
+        "cpu": 16777228,
+        "subtype": 0,
+        "kind": 2,
+        "code_signature": true,
+        "imports": [
+          "/usr/lib/librdma.dylib",
+          "@rpath/libllama-server-impl.dylib",
+          "@rpath/libllama-common.1.dylib",
+          "@rpath/libmtmd.1.dylib",
+          "@rpath/libllama.1.dylib",
+          "@rpath/libggml.1.dylib",
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-metal.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+          "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          26,
+          5,
+          0
+        ],
+        "adhoc": true
+      },
+      "libggml-base.1.dylib": {
+        "cpu": 16777228,
+        "subtype": 0,
+        "kind": 6,
+        "code_signature": true,
+        "imports": [
+          "/usr/lib/libSystem.B.dylib",
+          "/usr/lib/libc++.1.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          26,
+          5,
+          0
+        ],
+        "adhoc": true
+      },
+      "libggml-rpc.1.dylib": {
+        "cpu": 16777228,
+        "subtype": 0,
+        "kind": 6,
+        "code_signature": true,
+        "imports": [
+          "/usr/lib/librdma.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          26,
+          5,
+          0
+        ],
+        "adhoc": true
+      },
+      "libggml-metal.1.dylib": {
+        "cpu": 16777228,
+        "subtype": 0,
+        "kind": 6,
+        "code_signature": true,
+        "imports": [
+          "@rpath/libggml-base.1.dylib",
+          "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+          "/System/Library/Frameworks/Metal.framework/Versions/A/Metal",
+          "/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib",
+          "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+          "/usr/lib/libobjc.A.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          26,
+          5,
+          0
+        ],
+        "adhoc": true
+      },
+      "libggml-blas.1.dylib": {
+        "cpu": 16777228,
+        "subtype": 0,
+        "kind": 6,
+        "code_signature": true,
+        "imports": [
+          "@rpath/libggml-base.1.dylib",
+          "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          26,
+          5,
+          0
+        ],
+        "adhoc": true
+      },
+      "libggml-cpu.1.dylib": {
+        "cpu": 16777228,
+        "subtype": 0,
+        "kind": 6,
+        "code_signature": true,
+        "imports": [
+          "@rpath/libggml-base.1.dylib",
+          "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          26,
+          5,
+          0
+        ],
+        "adhoc": true
+      },
+      "libggml.1.dylib": {
+        "cpu": 16777228,
+        "subtype": 0,
+        "kind": 6,
+        "code_signature": true,
+        "imports": [
+          "/usr/lib/librdma.dylib",
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-metal.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          26,
+          5,
+          0
+        ],
+        "adhoc": true
+      },
+      "libllama.1.dylib": {
+        "cpu": 16777228,
+        "subtype": 0,
+        "kind": 6,
+        "code_signature": true,
+        "imports": [
+          "/usr/lib/librdma.dylib",
+          "@rpath/libggml.1.dylib",
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-metal.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          26,
+          5,
+          0
+        ],
+        "adhoc": true
+      },
+      "libmtmd.1.dylib": {
+        "cpu": 16777228,
+        "subtype": 0,
+        "kind": 6,
+        "code_signature": true,
+        "imports": [
+          "/usr/lib/librdma.dylib",
+          "@rpath/libllama.1.dylib",
+          "@rpath/libggml.1.dylib",
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-metal.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          26,
+          5,
+          0
+        ],
+        "adhoc": true
+      },
+      "libllama-common.1.dylib": {
+        "cpu": 16777228,
+        "subtype": 0,
+        "kind": 6,
+        "code_signature": true,
+        "imports": [
+          "/usr/lib/librdma.dylib",
+          "@rpath/libllama.1.dylib",
+          "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+          "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+          "@rpath/libggml.1.dylib",
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-metal.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          26,
+          5,
+          0
+        ],
+        "adhoc": true
+      },
+      "libllama-server-impl.dylib": {
+        "cpu": 16777228,
+        "subtype": 0,
+        "kind": 6,
+        "code_signature": true,
+        "imports": [
+          "/usr/lib/librdma.dylib",
+          "@rpath/libllama-common.1.dylib",
+          "@rpath/libmtmd.1.dylib",
+          "@rpath/libllama.1.dylib",
+          "@rpath/libggml.1.dylib",
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-metal.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+          "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          26,
+          5,
+          0
+        ],
+        "adhoc": true
+      }
+    },
+    "app_hash": "27deed7c56ce674cabb4c360233fc3cab5b60119ced44159893e1371b96fe3c9",
+    "runtime_hash": "040040768b96fb282c6529b8df45d4b09e63bfb94e895d550c2ef1bf3143a917"
+  },
+  "x64": {
+    "plist": {
+      "CFBundleExecutable": "local-model-lab",
+      "CFBundleIdentifier": "io.github.abhishekpundir23.local-model-lab",
+      "CFBundleName": "Local Model Lab",
+      "CFBundlePackageType": "APPL",
+      "CFBundleShortVersionString": "0.1.3",
+      "CFBundleVersion": "4",
+      "LSUIElement": true
+    },
+    "launcher": {
+      "cpu": 16777223,
+      "subtype": 3,
+      "kind": 2,
+      "code_signature": false,
+      "imports": [
+        "/usr/lib/libSystem.B.dylib",
+        "/usr/lib/libresolv.9.dylib",
+        "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+        "/System/Library/Frameworks/Security.framework/Versions/A/Security"
+      ],
+      "rpaths": [],
+      "minos": [
+        13,
+        0,
+        0
+      ],
+      "sdk": [
+        26,
+        2,
+        0
+      ]
+    },
+    "runtime": {
+      "llama-server": {
+        "cpu": 16777223,
+        "subtype": 3,
+        "kind": 2,
+        "code_signature": false,
+        "imports": [
+          "@rpath/libllama-server-impl.dylib",
+          "@rpath/libllama-common.1.dylib",
+          "@rpath/libmtmd.1.dylib",
+          "@rpath/libllama.1.dylib",
+          "@rpath/libggml.1.dylib",
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+          "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          15,
+          5,
+          0
+        ]
+      },
+      "libggml-base.1.dylib": {
+        "cpu": 16777223,
+        "subtype": 3,
+        "kind": 6,
+        "code_signature": false,
+        "imports": [
+          "/usr/lib/libSystem.B.dylib",
+          "/usr/lib/libc++.1.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          15,
+          5,
+          0
+        ]
+      },
+      "libggml-rpc.1.dylib": {
+        "cpu": 16777223,
+        "subtype": 3,
+        "kind": 6,
+        "code_signature": false,
+        "imports": [
+          "@rpath/libggml-base.1.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          15,
+          5,
+          0
+        ]
+      },
+      "libggml-blas.1.dylib": {
+        "cpu": 16777223,
+        "subtype": 3,
+        "kind": 6,
+        "code_signature": false,
+        "imports": [
+          "@rpath/libggml-base.1.dylib",
+          "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          15,
+          5,
+          0
+        ]
+      },
+      "libggml-cpu.1.dylib": {
+        "cpu": 16777223,
+        "subtype": 3,
+        "kind": 6,
+        "code_signature": false,
+        "imports": [
+          "@rpath/libggml-base.1.dylib",
+          "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          15,
+          5,
+          0
+        ]
+      },
+      "libggml.1.dylib": {
+        "cpu": 16777223,
+        "subtype": 3,
+        "kind": 6,
+        "code_signature": false,
+        "imports": [
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          15,
+          5,
+          0
+        ]
+      },
+      "libllama.1.dylib": {
+        "cpu": 16777223,
+        "subtype": 3,
+        "kind": 6,
+        "code_signature": false,
+        "imports": [
+          "@rpath/libggml.1.dylib",
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          15,
+          5,
+          0
+        ]
+      },
+      "libmtmd.1.dylib": {
+        "cpu": 16777223,
+        "subtype": 3,
+        "kind": 6,
+        "code_signature": false,
+        "imports": [
+          "@rpath/libllama.1.dylib",
+          "@rpath/libggml.1.dylib",
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          15,
+          5,
+          0
+        ]
+      },
+      "libllama-common.1.dylib": {
+        "cpu": 16777223,
+        "subtype": 3,
+        "kind": 6,
+        "code_signature": false,
+        "imports": [
+          "@rpath/libllama.1.dylib",
+          "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+          "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+          "@rpath/libggml.1.dylib",
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          15,
+          5,
+          0
+        ]
+      },
+      "libllama-server-impl.dylib": {
+        "cpu": 16777223,
+        "subtype": 3,
+        "kind": 6,
+        "code_signature": false,
+        "imports": [
+          "@rpath/libllama-common.1.dylib",
+          "@rpath/libmtmd.1.dylib",
+          "@rpath/libllama.1.dylib",
+          "@rpath/libggml.1.dylib",
+          "@rpath/libggml-cpu.1.dylib",
+          "@rpath/libggml-blas.1.dylib",
+          "@rpath/libggml-rpc.1.dylib",
+          "@rpath/libggml-base.1.dylib",
+          "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+          "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "rpaths": [
+          "@loader_path"
+        ],
+        "minos": [
+          13,
+          3,
+          0
+        ],
+        "sdk": [
+          15,
+          5,
+          0
+        ]
+      }
+    },
+    "app_hash": "67280c878dcf4c8176e3879d30b5942113b3430e79c8804c6c62d12d39356d12",
+    "runtime_hash": "d498bccf0c597adfda09a1c32b546c52ec5015dda067ccbf867169d206b60c63"
+  }
+}
