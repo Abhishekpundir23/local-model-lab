@@ -34,14 +34,16 @@ def hardware():
                 swap_devices=len(Path("/proc/swaps").read_text().splitlines()[1:]))
 
 
-def launch(args):
+def launch(args, order=ORDER, runner="work_reuse.py", dependencies=None):
     if digest(args.plan) != args.plan_sha256:
         raise ValueError("Plan digest mismatch")
     plan = json.loads(args.plan.read_bytes())
-    if plan["order"] != ORDER:
+    if plan["order"] != order:
         raise ValueError("Unexpected trial sequence")
-    assets = dict(runner=HERE / "work_reuse.py", engine=args.engine, model=args.model,
+    assets = dict(runner=HERE / runner, engine=args.engine, model=args.model,
                   base=args.build / "base.cpio", kernel=args.build / "kernel/usr/bin/linux.uml")
+    if dependencies:
+        assets.update({key: HERE / path for key, path in dependencies.items()})
     hashes = {k: digest(path) for k, path in assets.items()}
     if hashes != plan["sha256"]:
         raise ValueError(f"Run requires the preregistered assets. Found {hashes}")
@@ -50,7 +52,7 @@ def launch(args):
         return str(Path("/host") / path.relative_to(args.share))
 
     args.output_dir.relative_to(args.share)
-    for name in ORDER:
+    for name in order:
         out = args.output_dir / name
         command = [sys.executable, "-B", str(HERE / "guest8.py"), "run", "--share", str(args.share),
                    "--build", str(args.build), "--output-dir", str(out), "--", "/usr/bin/python3",
@@ -80,15 +82,19 @@ def launch(args):
         print(name, result["batch_wall_s"], result["batch_cpu_s"], result["order"], flush=True)
 
 
-if __name__ == "__main__":
+def options(plan=PLAN, sha=SHA):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("build", "engine", "model", "share", "output-dir"):
         parser.add_argument("--" + name, type=Path, required=True)
-    parser.add_argument("--plan", type=Path, default=PLAN)
-    parser.add_argument("--plan-sha256", default=SHA)
+    parser.add_argument("--plan", type=Path, default=plan)
+    parser.add_argument("--plan-sha256", default=sha)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     for key, value in vars(args).items():
         if isinstance(value, Path):
             setattr(args, key, value.resolve())
-    launch(args)
+    return args
+
+
+if __name__ == "__main__":
+    launch(options())
