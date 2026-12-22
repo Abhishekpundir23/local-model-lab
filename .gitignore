@@ -5,3 +5,4 @@ __pycache__/
 *.safetensors
 *.part
 *.kv
+*.pyz

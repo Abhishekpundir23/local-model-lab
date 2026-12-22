@@ -75,9 +75,15 @@ We also [tested a JEPA-inspired predictor and a simpler reuse predictor](experim
 
 ## Experimental batch questions on Linux x64
 
-When you have several **independent** questions about the same documents, [the offline batch tool](experiments/guest8/WORK-REUSE.md#try-a-local-batch) can group similar prompts and return answers in the original order. It uses a cached Qwen3.5 2B model. Run `python3 -B batch.py --group` with a JSON array on standard input. Omit `--group` to keep submission order.
+For a queue of independent questions, the offline [batch tool](experiments/guest8/QUEUE-SLOTS.md#try-it-offline) can reuse model work across repeated documents. Use the cached Qwen3.5 2B model and its matching runtime. It accepts a JSON array on standard input and makes no downloads.
 
-In [two paired tests in 8 GiB guests](experiments/guest8/WORK-REUSE.md), this saved 28–33% of batch CPU time and elapsed time. The outputs were identical. Both methods missed the required capitalization on two of four answers. One question also waited longer. The feature is opt-in and separate from chat.
+| Need | Command |
+|---|---|
+| Process in arrival order with one prompt slot | `python3 -B batch.py` |
+| Keep arrival order and print each answer when complete | `python3 -B batch.py --two-slots --json-lines` |
+| Group similar questions for throughput, then return the array in original order | `python3 -B batch.py --group` |
+
+In [eight 8 GiB guest boots](experiments/guest8/QUEUE-SLOTS.md), two slots cut batch time by 24–27% compared with one slot in arrival order. Peak server memory grew by about 54 MiB. Each run answered all six questions exactly. Grouping finished slightly sooner overall but delayed one question by up to four seconds. An [earlier test](experiments/guest8/WORK-REUSE.md) missed the requested capitalization on two answers in both modes. These results apply to the tested document queues. Desktop chat still processes turns normally.
 
 ## The research
 
